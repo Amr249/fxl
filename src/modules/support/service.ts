@@ -1,0 +1,137 @@
+import 'server-only';
+import { eq } from 'drizzle-orm';
+import { getDb, schema as s } from '@/db';
+import { randomDigits } from '@/lib/crypto';
+import { err, ok, type Result } from '@/lib/result';
+import { audit, notify, notifyStaff } from '@/modules/notify';
+import { supportRepo } from './repo';
+import type { NewTicketInput, ReplyInput, StaffReplyInput, TicketStatus } from './schema';
+
+const { tickets, ticketMessages } = s;
+
+async function newTicketNo() {
+  const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
+  for (let i = 0; i < 20; i++) {
+    const no = `TK-${yymm}-${randomDigits(i < 10 ? 4 : 6)}`;
+    if (!(await supportRepo.ticketNoExists(no))) return no;
+  }
+  throw new Error('could not allocate a ticket number');
+}
+
+type Tx = Parameters<Parameters<Awaited<ReturnType<typeof getDb>>['transaction']>[0]>[0];
+
+/** One reply = the text plus one row per extra attachment, all with the same timestamp (shown as one bubble). */
+async function insertMessages(tx: Tx, m: { ticketId: string; author: 'customer' | 'staff'; authorId: string; body: string; files: string[]; at: Date }) {
+  const rows = [{ body: m.body, fileId: m.files[0] ?? null }, ...m.files.slice(1).map((f) => ({ body: '', fileId: f }))];
+  await tx.insert(ticketMessages).values(rows.map((r) => ({ ticketId: m.ticketId, author: m.author, authorId: m.authorId, body: r.body, fileId: r.fileId, createdAt: m.at })));
+}
+
+/** Files are uploaded under the customer with kind "ticket"; only the customer's own live files are accepted. */
+async function checkFiles(ids: string[], customerId: string) {
+  const valid = await supportRepo.validFiles(ids, customerId);
+  return valid.length === ids.length ? valid : null;
+}
+
+// ---------------------------------------------------------------- customer side
+export async function createTicket(customer: { id: string; fullName: string }, v: NewTicketInput): Promise<Result<{ id: string; ticketNo: string }>> {
+  let orderNo: string | null = null;
+  if (v.orderId) {
+    const o = await supportRepo.orderOwned(v.orderId, customer.id);
+    if (!o) return err('order', undefined, 'orderId');
+    orderNo = o.orderNo;
+  }
+  const fileIds = await checkFiles(v.files, customer.id);
+  if (!fileIds) return err('files', undefined, 'files');
+  const ticketNo = await newTicketNo();
+  const at = new Date();
+  const db = await getDb();
+  const id = await db.transaction(async (tx) => {
+    const [t] = await tx.insert(tickets).values({
+      ticketNo, customerId: customer.id, orderId: v.orderId ?? null, subject: v.subject, category: v.category, status: 'open', lastMessageAt: at, createdAt: at,
+    }).returning({ id: tickets.id });
+    await insertMessages(tx, { ticketId: t.id, author: 'customer', authorId: customer.id, body: v.body, files: fileIds, at });
+    await notifyStaff(tx, 'ticket.message', {
+      kind: 'new', ticketId: t.id, ticketNo, subject: v.subject, category: v.category, customerId: customer.id, customerName: customer.fullName,
+      orderId: v.orderId ?? null, orderNo, preview: v.body.slice(0, 280),
+    });
+    return t.id;
+  });
+  return ok({ id, ticketNo });
+}
+
+/** Customer reply. Waiting for FXL again; a resolved ticket reopens. Closed tickets do not take replies. */
+export async function customerReply(customer: { id: string; fullName: string }, v: ReplyInput): Promise<Result<{ id: string }>> {
+  const r = await supportRepo.get(v.ticketId, customer.id);
+  if (!r) return err('notFound');
+  if (r.ticket.status === 'closed') return err('closed');
+  const fileIds = await checkFiles(v.files, customer.id);
+  if (!fileIds) return err('files', undefined, 'files');
+  const at = new Date();
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    await insertMessages(tx, { ticketId: r.ticket.id, author: 'customer', authorId: customer.id, body: v.body, files: fileIds, at });
+    await tx.update(tickets).set({ status: 'open', lastMessageAt: at }).where(eq(tickets.id, r.ticket.id));
+    await notifyStaff(tx, 'ticket.message', {
+      kind: r.ticket.status === 'resolved' ? 'reopened' : 'reply', ticketId: r.ticket.id, ticketNo: r.ticket.ticketNo, subject: r.ticket.subject,
+      customerId: customer.id, customerName: customer.fullName, orderId: r.ticket.orderId, orderNo: r.orderNo, preview: v.body.slice(0, 280),
+    });
+  });
+  return ok({ id: r.ticket.id });
+}
+
+/** Customer marks the ticket as resolved (from open or answered). */
+export async function customerResolve(customerId: string, ticketId: string): Promise<Result<null>> {
+  const r = await supportRepo.get(ticketId, customerId);
+  if (!r) return err('notFound');
+  if (r.ticket.status !== 'open' && r.ticket.status !== 'answered') return err('state');
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    await tx.update(tickets).set({ status: 'resolved' }).where(eq(tickets.id, ticketId));
+    await audit(tx, { actorType: 'customer', actorId: customerId, action: 'ticket.status', entity: 'ticket', entityId: ticketId, diff: { from: r.ticket.status, to: 'resolved' } });
+  });
+  return ok(null);
+}
+
+// ---------------------------------------------------------------- staff side
+/** Staff reply: the customer is notified (bell + WhatsApp / email) and the ticket waits for the customer (or is resolved / closed). */
+export async function staffReply(staff: { id: string }, v: StaffReplyInput): Promise<Result<{ id: string }>> {
+  const r = await supportRepo.get(v.ticketId, null);
+  if (!r) return err('notFound');
+  const t = r.ticket;
+  const fileIds = await checkFiles(v.files, t.customerId);
+  if (!fileIds) return err('files', undefined, 'files');
+  const at = new Date();
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    await insertMessages(tx, { ticketId: t.id, author: 'staff', authorId: staff.id, body: v.body, files: fileIds, at });
+    await tx.update(tickets).set({ status: v.after, lastMessageAt: at, assignedTo: t.assignedTo ?? staff.id }).where(eq(tickets.id, t.id));
+    await notify(tx, t.customerId, 'ticket.reply', { ticketId: t.id, ticketNo: t.ticketNo, subject: t.subject, orderId: t.orderId, orderNo: r.orderNo });
+    if (t.status !== v.after) await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.status', entity: 'ticket', entityId: t.id, diff: { from: t.status, to: v.after, via: 'reply' } });
+    if (!t.assignedTo) await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.assign', entity: 'ticket', entityId: t.id, diff: { from: null, to: staff.id } });
+  });
+  return ok({ id: t.id });
+}
+
+export async function staffSetStatus(staff: { id: string }, ticketId: string, status: TicketStatus): Promise<Result<null>> {
+  const r = await supportRepo.get(ticketId, null);
+  if (!r) return err('notFound');
+  if (r.ticket.status === status) return ok(null);
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    await tx.update(tickets).set({ status }).where(eq(tickets.id, ticketId));
+    await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.status', entity: 'ticket', entityId: ticketId, diff: { from: r.ticket.status, to: status } });
+  });
+  return ok(null);
+}
+
+export async function staffAssignToMe(staff: { id: string }, ticketId: string): Promise<Result<null>> {
+  const r = await supportRepo.get(ticketId, null);
+  if (!r) return err('notFound');
+  if (r.ticket.assignedTo === staff.id) return ok(null);
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    await tx.update(tickets).set({ assignedTo: staff.id }).where(eq(tickets.id, ticketId));
+    await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.assign', entity: 'ticket', entityId: ticketId, diff: { from: r.ticket.assignedTo, to: staff.id } });
+  });
+  return ok(null);
+}

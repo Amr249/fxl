@@ -1,0 +1,45 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { fill } from '@/lib/i18n';
+import { requireStaff } from '@/modules/staff/session';
+import { dict } from './i18n';
+import { receiptSchema } from './schema';
+import { recordReceipt, staffSetReceiptStatus } from './service';
+
+export type ReceiptFormState = { ok?: string; error?: string; fields?: Record<string, string> } | null;
+
+const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const fields = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([k, v]) => typeof v === 'string' && v !== '' && !k.startsWith('$')));
+const ids = (fd: FormData, name: string) => fd.getAll(name).map(String).filter((v) => /^[0-9a-f-]{36}$/i.test(v)).slice(0, 30);
+
+function refresh(locale: string) {
+  revalidatePath(`/${locale}/staff/warehouse`);
+  revalidatePath(`/${locale}/warehouse`);
+}
+
+export async function recordReceiptAction(_: ReceiptFormState, fd: FormData): Promise<ReceiptFormState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ['ops']);
+  const t = dict(locale);
+  const p = receiptSchema.safeParse(fields(fd));
+  if (!p.success) {
+    const f: Record<string, string> = {};
+    for (const i of p.error.issues) f[i.path.join('.') || 'form'] ??= t.errors[i.message] ?? t.errors.invalid;
+    return { error: Object.values(f)[0] ?? t.errors.invalid, fields: f };
+  }
+  const r = await recordReceipt(st.id, p.data, ids(fd, 'photos'));
+  if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic, fields: r.field ? { [r.field]: t.errors[r.code] ?? t.errors.generic } : undefined };
+  refresh(locale);
+  return { ok: fill(t.staff.saved, { no: r.value.receiptNo }) };
+}
+
+export async function setReceiptStatusAction(fd: FormData) {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ['ops']);
+  const id = String(fd.get('id') ?? '');
+  const to = fd.get('to') === 'shipped' ? 'shipped' : 'in_stock';
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await staffSetReceiptStatus(st.id, id, to);
+  refresh(locale);
+}

@@ -1,0 +1,118 @@
+'use client';
+
+import { startTransition, useActionState, useEffect, useRef, useState, type ComponentProps, type FormEvent } from 'react';
+import { useFormStatus } from 'react-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Button } from './index';
+
+/**
+ * Server action without React 19's automatic form reset, so a validation error never wipes what the customer typed.
+ * Returns [state, onSubmit, pending]; use `onSubmit` on the <form> instead of `action`.
+ */
+export function useFormAction<S>(fn: (s: Awaited<S>, fd: FormData) => Promise<S>, init: Awaited<S>) {
+  const [state, action, pending] = useActionState<S, FormData>(fn, init);
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+    // Arabic keyboards type ٠-٩ / ۰-۹; the portal stores and shows Latin digits only.
+    for (const [k, v] of [...fd.entries()]) {
+      if (typeof v === 'string' && /[٠-٩۰-۹]/.test(v)) {
+        const all = fd.getAll(k).map((x) => (typeof x === 'string' ? x.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)) : x));
+        fd.delete(k);
+        all.forEach((x) => fd.append(k, x));
+      }
+    }
+    startTransition(() => action(fd));
+  };
+  return [state, onSubmit, pending] as const;
+}
+
+/** Submit button that shows it is busy while the server action runs. */
+export function SubmitButton({ children, pending: busy, ...p }: ComponentProps<typeof Button> & { pending?: boolean }) {
+  const status = useFormStatus();
+  const pending = busy ?? status.pending;
+  return (
+    <Button type="submit" disabled={pending || p.disabled} aria-busy={pending} {...p}>
+      {pending ? <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : null}
+      {children}
+    </Button>
+  );
+}
+
+/** Six boxes; accepts paste and SMS autofill; submits the form when complete. */
+export function OtpInput({ name = 'code', autoSubmit = true }: { name?: string; autoSubmit?: boolean }) {
+  const [digits, setDigits] = useState<string[]>(Array(6).fill(''));
+  const refs = useRef<(HTMLInputElement | null)[]>([]);
+  const hidden = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { refs.current[0]?.focus(); }, []);
+
+  const set = (next: string[]) => {
+    setDigits(next);
+    const code = next.join('');
+    if (code.length === 6 && autoSubmit) setTimeout(() => hidden.current?.form?.requestSubmit(), 0);
+  };
+  const put = (i: number, raw: string) => {
+    const v = raw.replace(/\D/g, '');
+    if (!v) return;
+    const next = [...digits];
+    for (let k = 0; k < v.length && i + k < 6; k++) next[i + k] = v[k];
+    set(next);
+    refs.current[Math.min(i + v.length, 5)]?.focus();
+  };
+
+  return (
+    <div dir="ltr" className="mx-auto grid w-full max-w-[376px] grid-cols-[repeat(6,minmax(0,1fr))] gap-2">
+      <input ref={hidden} type="hidden" name={name} value={digits.join('')} />
+      {digits.map((d, i) => (
+        <input
+          key={i}
+          ref={(el) => { refs.current[i] = el; }}
+          value={d}
+          inputMode="numeric"
+          autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          aria-label={`Digit ${i + 1}`}
+          maxLength={6}
+          onFocus={(e) => e.target.select()}
+          onChange={(e) => {
+            // a box that already holds a digit: keep only what was just typed
+            const v = e.target.value;
+            put(i, d && v.length > 1 && v.startsWith(d) ? v.slice(d.length) : v);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Backspace') {
+              e.preventDefault();
+              const next = [...digits];
+              if (next[i]) next[i] = ''; else if (i > 0) { next[i - 1] = ''; refs.current[i - 1]?.focus(); }
+              setDigits(next);
+            }
+            if (e.key === 'ArrowLeft' && i > 0) refs.current[i - 1]?.focus();
+            if (e.key === 'ArrowRight' && i < 5) refs.current[i + 1]?.focus();
+          }}
+          onPaste={(e) => { e.preventDefault(); put(0, e.clipboardData.getData('text')); }}
+          className="aspect-square h-auto w-full min-w-0 rounded-xs border border-line bg-white text-center text-2xl text-ink focus:border-primary focus:outline-none"
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Same page in the other language. */
+export function LangLink({ locale, label, className }: { locale: string; label: string; className?: string }) {
+  const path = usePathname();
+  const other = locale === 'en' ? 'ar' : 'en';
+  return <Link href={path.replace(/^\/(ar|en)/, `/${other}`)} className={className}>{label}</Link>;
+}
+
+/** Seconds left until `from + seconds`, ticking. */
+export function useCountdown(fromIso: string, seconds: number) {
+  const calc = () => Math.max(0, Math.ceil(seconds - (Date.now() - new Date(fromIso).getTime()) / 1000));
+  const [left, setLeft] = useState(calc);
+  useEffect(() => {
+    const t = setInterval(() => setLeft(calc()), 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromIso, seconds]);
+  return left;
+}

@@ -1,0 +1,76 @@
+import { notFound } from 'next/navigation';
+import { fmtDate } from '@/lib/format';
+import { fill } from '@/lib/i18n';
+import { requireStaff } from '@/modules/staff/session';
+import { TicketStatus, TicketThread, categoryLabel, waitedFor } from '@/modules/support/components';
+import { StaffReplyForm } from '@/modules/support/forms';
+import { dict } from '@/modules/support/i18n';
+import { supportRepo } from '@/modules/support/repo';
+import { TICKET_STATUSES } from '@/modules/support/schema';
+import { staffAssignAction, staffStatusAction } from '@/modules/support/staff-actions';
+import { Button, Card, InfoGrid, PageHead, Select, TextLink } from '@/ui';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function StaffTicketPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale, id } = await params;
+  const st = await requireStaff(locale, ['support', 'ops']);
+  const t = dict(locale);
+  const s = t.staff;
+  if (!UUID.test(id)) notFound();
+  const r = await supportRepo.staffDetail(id);
+  if (!r) notFound();
+  const messages = await supportRepo.messages(id);
+  const tk = r.ticket;
+  const mine = tk.assignedTo === st.id;
+  const hidden = <><input type="hidden" name="locale" value={locale} /><input type="hidden" name="ticketId" value={tk.id} /></>;
+
+  return (
+    <>
+      <PageHead label={tk.ticketNo} title={tk.subject} back={{ href: `/${locale}/staff/tickets`, label: t.back }}
+        sub={tk.status === 'open' ? <span className="text-accent-text">{fill(s.waitingFor, { t: waitedFor(t, tk.lastMessageAt) })}</span> : undefined}
+        action={<TicketStatus t={t} status={tk.status} />} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Card><TicketThread messages={messages} t={t} locale={locale} viewer="staff" customerName={r.customer.fullName} /></Card>
+          <Card>
+            <StaffReplyForm key={messages.length} t={t} locale={locale} ticketId={tk.id} customerId={r.customer.id} />
+          </Card>
+        </div>
+        <aside className="flex flex-col gap-4">
+          <Card title={s.customer} action={<TextLink href={`/${locale}/staff/customers/${r.customer.id}`}>{s.openCustomer}</TextLink>}>
+            <InfoGrid cols={2} items={[
+              { label: s.customer, value: r.customer.fullName },
+              { label: s.account, value: <bdi dir="ltr">{r.customer.accountCode}</bdi> },
+              { label: s.phone, value: <a href={`tel:${r.customer.phone}`} className="hover:text-primary"><bdi dir="ltr">{r.customer.phone}</bdi></a> },
+              { label: s.email, value: <a href={`mailto:${r.customer.email}`} className="break-all hover:text-primary"><bdi dir="ltr">{r.customer.email}</bdi></a> },
+            ]} />
+          </Card>
+          <Card title={t.details}>
+            <InfoGrid cols={2} items={[
+              { label: t.col.category, value: categoryLabel(t, tk.category) },
+              { label: t.created, value: fmtDate(tk.createdAt, locale, true) },
+              { label: t.orderLabel, value: tk.orderId && r.orderNo ? <TextLink href={`/${locale}/staff/orders/${tk.orderId}`}><bdi dir="ltr">{r.orderNo}</bdi></TextLink> : '—' },
+              { label: s.assigned, value: mine ? <span className="text-primary">{s.assignedToYou}</span> : (r.assigneeName ?? s.nobody) },
+            ]} />
+            <div className="mt-5 flex flex-col gap-4">
+              {!mine && (
+                <form action={staffAssignAction}>{hidden}<Button variant="primary" size="sm" icon="user">{s.assignMe}</Button></form>
+              )}
+              <form action={staffStatusAction} className="flex flex-col gap-2">
+                {hidden}
+                <span className="text-sm text-ink">{s.setStatus}</span>
+                <div className="flex gap-2">
+                  <Select name="status" defaultValue={tk.status} className="h-10 flex-1 text-sm" aria-label={s.setStatus}>
+                    {TICKET_STATUSES.map((x) => <option key={x} value={x}>{t.status[x]}</option>)}
+                  </Select>
+                  <Button variant="outline" size="sm" icon="check">{s.apply}</Button>
+                </div>
+              </form>
+            </div>
+          </Card>
+        </aside>
+      </div>
+    </>
+  );
+}
