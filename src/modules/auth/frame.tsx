@@ -5,7 +5,7 @@ import { LangLink } from '@/ui/client';
 import { dict } from './i18n';
 
 /** Public website (the portal's sign-in pages link back to it, like the website's own login page). */
-export const WEBSITE_URL = (process.env.WEBSITE_URL || 'https://fxl-logistics.pages.dev').replace(/\/+$/, '');
+export const WEBSITE_URL = (process.env.WEBSITE_URL || 'https://flexlogistics.pro').replace(/\/+$/, '');
 
 /**
  * Same layout as the website's login page (ciketo-clone/login.html + login.css):
