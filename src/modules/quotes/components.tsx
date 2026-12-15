@@ -6,6 +6,12 @@ import { dict } from './i18n';
 import type { QuoteWithLines } from './repo';
 import { quoteState, unpackReason } from './service';
 
+/** Validity dates are end-of-day in Saudi time, so they are always shown in that timezone. */
+export function fmtValid(d: Date | null | undefined, locale: string) {
+  if (!d) return '—';
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Riyadh' }).format(d);
+}
+
 const STEPS = ['draft', 'awaiting_pricing', 'under_review', 'quote_ready', 'accepted', 'processing', 'completed'] as const;
 /** Where an order status sits on the 7-step strip. */
 const STEP_OF: Record<string, number> = { draft: 0, awaiting_pricing: 1, under_review: 2, needs_action: 2, quote_ready: 3, rejected: 3, accepted: 4, processing: 5, completed: 6 };
@@ -154,7 +160,7 @@ export function QuotePanel({ quotes, orderId, orderStatus, locale, invoice }: {
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
           <span className="text-muted">{t.quoteSent} <span className="text-ink">{fmtDate(q.createdAt, locale)}</span></span>
-          <span className="text-muted">{t.validUntil} <span className={cx(state === 'expired' ? 'text-accent-text' : 'text-ink')}>{q.validUntil ? fmtDate(q.validUntil, locale) : t.noValidity}</span></span>
+          <span className="text-muted">{t.validUntil} <span className={cx(state === 'expired' ? 'text-accent-text' : 'text-ink')}>{q.validUntil ? fmtValid(q.validUntil, locale) : t.noValidity}</span></span>
         </div>
         <QuoteLines q={q} locale={locale} />
         {q.notes && (
@@ -169,7 +175,7 @@ export function QuotePanel({ quotes, orderId, orderStatus, locale, invoice }: {
         {open && <QuoteResponse locale={locale} orderId={orderId} quoteId={q.id} />}
         {state === 'expired' && orderStatus === 'quote_ready' && (
           <div className="flex flex-col gap-4">
-            <Alert tone="warning" title={t.expiredTitle}>{fill(t.expiredSub, { d: fmtDate(q.validUntil, locale) })}</Alert>
+            <Alert tone="warning" title={t.expiredTitle}>{fill(t.expiredSub, { d: fmtValid(q.validUntil, locale) })}</Alert>
             <div><ButtonLink href={`/${locale}/support/new?order=${orderId}&topic=quote`} variant="accent" icon="chat">{t.askNew}</ButtonLink></div>
           </div>
         )}

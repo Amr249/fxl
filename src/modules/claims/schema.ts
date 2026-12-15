@@ -12,7 +12,7 @@ export const CLAIM_STATUSES = ['submitted', 'under_review', 'approved', 'rejecte
 export type ClaimStatus = (typeof CLAIM_STATUSES)[number];
 /** A shipment can have only one claim in these statuses at a time. */
 export const OPEN_CLAIM_STATUSES: ClaimStatus[] = ['submitted', 'under_review', 'approved'];
-export const CLAIM_CURRENCIES = ['SAR', 'USD', 'CNY', 'SDG', 'AED', 'KWD', 'OMR'] as const;
+export const CLAIM_CURRENCIES = ['USD', 'CNY', 'SAR', 'SDG'] as const;
 
 /** Staff workflow: submitted → under_review → approved / rejected → paid. Rejected and paid are final. */
 export const CLAIM_FLOW: Record<ClaimStatus, ClaimStatus[]> = {
@@ -48,7 +48,7 @@ export const newClaimSchema = z.object({
   kind: z.enum(CLAIM_KINDS, { message: 'kind' }),
   description: z.string().trim().min(20, 'description').max(5000, 'description'),
   claimedAmount: money,
-  currency: z.enum(CLAIM_CURRENCIES, { message: 'currency' }).default('SAR'),
+  currency: z.enum(CLAIM_CURRENCIES, { message: 'currency' }).default('USD'),
   files: fileIds,
 });
 export type NewClaimInput = z.infer<typeof newClaimSchema>;

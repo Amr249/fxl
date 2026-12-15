@@ -4,6 +4,12 @@ import { getDb, schema } from '@/db';
 import { randomDigits } from '@/lib/crypto';
 import { err, ok, type Result } from '@/lib/result';
 import { audit, notify } from '@/modules/notify';
+import { purchaseReceived } from '@/modules/purchasing/service';
+import { followWarehouse } from '@/modules/shipments/auto';
+import { opsRepo } from './ops-repo';
+import { linkReceiptToOrder, syncIncompleteTask } from './ops-service';
+import { syncArrival, syncWaybill } from './waybill';
+import { ksaDay, ksaNoon } from '@/modules/crm/dates';
 import { warehouseRepo } from './repo';
 import { RECEIPT_REF, type ReceiptInput } from './schema';
 
@@ -26,25 +32,38 @@ const dec = (n: number | undefined, digits: number) => (n == null ? null : n.toF
  * Staff records goods received at the China warehouse: receipt row, photos linked (refType / refId, visible to the customer),
  * audit row and a customer notification, all in one transaction.
  */
-export async function recordReceipt(staffId: string, v: ReceiptInput, photoIds: string[]): Promise<Result<{ id: string; receiptNo: string }>> {
+export async function recordReceipt(staffId: string, v: ReceiptInput, photoIds: string[]): Promise<Result<{ id: string; receiptNo: string; sent: boolean }>> {
   const customer = await warehouseRepo.customer(v.customerId);
   if (!customer) return err('customer', undefined, 'customerId');
+  const order = v.forOrderId ? await opsRepo.order(v.forOrderId) : null;
+  if (v.forOrderId && (!order || order.customerId !== customer.id)) return err('order', undefined, 'forOrderId');
   const receiptNo = await newReceiptNo();
   const db = await getDb();
-  const id = await db.transaction(async (tx) => {
+  const { id, sent } = await db.transaction(async (tx) => {
     const [row] = await tx.insert(wr).values({
       receiptNo, customerId: customer.id, supplierName: v.supplierName ?? null, courierTrackingNo: v.courierTrackingNo ?? null,
       description: v.description ?? null, cartons: v.cartons, weightKg: dec(v.weightKg, 2), cbm: dec(v.cbm, 3), condition: v.condition,
-      notes: v.notes ?? null, createdBy: staffId,
+      goodsMatch: v.goodsMatch, matchNote: v.goodsMatch === 'mismatch' ? v.matchNote ?? null : null, permits: v.permits,
+      notes: v.notes ?? null, createdBy: staffId, ...(v.receivedOn && v.receivedOn !== ksaDay(new Date()) ? { receivedAt: ksaNoon(v.receivedOn) } : {}),
+      shippingMark: v.shippingMark ?? null, mode: v.mode, pieces: v.pieces ?? null, contactPhone: v.contactPhone ?? null, cartonSizes: v.cartonSizes ?? null,
+      // everything the slip needs was filled in here: the waybill is ready
+      ...(v.shippingMark && v.mode && v.description && v.cbm ? { waybillAt: new Date(), waybillBy: staffId } : {}),
     }).returning({ id: wr.id });
     if (photoIds.length)
       await tx.update(files).set({ refType: RECEIPT_REF, refId: row.id, kind: 'product', visibleToCustomer: 1 })
         .where(and(inArray(files.id, photoIds), eq(files.customerId, customer.id), eq(files.uploadedBy, 'staff'), isNull(files.refId), isNull(files.orderId)));
-    await audit(tx, { actorType: 'staff', actorId: staffId, action: 'warehouse.received', entity: 'warehouse_receipt', entityId: row.id, diff: { receiptNo, cartons: v.cartons, condition: v.condition } });
-    await notify(tx, customer.id, 'warehouse.received', { receiptNo, receiptId: row.id, cartons: v.cartons, supplier: v.supplierName ?? null, condition: v.condition });
-    return row.id;
+    if (order) await linkReceiptToOrder(tx, { id: row.id, status: 'in_stock', orderId: null, forOrderId: null }, order);
+    if (order) await purchaseReceived(tx, order.id, staffId, receiptNo); // a purchase order's stage becomes 'received' (modules/purchasing)
+    if (order) await syncIncompleteTask(tx, order.id, staffId); // fewer cartons than expected: one open task for the order
+    await audit(tx, { actorType: 'staff', actorId: staffId, action: 'warehouse.received', entity: 'warehouse_receipt', entityId: row.id, diff: { receiptNo, cartons: v.cartons, condition: v.condition, goodsMatch: v.goodsMatch, permits: v.permits, forOrderId: order?.id ?? null } });
+    // the order's shipment moves on and the customer gets its status messages; without one, the plain "goods arrived" message
+    const moved = order ? await followWarehouse(tx, order.id, staffId, receiptNo) : false;
+    if (order) await syncArrival(tx, order.id, staffId);
+    const sent = await syncWaybill(tx, row.id, staffId); // waybill and photos: sent to the customer now, else a task for what is missing
+    if (!moved && !sent) await notify(tx, customer.id, 'warehouse.received', { receiptNo, receiptId: row.id, cartons: v.cartons, supplier: v.supplierName ?? null, condition: v.condition }, { by: staffId });
+    return { id: row.id, sent };
   });
-  return ok({ id, receiptNo });
+  return ok({ id, receiptNo, sent });
 }
 
 /** true when every id is the customer's own receipt and still in stock (checked before creating a shipping request). */
@@ -76,6 +95,7 @@ export async function staffSetReceiptStatus(staffId: string, id: string, to: 'sh
   await db.transaction(async (tx) => {
     await tx.update(wr).set(to === 'shipped' ? { status: 'shipped' } : { status: 'in_stock', orderId: null }).where(and(eq(wr.id, id), eq(wr.status, 'reserved')));
     await audit(tx, { actorType: 'staff', actorId: staffId, action: `warehouse.${to}`, entity: 'warehouse_receipt', entityId: id, diff: { from: r.status, to, orderId: r.orderId } });
+    if (to === 'shipped') await followWarehouse(tx, r.orderId ?? r.forOrderId, staffId);
   });
   return ok(null);
 }

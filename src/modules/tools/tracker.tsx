@@ -36,18 +36,17 @@ export function Tracker({ t }: { t: ToolsDict }) {
 
   const tab = (on: boolean) => cx('flex flex-1 items-start gap-3 rounded-xs border p-4 text-start transition-colors', on ? 'border-primary bg-tint' : 'border-transparent bg-bg hover:bg-tint');
   const label = kind === 'air' ? k.awb : kind === 'container' ? k.container : k.bol;
-  const hint = kind === 'air' ? k.awbHint : kind === 'container' ? k.containerHint : k.bolHint;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2 sm:flex-row" role="radiogroup">
         <button type="button" role="radio" aria-checked={!sea} onClick={() => switchTo('air')} className={tab(!sea)}>
           <Icon name="plane" className="mt-0.5 text-primary" />
-          <span className="flex flex-col gap-0.5"><span className="text-[15px] text-ink">{k.air}</span><span className="text-xs text-muted">{k.airSub}</span></span>
+          <span className="text-[15px] text-ink">{k.air}</span>
         </button>
         <button type="button" role="radio" aria-checked={sea} onClick={() => !sea && switchTo('container')} className={tab(sea)}>
           <Icon name="ship" className="mt-0.5 text-primary" />
-          <span className="flex flex-col gap-0.5"><span className="text-[15px] text-ink">{k.sea}</span><span className="text-xs text-muted">{k.seaSub}</span></span>
+          <span className="text-[15px] text-ink">{k.sea}</span>
         </button>
       </div>
 
@@ -64,7 +63,7 @@ export function Tracker({ t }: { t: ToolsDict }) {
 
       <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-          <Field label={label} hint={hint} className="flex-1">
+          <Field label={label} className="flex-1">
             <Input value={value} onChange={(e) => { setValue(e.target.value); setMsg(null); }} dir="ltr" autoComplete="off" spellCheck={false}
               inputMode={kind === 'air' ? 'numeric' : 'text'} placeholder={kind === 'air' ? '176-12345675' : kind === 'container' ? 'MSCU1234566' : 'MEDU1234567'}
               className="text-start uppercase" aria-invalid={msg?.tone === 'danger'} />
@@ -76,17 +75,6 @@ export function Tracker({ t }: { t: ToolsDict }) {
         )}
         {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       </form>
-
-      {kind === 'air' && (
-        <div className="flex flex-col gap-2">
-          <span className="text-xs text-muted">{k.prefixes}</span>
-          <ul className="flex flex-wrap gap-1.5">
-            {AIRLINE_PREFIXES.map((a) => (
-              <li key={a.prefix} className="rounded-xs bg-bg px-2.5 py-1 text-xs text-ink"><bdi dir="ltr" className="text-primary">{a.prefix}</bdi> {a.name}</li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }

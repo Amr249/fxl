@@ -76,7 +76,7 @@ export async function addInspectionReport(staffId: string, v: ReportInput): Prom
         await tx.update(s.files).set({ refType: REF_TYPE, refId: String(r.id), visibleToCustomer: 1, customerId: o.customerId })
           .where(and(inArray(s.files.id, photos), eq(s.files.orderId, o.id), isNull(s.files.refType)));
       await audit(tx, { actorType: 'staff', actorId: staffId, action: 'inspection.report', entity: 'order', entityId: o.id, diff: { reportId: r.id, result: v.result, checkedQty: v.checkedQty, defectQty: v.defectQty, photos: photos.length } });
-      await notify(tx, o.customerId, 'inspection.report', { orderId: o.id, orderNo: o.orderNo, result: v.result, reportId: r.id });
+      await notify(tx, o.customerId, 'inspection.report', { orderId: o.id, orderNo: o.orderNo, result: v.result, reportId: r.id }, { by: staffId });
       await tx.update(s.orders).set({ updatedAt: new Date() }).where(eq(s.orders.id, o.id));
       return r.id;
     });

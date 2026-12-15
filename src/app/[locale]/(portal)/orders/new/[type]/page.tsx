@@ -30,7 +30,7 @@ export default async function NewOrderPage({ params, searchParams }: { params: P
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col">
-      <PageHead label={t.services[type][0]} title={m.titles[type]} sub={m.subs[type]} back={{ href: `/${locale}/orders`, label: t.orders.title }} />
+      <PageHead title={m.titles[type]} back={{ href: `/${locale}/orders`, label: t.orders.title }} />
       {type === 'shipping' && <ShippingForm t={t} locale={locale} cities={cities} ports={ports} addresses={addresses} receipts={receipts} />}
       {type === 'customs' && <CustomsForm t={t} locale={locale} ports={ports} addresses={addresses} company={c.companyName} />}
       {type === 'purchase' && <PurchaseForm t={t} locale={locale} cities={cities} addresses={addresses} />}

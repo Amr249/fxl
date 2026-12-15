@@ -5,7 +5,8 @@ import { useMemo, useState } from 'react';
 import { Alert, Button, Choice, Field, FormSection, IconButton, Input, Select, Textarea } from '@/ui';
 import { SubmitButton, useFormAction } from '@/ui/client';
 import { FileUpload } from '@/ui/upload';
-import { acceptQuoteAction, rejectQuoteAction, requestInfoAction, respondAction, sendQuoteAction, staffMoveAction, submitDraftAction, type FlowState } from './actions';
+import { acceptQuoteAction, approveCreditAction, approveQuoteAction, rejectApprovalAction, rejectCreditAction, requestCreditAction, rejectQuoteAction, requestInfoAction, respondAction, sendQuoteAction, staffAnswerQuoteAction, staffMoveAction, staffSubmitDraftAction, submitDraftAction, type FlowState } from './actions';
+import { BEHALF_CHANNELS } from './behalf';
 import { dict } from './i18n';
 
 function Feedback({ state }: { state: FlowState }) {
@@ -123,6 +124,64 @@ export function QuoteResponse({ locale, orderId, quoteId }: { locale: string; or
 
 // ------------------------------------------------------------------ staff
 
+/** A draft the customer never sent, sent for pricing by an employee. */
+export function StaffDraftForm({ locale, orderId }: { locale: string; orderId: string }) {
+  const t = dict(locale);
+  const [state, onSubmit, pending] = useFormAction(staffSubmitDraftAction, null);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <Hidden locale={locale} orderId={orderId} />
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-ink">
+        <input type="checkbox" name="prohibitedAck" value="on" className="mt-1 size-4 shrink-0 accent-primary" />{t.behalf.ack}
+      </label>
+      <Feedback state={state} />
+      <div><SubmitButton variant="accent" size="sm" pending={pending} icon="send">{t.sendForPricing}</SubmitButton></div>
+    </form>
+  );
+}
+
+/** The customer's answer to the quote, given by phone, WhatsApp… and recorded by an employee. */
+export function StaffQuoteAnswer({ locale, orderId, quoteId }: { locale: string; orderId: string; quoteId: number }) {
+  const t = dict(locale);
+  const b = t.behalf;
+  const [answer, setAnswer] = useState<'accept' | 'reject'>('accept');
+  const [reason, setReason] = useState('');
+  const [state, onSubmit, pending] = useFormAction(staffAnswerQuoteAction, null);
+  const choose = locale === 'en' ? '-- Choose --' : '-- اختر --';
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+      <Hidden locale={locale} orderId={orderId} />
+      <input type="hidden" name="quoteId" value={quoteId} />
+      <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={b.title}>
+        {(['accept', 'reject'] as const).map((v) => (
+          <label key={v} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-xs px-3 text-center text-sm ${answer === v ? 'bg-primary text-white' : 'bg-bg text-ink hover:bg-tint'}`}>
+            <input type="radio" name="answer" value={v} checked={answer === v} onChange={() => setAnswer(v)} className="sr-only" />{b[v]}
+          </label>
+        ))}
+      </div>
+      {answer === 'reject' && (
+        <Field label={b.reason}>
+          <Select name="reason" value={reason} onChange={(e) => setReason(e.target.value)}>
+            <option value="" disabled>{choose}</option>
+            {Object.entries(t.reasons).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </Select>
+        </Field>
+      )}
+      <Field label={b.how}>
+        <Select name="how" defaultValue="">
+          <option value="" disabled>{choose}</option>
+          {BEHALF_CHANNELS.map((x) => <option key={x} value={x}>{b.channels[x]}</option>)}
+        </Select>
+      </Field>
+      <Field label={b.note} hint={b.noteHint} optional={answer === 'reject' && reason === 'other' ? undefined : locale === 'en' ? 'optional' : 'اختياري'}>
+        <Textarea name="note" maxLength={500} className="min-h-20" />
+      </Field>
+      <Feedback state={state} />
+      <SubmitButton variant={answer === 'accept' ? 'accent' : 'danger'} size="sm" full pending={pending} icon={answer === 'accept' ? 'check' : 'close'}>{answer === 'accept' ? b.confirmAccept : b.confirmReject}</SubmitButton>
+    </form>
+  );
+}
+
 export function StaffMoveForm({ locale, orderId, targets }: { locale: string; orderId: string; targets: { value: string; label: string }[] }) {
   const t = dict(locale).staff;
   const [state, onSubmit, pending] = useFormAction(staffMoveAction, null);
@@ -178,8 +237,8 @@ let seq = 0;
 const blank = (labelAr = '', labelEn = ''): Line => ({ key: ++seq, labelAr, labelEn, qty: '1', unitPrice: '' });
 
 /** Line editor with live totals. Lines go to the server as one JSON field; the server recomputes every amount. */
-export function QuoteEditor({ locale, orderId, initial, defaultCurrency = 'SAR', defaultValidUntil }: {
-  locale: string; orderId: string; defaultCurrency?: string; defaultValidUntil: string;
+export function QuoteEditor({ locale, orderId, initial, initialDiscount = '', defaultCurrency = 'USD', defaultValidUntil }: {
+  locale: string; orderId: string; defaultCurrency?: string; defaultValidUntil: string; initialDiscount?: string;
   initial?: { labelAr: string; labelEn: string; qty: string; unitPrice: string }[];
 }) {
   const d = dict(locale);
@@ -187,8 +246,11 @@ export function QuoteEditor({ locale, orderId, initial, defaultCurrency = 'SAR',
   const [state, onSubmit, pending] = useFormAction(sendQuoteAction, null);
   const [lines, setLines] = useState<Line[]>(() => (initial?.length ? initial.map((l) => ({ ...blank(), ...l })) : [blank()]));
   const [currency, setCurrency] = useState(defaultCurrency);
+  const [discount, setDiscount] = useState(initialDiscount);
   const num = (v: string) => (Number.isFinite(Number(v)) ? Number(v) : 0);
-  const total = useMemo(() => lines.reduce((a, l) => a + Math.round(num(l.qty) * num(l.unitPrice) * 100) / 100, 0), [lines]);
+  const listTotal = useMemo(() => Math.round(lines.reduce((a, l) => a + Math.round(num(l.qty) * num(l.unitPrice) * 100) / 100, 0) * 100) / 100, [lines]);
+  const off = Math.max(0, Math.round(num(discount) * 100) / 100);
+  const total = Math.round((listTotal - off) * 100) / 100;
   const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const set = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const payload = JSON.stringify(lines.map(({ labelAr, labelEn, qty, unitPrice }) => ({ labelAr, labelEn, qty, unitPrice: unitPrice || '0' })));
@@ -239,14 +301,20 @@ export function QuoteEditor({ locale, orderId, initial, defaultCurrency = 'SAR',
         </ol>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={() => setLines((ls) => [...ls, blank()])} className="text-sm text-primary hover:text-accent-text">+ {t.addLine}</button>
-          <p className="flex items-baseline gap-3 text-ink"><span className="text-sm text-muted">{t.subtotal}</span><span className="text-2xl text-accent tabular-nums" dir="ltr">{fmt(total)} {currency}</span></p>
+          <p className="flex items-baseline gap-3 text-ink"><span className="text-sm text-muted">{off > 0 ? t.listPrice : t.subtotal}</span><span className={off > 0 ? 'text-base text-body tabular-nums' : 'text-2xl text-accent tabular-nums'} dir="ltr">{fmt(listTotal)} {currency}</span></p>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <Field label={t.discount} optional={locale === 'en' ? 'optional' : 'اختياري'} className="w-44">
+            <Input name="discount" dir="ltr" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0.00" aria-invalid={off > 0 && total <= 0} />
+          </Field>
+          {off > 0 && <p className="flex items-baseline gap-3 text-ink"><span className="text-sm text-muted">{t.afterDiscount}</span><span className="text-2xl text-accent tabular-nums" dir="ltr">{fmt(total)} {currency}</span></p>}
         </div>
       </FormSection>
       <FormSection title={d.quote}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t.currency}>
             <Select name="currency" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-              {['SAR', 'USD', 'SDG'].map((c) => <option key={c} value={c}>{c}</option>)}
+              {['USD', 'CNY', 'SAR', 'SDG'].map((c) => <option key={c} value={c}>{c}</option>)}
             </Select>
           </Field>
           <Field label={t.validUntilField}>
@@ -260,5 +328,70 @@ export function QuoteEditor({ locale, orderId, initial, defaultCurrency = 'SAR',
       <Feedback state={state} />
       <div><SubmitButton pending={pending} icon="send">{t.sendQuote}</SubmitButton></div>
     </form>
+  );
+}
+
+/** Management decides on a discounted quote: one optional note, approve or reject. */
+export function ApprovalForm({ locale, quoteId }: { locale: string; quoteId: number }) {
+  const t = dict(locale).approvals;
+  const [note, setNote] = useState('');
+  const [aState, onApprove, aPending] = useFormAction(approveQuoteAction, null);
+  const [rState, onReject, rPending] = useFormAction(rejectApprovalAction, null);
+  const done = aState?.ok ?? rState?.ok;
+  if (done) return <span className="text-sm text-body">{done}</span>;
+  const hidden = <><input type="hidden" name="locale" value={locale} /><input type="hidden" name="quoteId" value={quoteId} /><input type="hidden" name="note" value={note} /></>;
+  return (
+    <div className="flex min-w-56 flex-col gap-2">
+      <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder={t.note} aria-label={t.note} className="h-10 text-sm" />
+      <div className="flex flex-wrap gap-2">
+        <form onSubmit={onApprove}>{hidden}<SubmitButton size="sm" icon="check" pending={aPending} disabled={rPending}>{t.approve}</SubmitButton></form>
+        <form onSubmit={onReject}>{hidden}<SubmitButton size="sm" variant="outline" icon="close" pending={rPending} disabled={aPending}>{t.reject}</SubmitButton></form>
+      </div>
+      <Feedback state={aState?.error ? aState : rState} />
+    </div>
+  );
+}
+
+/** Sales asks for a credit sale on the order: days and a reason. Closed by default so the side column stays short. */
+export function CreditRequestForm({ locale, orderId, again }: { locale: string; orderId: string; again?: boolean }) {
+  const t = dict(locale).credit;
+  const [state, onSubmit, pending] = useFormAction(requestCreditAction, null);
+  if (state?.ok) return null; // the card above now shows the request
+  return (
+    <details className="rounded-xs border border-line">
+      <summary className="cursor-pointer list-none px-4 py-3 text-[15px] text-primary">+ {again ? t.again : t.request}</summary>
+      <form onSubmit={onSubmit} className="flex flex-col gap-4 px-4 pb-5">
+        <Hidden locale={locale} orderId={orderId} />
+        <Field label={t.days}>
+          <Input name="days" dir="ltr" inputMode="numeric" required defaultValue="30" className="w-28" />
+        </Field>
+        <Field label={t.reason}>
+          <Textarea name="reason" required minLength={5} maxLength={1000} className="min-h-20" />
+        </Field>
+        <Feedback state={state} />
+        <div><SubmitButton pending={pending} size="sm" variant="outline" icon="send">{t.request}</SubmitButton></div>
+      </form>
+    </details>
+  );
+}
+
+/** Management decides on a credit sale request: one optional note, approve or reject. */
+export function CreditDecisionForm({ locale, id }: { locale: string; id: string }) {
+  const t = dict(locale).approvals;
+  const [note, setNote] = useState('');
+  const [aState, onApprove, aPending] = useFormAction(approveCreditAction, null);
+  const [rState, onReject, rPending] = useFormAction(rejectCreditAction, null);
+  const done = aState?.ok ?? rState?.ok;
+  if (done) return <span className="text-sm text-body">{done}</span>;
+  const hidden = <><input type="hidden" name="locale" value={locale} /><input type="hidden" name="id" value={id} /><input type="hidden" name="note" value={note} /></>;
+  return (
+    <div className="flex min-w-56 flex-col gap-2">
+      <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder={t.note} aria-label={t.note} className="h-10 text-sm" />
+      <div className="flex flex-wrap gap-2">
+        <form onSubmit={onApprove}>{hidden}<SubmitButton size="sm" icon="check" pending={aPending} disabled={rPending}>{t.approve}</SubmitButton></form>
+        <form onSubmit={onReject}>{hidden}<SubmitButton size="sm" variant="outline" icon="close" pending={rPending} disabled={aPending}>{t.reject}</SubmitButton></form>
+      </div>
+      <Feedback state={aState?.error ? aState : rState} />
+    </div>
   );
 }

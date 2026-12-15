@@ -3,11 +3,15 @@ import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/db';
 import { randomDigits } from '@/lib/crypto';
 import { err, ok, type Result } from '@/lib/result';
+import { linkFormAcd } from '@/modules/acd/service';
 import { attachToOrder, filesByIds, type FileKind } from '@/modules/files/service';
-import { notify, notifyStaff } from '@/modules/notify';
+import { audit, notify, notifyStaff } from '@/modules/notify';
+import { isWallet, payeeOf, shippingPayee } from '@/modules/services/supplier-payment/payee';
 import { receiptsReservable, releaseReceipts, reserveReceipts } from '@/modules/warehouse/service';
+import { unlinkedFileIds } from './docs-repo';
 import { canMove, type OrderStatus } from './machine';
 import { ordersRepo } from './repo';
+import { DOC_FIELD, docsAtSend } from './required-docs';
 import {
   ORDER_PREFIX, PACKING_EDITABLE, packingProblem, rowCbm,
   type CustomsInput, type OrderType, type PackingInput, type PackingRules, type PurchaseInput, type ShippingInput, type TransportInput,
@@ -20,11 +24,14 @@ const {
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
-type Customer = { id: string };
+/** An employee entering the order for the customer: recorded on the order, its history and the audit log. */
+type StaffEntry = { id: string; note?: string };
+/** The customer the order belongs to. `staff` is set when FXL staff enter it on the customer's behalf. */
+type Customer = { id: string; staff?: StaffEntry };
 type Created = Result<{ id: string; orderNo: string }>;
 type FileGroup = { ids: string[]; kind: FileKind };
 
-async function newOrderNo(prefix: string) {
+export async function newOrderNo(prefix: string) {
   const yymm = new Date().toISOString().slice(2, 7).replace('-', '');
   for (let i = 0; i < 20; i++) {
     const no = `${prefix}-${yymm}-${randomDigits(i < 10 ? 4 : 6)}`;
@@ -55,7 +62,27 @@ async function ownFileIds(customerId: string, ids: (string | undefined | null)[]
   return new Set((await filesByIds(clean)).filter((f) => f.customerId === customerId).map((f) => f.id));
 }
 
-export type { Created, FileGroup, Tx };
+export type { Created, FileGroup, StaffEntry, Tx };
+
+/**
+ * A quick order written by staff together with a shipment that is already moving (see shipments/service.ts): the type and
+ * a description only, no pricing step, so it starts in `processing`. Runs inside the caller's transaction.
+ */
+export async function createQuickOrderTx(tx: Tx, o: {
+  orderNo: string; customerId: string; staffId: string; type: OrderType; description: string; note: string;
+  mode?: 'sea' | 'air' | null; destCountry?: string | null;
+}) {
+  const now = new Date();
+  const [row] = await tx.insert(orders).values({
+    orderNo: o.orderNo, customerId: o.customerId, type: o.type, status: 'processing', notes: o.description,
+    submittedAt: now, createdByStaffId: o.staffId, details: { quick: true },
+  }).returning({ id: orders.id });
+  if (o.type === 'shipping')
+    await tx.insert(shippingDetails).values({ orderId: row.id, destCountry: o.destCountry ?? 'SA', mode: o.mode ?? null, cargoDescription: o.description });
+  await tx.insert(orderStatusHistory).values({ orderId: row.id, fromStatus: null, toStatus: 'processing', actor: 'staff', actorId: o.staffId, note: o.note });
+  await audit(tx, { actorType: 'staff', actorId: o.staffId, action: 'order.create_for_customer', entity: 'order', entityId: row.id, diff: { orderNo: o.orderNo, type: o.type, customerId: o.customerId, status: 'processing', source: 'staff', quick: true } });
+  return row.id;
+}
 
 /**
  * Shared flow for every request type: idempotency, order row, details (callback), status history,
@@ -75,40 +102,61 @@ export async function createOrder(
   const submit = o.intent === 'submit';
   const status: OrderStatus = submit ? 'awaiting_pricing' : 'draft';
   if (submit && !canMove('draft', status, 'customer')) throw new Error('state machine');
+  // Entered by staff: the same order a portal request makes, with the employee on the order, its history and the audit log.
+  const by = customer.staff;
+  const actor = by ? { actor: 'staff', actorId: by.id } : { actor: 'customer', actorId: customer.id };
 
   const db = await getDb();
   const id = await db.transaction(async (tx) => {
     const [row] = await tx.insert(orders).values({
       orderNo, customerId: customer.id, type: o.type, status, addressId: o.addressId ?? null, notes: o.notes ?? null,
       prohibitedAck: !!o.prohibitedAck, details: o.details ?? null,
-      submittedAt: submit ? new Date() : null, idempotencyKey: o.idempotencyKey,
+      submittedAt: submit ? new Date() : null, idempotencyKey: o.idempotencyKey, createdByStaffId: by?.id ?? null,
     }).returning({ id: orders.id });
     await writeDetails(tx, row.id);
-    await tx.insert(orderStatusHistory).values({ orderId: row.id, fromStatus: null, toStatus: 'draft', actor: 'customer', actorId: customer.id });
+    await tx.insert(orderStatusHistory).values({ orderId: row.id, fromStatus: null, toStatus: 'draft', ...actor, note: submit ? null : (by?.note ?? null) });
     if (submit) {
-      await tx.insert(orderStatusHistory).values({ orderId: row.id, fromStatus: 'draft', toStatus: status, actor: 'customer', actorId: customer.id });
+      await tx.insert(orderStatusHistory).values({ orderId: row.id, fromStatus: 'draft', toStatus: status, ...actor, note: by?.note ?? null });
       await notify(tx, customer.id, 'order.submitted', { orderNo, orderId: row.id, type: o.type });
-      await notifyStaff(tx, 'order.submitted', { orderNo, orderId: row.id, type: o.type, customerId: customer.id });
+      await notifyStaff(tx, 'order.submitted', { orderNo, orderId: row.id, type: o.type, customerId: customer.id }, { by: by?.id });
     }
+    if (by) await audit(tx, { actorType: 'staff', actorId: by.id, action: 'order.create_for_customer', entity: 'order', entityId: row.id, diff: { orderNo, type: o.type, customerId: customer.id, status, source: 'staff' } });
     return row.id;
   });
   for (const g of files) if (g.ids.length) await attachToOrder(g.ids, id, customer.id, g.kind);
+  // an ACD certificate attached on the form goes to the order's ACD section
+  const acdIds = files.filter((g) => g.kind === 'acd').flatMap((g) => g.ids);
+  if (acdIds.length) await linkFormAcd(customer.id, by?.id ?? null, id, acdIds);
   return ok({ id, orderNo });
 }
 
-/** Shipping request (and send for pricing when intent = submit). */
-export async function createShippingOrder(customer: Customer, v: ShippingInput, fileIds: string[] = []): Promise<Created> {
+/** The ACD certificate exists only for goods going to Sudan. */
+const docsFor = (country: string, docs: FileGroup[]) => docs.filter((g) => g.kind !== 'acd' || country === 'SD');
+
+/**
+ * Shipping request (and send for pricing when intent = submit). Sent, it must carry the documents of required-docs.ts (docsAtSend)
+ * as files this customer uploaded; a draft may lack them (quotes/service.ts checks again when it is sent).
+ */
+export async function createShippingOrder(customer: Customer, v: ShippingInput, docs: FileGroup[]): Promise<Created> {
   const port = v.delivery === 'door' ? undefined : v.portId;
   if (!(await placesMatch([[v.cnCityId, 'CN'], [v.destCityId, v.destCountry]], { id: port, country: v.destCountry, kinds: v.mode === 'air' ? ['air'] : ['sea', 'dry'] })))
     return err('place');
   // China warehouse receipts: the customer's own and still in stock; reserved for this order in the same transaction
   if (!(await receiptsReservable(customer.id, v.receiptIds))) return err('receipts');
+  // the same form sent twice: its files are linked by now, createOrder returns the first order
+  if (v.intent === 'submit' && !(await ordersRepo.byIdempotencyKey(v.idempotencyKey))) {
+    const real = await unlinkedFileIds(customer.id, docs.flatMap((g) => g.ids));
+    const lacking = docsAtSend(v.packingMethod).find((k) => !docs.some((g) => g.kind === k && g.ids.some((id) => real.has(id))));
+    if (lacking) return err(DOC_FIELD[lacking], undefined, DOC_FIELD[lacking]);
+  }
   const fcl = v.mode === 'sea' && v.seaMethod === 'fcl';
   const consol = v.isConsolidation === 'yes' || v.receiptIds.length > 0;
   const addons = { madeInChinaLabel: v.madeInChinaLabel, reinforcedPacking: v.reinforcedPacking };
+  const payee = v.paySupplier === 'yes' ? shippingPayee(v) : null;
+  const qr = payee && isWallet(payee.method) && payee.qr && (await unlinkedFileIds(customer.id, [payee.qr])).has(payee.qr) ? payee.qr : undefined;
   return createOrder(customer, {
     type: 'shipping', intent: v.intent, idempotencyKey: v.idempotencyKey, prohibitedAck: v.prohibitedAck, addressId: v.addressId, notes: v.notes,
-    details: { addons },
+    details: { addons, ...(payee ? { supplierPay: payeeOf(payee, qr) } : {}) },
   }, async (tx, orderId) => {
     await tx.insert(shippingDetails).values({
       orderId, cnCityId: v.cnCityId ?? null, destCountry: v.destCountry, destCityId: v.destCityId ?? null, mode: v.mode ?? null,
@@ -119,7 +167,7 @@ export async function createShippingOrder(customer: Customer, v: ShippingInput, 
     await reserveReceipts(tx, customer.id, orderId, v.receiptIds);
     if (fcl && v.containers.length) await tx.insert(orderContainers).values(v.containers.map((c) => ({ orderId, type: c.type, qty: c.qty })));
     if (v.packingMethod === 'contact' && v.supplierName) await tx.insert(orderSuppliers).values({ orderId, name: v.supplierName, phoneWechat: v.supplierPhone ?? null, notes: v.supplierNotes ?? null });
-  }, [{ ids: v.packingMethod === 'files' || v.packingMethod === 'template' ? fileIds : [], kind: 'packing' }]);
+  }, [...docsFor(v.destCountry, docs), ...(qr ? [{ ids: [qr], kind: 'supplier_qr' as const }] : [])]);
 }
 
 /** Customs clearance request. `docs` are the ids uploaded on the form, per document kind. */
@@ -133,7 +181,7 @@ export async function createCustomsOrder(customer: Customer, v: CustomsInput, do
       exportCountry: v.exportCountry, importCountry: v.importCountry, mode: v.mode ?? null, portId: v.portId ?? null, blNo: v.blNo ?? null,
       arrivalDate: dateOf(v.arrivalDate), goodsDescription: v.goodsDescription ?? null, goodsValue: dec(v.goodsValue), currency: v.currency, needsDelivery: delivery,
     });
-  }, docs);
+  }, docsFor(v.importCountry, docs));
 }
 
 /** Buy on behalf: products are saved in order; empty rows are dropped. */
@@ -203,7 +251,7 @@ export async function savePackingList(customer: Customer, v: PackingInput): Prom
       })));
     }
     await tx.update(orders).set({ updatedAt: new Date() }).where(eq(orders.id, o.id));
-    if (o.status !== 'draft') await notifyStaff(tx, 'packing.updated', { orderNo: o.orderNo, orderId: o.id, customerId: customer.id, totalCartons, totalCbm: Number(totalCbm.toFixed(3)), totalKg });
+    if (o.status !== 'draft') await notifyStaff(tx, 'packing.updated', { orderNo: o.orderNo, orderId: o.id, customerId: customer.id, totalCartons, totalCbm: Number(totalCbm.toFixed(3)), totalKg }, { by: customer.staff?.id });
   });
   return ok({ totalCartons, totalCbm, totalKg });
 }

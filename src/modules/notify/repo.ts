@@ -40,7 +40,7 @@ export const notifyRepo = {
       return r?.id ?? null;
     }
     if (kind === 'invoice') {
-      const [r] = await db.select({ id: s.invoices.id }).from(s.invoices).where(and(eq(s.invoices.invoiceNo, no), eq(s.invoices.customerId, customerId))).limit(1);
+      const [r] = await db.select({ id: s.invoices.id }).from(s.invoices).where(and(eq(s.invoices.invoiceNo, no), eq(s.invoices.customerId, customerId), sql`${s.invoices.status} <> 'draft'`)).limit(1);
       return r?.id ?? null;
     }
     const [r] = await db.select({ id: s.tickets.id }).from(s.tickets).where(and(eq(s.tickets.ticketNo, no), eq(s.tickets.customerId, customerId))).limit(1);
@@ -82,5 +82,12 @@ export const notifyRepo = {
     const [c] = await db.select({ id: s.customers.id, fullName: s.customers.fullName, email: s.customers.email, phone: s.customers.phone, locale: s.customers.locale, status: s.customers.status })
       .from(s.customers).where(eq(s.customers.id, customerId)).limit(1);
     return c ?? null;
+  },
+  /** One staff user, for an alert addressed to them alone (payload.staffId). */
+  async staffRecipient(staffId: string) {
+    const db = await getDb();
+    const [u] = await db.select({ id: s.staffUsers.id, name: s.staffUsers.name, email: s.staffUsers.email, phone: s.staffUsers.phone, status: s.staffUsers.status })
+      .from(s.staffUsers).where(eq(s.staffUsers.id, staffId)).limit(1);
+    return u ?? null;
   },
 };

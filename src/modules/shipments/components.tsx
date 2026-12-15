@@ -1,8 +1,9 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { cityName, fmtDate } from '@/lib/format';
 import { cx, EmptyState, Icon, InfoGrid, StatusBadge, Timeline } from '@/ui';
 import { dict } from './i18n';
-import { MODE_ICON, SHIPMENT_STAGES, STAGE_ICON, stageIndex } from './stages';
+import { stageLabels, statusNames } from './statuses';
+import { MODE_ICON, STAGE_ICON, STAGE_STEPS, stageIndex } from './stages';
 
 type Row = {
   id: number; trackingNo: string; stage: string; eta: Date | null; mode: string | null; orderMode: string | null; orderId: string; orderNo: string;
@@ -32,13 +33,16 @@ export function Route({ r, locale }: { r: Pick<Row, 'originAr' | 'originEn' | 'd
   );
 }
 
-export function StageBadge({ stage, locale }: { stage: string; locale: string }) {
-  return <StatusBadge status={stage} label={(dict(locale).stages as Record<string, string>)[stage] ?? stage} />;
+/** Server component: the name is the one the owner chose (statuses.ts), read once per request. */
+export async function StageBadge({ stage, locale }: { stage: string; locale: string }) {
+  return <StatusBadge status={stage} label={(await stageLabels(locale))[stage] ?? stage} />;
 }
 
 /** Table on wide screens, cards on phones. `base` = '/ar/shipments' or '/ar/staff/shipments'. */
-export function ShipmentList({ rows, locale, base, staff }: { rows: Row[]; locale: string; base: string; staff?: boolean }) {
+/** `noMatch`: the text to show when the list is empty because of a search or a filter (not "nothing here yet"). */
+export function ShipmentList({ rows, locale, base, staff, noMatch }: { rows: Row[]; locale: string; base: string; staff?: boolean; noMatch?: string }) {
   const t = dict(locale);
+  if (!rows.length && noMatch) return <EmptyState icon="search" title={noMatch} />;
   if (!rows.length) return <EmptyState icon="route" title={staff ? t.staff.empty : t.empty} sub={staff ? undefined : t.emptySub} />;
   return (
     <>
@@ -89,23 +93,24 @@ export function ShipmentList({ rows, locale, base, staff }: { rows: Row[]; local
   );
 }
 
-/** Six-stage stepper: done purple, current orange, later muted. Vertical on phones. */
-export function StageStepper({ stage, locale }: { stage: string; locale: string }) {
+/** The numbered stages: done purple, current orange, later muted (all muted while the goods are awaited). Vertical on phones. */
+export async function StageStepper({ stage, locale }: { stage: string; locale: string }) {
   const t = dict(locale);
-  const cur = stageIndex(stage);
+  const names = await stageLabels(locale);
+  const cur = stageIndex(stage) - 1; // `awaiting` is before the first step
   const delivered = stage === 'delivered';
   return (
-    <ol className="grid grid-cols-1 gap-[5px] rounded-xs bg-white p-[5px] sm:grid-cols-3 lg:grid-cols-6" aria-label={t.progress}>
-      {SHIPMENT_STAGES.map((k, i) => {
+    <ol className="grid grid-cols-1 gap-[5px] rounded-xs bg-white p-[5px] sm:grid-cols-3" aria-label={t.progress}>
+      {STAGE_STEPS.map((k, i) => {
         const st = i < cur || (delivered && i === cur) ? 'done' : i === cur ? 'current' : 'next';
         const tone = st === 'done' ? (delivered && i === cur ? 'bg-success text-white' : 'bg-primary text-white') : st === 'current' ? 'bg-accent text-white' : 'bg-bg text-body';
         return (
-          <li key={k} aria-current={st === 'current' ? 'step' : undefined} className={cx('flex items-center gap-3 rounded-xs p-3 lg:min-h-24 lg:flex-col lg:items-start lg:justify-between', tone)}>
+          <li key={k} aria-current={st === 'current' ? 'step' : undefined} className={cx('flex items-center gap-3 rounded-xs p-3', tone)}>
             <span className="flex items-center gap-2">
               <Icon name={STAGE_ICON[k]} size={18} />
               <span className={cx('text-xs', st === 'next' ? 'text-muted' : 'text-white/75')} dir="ltr">{String(i + 1).padStart(2, '0')}</span>
             </span>
-            <span className="text-sm leading-snug">{t.stages[k]}</span>
+            <span className="text-sm leading-snug">{names[k]}</span>
           </li>
         );
       })}
@@ -113,22 +118,25 @@ export function StageStepper({ stage, locale }: { stage: string; locale: string 
   );
 }
 
-type Ev = { id: number; stage: string; location: string | null; note: string | null; occurredAt: Date; source: string };
+type Ev = { id: number; stage: string; statusId?: number | null; location: string | null; note: string | null; occurredAt: Date; source: string };
 
-export function EventsTimeline({ events, locale, staff }: { events: Ev[]; locale: string; staff?: boolean }) {
+/** An event recorded with a custom status shows that status' name (kept even after the status is hidden); staff also see its stage. */
+export async function EventsTimeline({ events, locale, staff }: { events: Ev[]; locale: string; staff?: boolean }) {
   const t = dict(locale);
+  const [names, custom] = await Promise.all([stageLabels(locale), statusNames(locale)]);
+  const own = (e: Ev) => (e.statusId ? custom[e.statusId] : undefined);
   if (!events.length) return <p className="text-sm text-muted">{t.noEvents}</p>;
   return (
     <Timeline items={events.map((e, i) => ({
-      title: (t.stages as Record<string, string>)[e.stage] ?? e.stage,
-      meta: [fmtDate(e.occurredAt, locale, true), e.location, staff ? (t.staff.eventsSource as Record<string, string>)[e.source] : null].filter(Boolean).join(' · '),
+      title: own(e) ?? names[e.stage] ?? e.stage,
+      meta: [fmtDate(e.occurredAt, locale, true), staff && own(e) ? names[e.stage] ?? e.stage : null, e.location, staff ? (t.staff.eventsSource as Record<string, string>)[e.source] : null].filter(Boolean).join(' · '),
       note: e.note ?? undefined,
       current: i === 0,
     }))} />
   );
 }
 
-type Shipment = { trackingNo: string; mode: string | null; carrier: string | null; containerNo: string | null; blNo: string | null; cbm: string | null; weightKg: string | null; eta: Date | null; stage: string };
+type Shipment = { trackingNo: string; mode: string | null; carrier: string | null; containerNo: string | null; blNo: string | null; cbm: string | null; weightKg: string | null; eta: Date | null; stage: string; containerTracking?: string | null };
 
 export function ShipmentInfo({ sh, route, orderMode, locale, orderLink }: {
   sh: Shipment; route: Pick<Row, 'originAr' | 'originEn' | 'destAr' | 'destEn'>; orderMode: string | null; locale: string; orderLink?: { href: string; no: string };
@@ -138,6 +146,7 @@ export function ShipmentInfo({ sh, route, orderMode, locale, orderLink }: {
   return (
     <InfoGrid cols={2} items={[
       { label: t.trackingNo, value: <bdi dir="ltr">{sh.trackingNo}</bdi> },
+      ...(sh.containerTracking ? [{ label: t.containerTracking, value: <bdi dir="ltr">{sh.containerTracking}</bdi> }] : []),
       ...(orderLink ? [{ label: t.order, value: <Link href={orderLink.href} className="text-primary hover:underline"><bdi dir="ltr">{orderLink.no}</bdi></Link> }] : []),
       { label: t.mode, value: <ModeIcon mode={modeOf({ mode: sh.mode, orderMode })} locale={locale} /> },
       { label: t.route, value: <Route r={route} locale={locale} /> },

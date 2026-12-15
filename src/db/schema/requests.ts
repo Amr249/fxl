@@ -24,9 +24,13 @@ export const purchaseDetails = pgTable('purchase_details', {
   destCountry: text('dest_country').notNull().default('SA'),
   destCityId: integer('dest_city_id'),
   budget: numeric('budget', { precision: 14, scale: 2 }),
-  currency: text('currency').notNull().default('SAR'),
+  currency: text('currency').notNull().default('USD'),
   needShipping: boolean('need_shipping').notNull().default(true), // FXL ships it after buying
   inspection: boolean('inspection').notNull().default(false), // quality check before shipping
+  // buying on behalf (modules/purchasing): empty until purchasing starts; every change is a row in purchase_stage_history
+  purchaseStage: text('purchase_stage'), // at_factory | preparing | ready | sent_to_warehouse | received
+  gateOverrideAt: timestamp('gate_override_at', { withTimezone: true }), // management started purchasing before the invoice was paid
+  gateOverrideBy: uuid('gate_override_by'),
 });
 
 export const purchaseItems = pgTable('purchase_items', {
@@ -39,6 +43,10 @@ export const purchaseItems = pgTable('purchase_items', {
   targetPrice: numeric('target_price', { precision: 14, scale: 2 }),
   imageFileId: uuid('image_file_id'),
   notes: text('notes'),
+  // filled by FXL staff while buying (modules/purchasing)
+  factoryName: text('factory_name'),
+  unitPrice: numeric('unit_price', { precision: 14, scale: 2 }), // the price actually paid per unit
+  priceCurrency: text('price_currency'), // CNY | USD
 });
 
 export const transportDetails = pgTable('transport_details', {

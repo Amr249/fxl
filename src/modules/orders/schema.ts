@@ -1,5 +1,7 @@
 import { z } from 'zod';
-import { DEST_COUNTRIES, HOME_COUNTRIES } from '@/lib/countries';
+import { DEST_COUNTRIES, HOME_COUNTRIES, TRANSPORT_COUNTRIES } from '@/lib/countries';
+import { checkPayee, shippingPayee, shippingPayeeShape } from '@/modules/services/supplier-payment/payee';
+import { DOC_FIELD, docsAtSend, PACKING_METHODS } from './required-docs';
 
 export const ORDER_TYPES = ['shipping', 'customs', 'purchase', 'transport', 'sourcing', 'inspection', 'supplier_payment', 'visit', 'car', 'equipment'] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];
@@ -20,7 +22,7 @@ export const CONTAINER_INFO: Record<(typeof CONTAINER_TYPES)[number], { ar: stri
 };
 
 export const VEHICLES = ['van', 'pickup', 'truck', 'trailer'] as const;
-export const CURRENCIES = ['SAR', 'USD', 'CNY', 'SDG'] as const;
+export const CURRENCIES = ['USD', 'CNY', 'SAR', 'SDG'] as const;
 /** Statuses where the customer may still change the packing list. */
 export const PACKING_EDITABLE = ['draft', 'awaiting_pricing', 'under_review', 'needs_action'];
 
@@ -54,7 +56,9 @@ export const shippingSchema = z
     isConsolidation: z.enum(['yes', 'no']).default('no'),
     supplierCount: z.coerce.number().int().min(1).max(30).default(1),
     cargoDescription: opt,
-    packingMethod: z.enum(['manual', 'files', 'template', 'contact']).optional(),
+    // a file id per required document (docs.ts reads them all; the service checks they exist)
+    docPurchase: short, docInvoice: short, docOrigin: short, docPacking: short,
+    packingMethod: z.enum(PACKING_METHODS).optional(),
     supplierName: opt,
     supplierPhone: opt,
     supplierNotes: opt,
@@ -63,10 +67,13 @@ export const shippingSchema = z
     // paid add-ons from FXL's packing terms (stored in orders.details.addons)
     madeInChinaLabel: flag,
     reinforcedPacking: flag,
+    // FXL pays the supplier for the customer: who and how (stored in orders.details.supplierPay)
+    ...shippingPayeeShape,
   })
   .superRefine((v, ctx) => {
-    if (v.intent === 'draft') return; // drafts may be incomplete
     const need = needer(ctx);
+    if (v.paySupplier === 'yes') checkPayee(shippingPayee(v), need, v.intent !== 'draft', (f) => `sp_${f}`);
+    if (v.intent === 'draft') return; // drafts may be incomplete
     need(v.prohibitedAck, 'prohibitedAck', 'prohibited');
     need(!!v.cnCityId, 'cnCityId', 'cnCity');
     need(!!v.destCityId, 'destCityId', 'destCity');
@@ -75,9 +82,11 @@ export const shippingSchema = z
     if (v.mode === 'sea' && v.seaMethod === 'fcl') need(v.containers.length > 0, 'containers', 'containers');
     need(!!v.delivery, 'delivery', 'delivery');
     if (v.delivery === 'port' || v.delivery === 'airport') need(!!v.portId, 'portId', 'port');
-    // goods already in FXL's warehouse were counted and measured there, so a packing method is optional
-    if (!v.receiptIds.length) need(!!v.packingMethod, 'packingMethod', 'packing');
+    need(!!v.packingMethod, 'packingMethod', 'packing');
     if (v.packingMethod === 'contact') need(!!v.supplierName, 'supplierName', 'supplier');
+    // the documents that must be there when it is sent (required-docs.ts); without a method only the method itself is asked for
+    const sent = { docPurchase: v.docPurchase, docInvoice: v.docInvoice, docOrigin: v.docOrigin, docPacking: v.docPacking };
+    for (const k of docsAtSend(v.packingMethod ?? 'manual')) need(!!sent[DOC_FIELD[k]], DOC_FIELD[k], DOC_FIELD[k]);
   });
 export type ShippingInput = z.infer<typeof shippingSchema>;
 
@@ -133,7 +142,7 @@ export const purchaseSchema = z
     ...base,
     items: z.array(purchaseItem).max(20).default([]),
     budget: money,
-    currency: z.enum(CURRENCIES).default('SAR'),
+    currency: z.enum(CURRENCIES).default('USD'),
     destCountry: z.enum(DEST_COUNTRIES).default('SA'),
     destCityId: id.optional(),
     needShipping: flag,
@@ -155,11 +164,11 @@ export const purchaseSchema = z
   });
 export type PurchaseInput = z.infer<typeof purchaseSchema>;
 
-/** Domestic transport inside Saudi Arabia or Sudan. `today` (YYYY-MM-DD) is passed in so the date check is testable. */
+/** Domestic transport inside one of TRANSPORT_COUNTRIES. `today` (YYYY-MM-DD) is passed in so the date check is testable. */
 export const transportSchema = (today: string) => z
   .object({
     ...base,
-    country: z.enum(['SA', 'SD']).default('SA'),
+    country: z.enum(TRANSPORT_COUNTRIES).default('SA'),
     fromCityId: id.optional(),
     toCityId: id.optional(),
     pickupAddress: opt,

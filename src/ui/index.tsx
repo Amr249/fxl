@@ -2,14 +2,15 @@
 // Rules: 2px corners, purple takes black, orange is the single accent (one orange action per page),
 // split buttons with a square arrow block, filled fields without heavy borders, flat blocks framed in white,
 // section labels = 8px orange square + small text, green only for delivered / paid.
-import Link from 'next/link';
+import Link from '@/ui/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { Icon, type IconName } from './icons';
-import { ScrollRow } from './scroll-row';
 
 export { Icon, type IconName };
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 export { cx };
+export { LiveFilter } from './live-filter';
+export { LocalSearch, SearchBox, SearchInput } from './search-box';
 
 // ---------------------------------------------------------------- Buttons
 // Split button: a label block + a separate square icon block. Hover: label goes deep, block swaps to the other brand colour.
@@ -85,9 +86,9 @@ export const STATUS_TONE: Record<string, BadgeTone> = {
   draft: 'muted', awaiting_pricing: 'warning', under_review: 'primary', needs_action: 'accent', quote_ready: 'deep', accepted: 'primary',
   processing: 'primary', completed: 'success', rejected: 'accent', cancelled: 'muted',
   // shipments
-  picked_up: 'primary', warehouse: 'primary', in_transit: 'primary', customs: 'accent', ready: 'warning', delivered: 'success',
+  awaiting: 'muted', warehouse: 'primary', reserved: 'primary', shipped: 'primary', at_port: 'deep', invoiced: 'deep', clearing: 'warning', customs_notice: 'warning', in_transit: 'accent', delivered: 'success',
   // quotes / invoices / payments
-  sent: 'deep', expired: 'muted', unpaid: 'accent', pending: 'warning', paid: 'success', failed: 'accent', void: 'muted', partially_paid: 'warning',
+  sent: 'deep', expired: 'muted', approved: 'deep', unpaid: 'accent', pending: 'warning', paid: 'success', failed: 'accent', void: 'muted', partially_paid: 'warning',
   // tickets
   open: 'primary', waiting: 'warning', answered: 'deep', resolved: 'success', closed: 'muted',
 };
@@ -222,13 +223,13 @@ export function FeatureBlock({ n, icon, title, text, href, tone = 'plain', cta, 
 }
 
 /** Page header: label, title, sub and actions. */
-export function PageHead({ label, title, sub, action, back }: { label?: string; title: string; sub?: ReactNode; action?: ReactNode; back?: { href: string; label: string } }) {
+export function PageHead({ label, title, sub, action, back }: { label?: string; title?: string; sub?: ReactNode; action?: ReactNode; back?: { href: string; label: string } }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-3">
         {back && <Link href={back.href} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-primary"><Icon name="arrow-right" size={16} className="ltr:rotate-180 rtl:rotate-0" />{back.label}</Link>}
         {label && <SectionLabel>{label}</SectionLabel>}
-        <h1 className="text-[28px] leading-tight text-ink sm:text-[34px]">{title}</h1>
+        {title && <h1 className="text-[28px] leading-tight text-ink sm:text-[34px]">{title}</h1>}
         {sub && <div className="max-w-2xl text-[15px] leading-relaxed text-body">{sub}</div>}
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
@@ -296,8 +297,8 @@ export function Table({ head, children, className }: { head: ReactNode[]; childr
  */
 export function TabLinks({ tabs }: { tabs: { href: string; label: ReactNode; active?: boolean; count?: number }[] }) {
   return (
-    <ScrollRow className="rounded-xs bg-white p-1.5">
-    <nav className="flex w-max min-w-full gap-1">
+    <div className="rounded-xs bg-white p-1.5">
+    <nav className="flex flex-wrap gap-1">
       {tabs.map((t) => (
         <Link key={t.href} href={t.href} aria-current={t.active ? 'page' : undefined}
           className={cx('flex items-center gap-2 rounded-xs px-4 py-2 text-sm whitespace-nowrap transition-colors', t.active ? 'bg-accent text-white' : 'text-ink hover:bg-tint hover:text-primary')}>
@@ -305,7 +306,7 @@ export function TabLinks({ tabs }: { tabs: { href: string; label: ReactNode; act
         </Link>
       ))}
     </nav>
-    </ScrollRow>
+    </div>
   );
 }
 
@@ -321,7 +322,7 @@ export function EmptyState({ title, sub, action, icon = 'package' }: { title: st
 }
 
 /** Money with currency, Latin digits. */
-export function Money({ amount, currency = 'SAR', className }: { amount: number | string; currency?: string; className?: string }) {
+export function Money({ amount, currency = 'USD', className }: { amount: number | string; currency?: string; className?: string }) {
   const n = Number(amount);
   return <span className={cx('whitespace-nowrap tabular-nums', className)} dir="ltr">{n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currency}</span>;
 }

@@ -1,6 +1,7 @@
 import { fmtDate } from '@/lib/format';
 import { Icon, cx } from '@/ui';
 import type { Parts } from './i18n';
+import { loadNotifyCtx } from './overrides';
 import { describe } from './templates';
 
 /** Sentence parts → text with codes and amounts isolated as LTR. */
@@ -9,8 +10,8 @@ export function RichText({ parts }: { parts: Parts }) {
 }
 
 /** One row of the notification centre. A plain <a> (no prefetch): opening it marks the notification as read. */
-export function NotificationItem({ n, locale, unreadLabel }: { n: { id: number; type: string; payload: unknown; readAt: Date | null; createdAt: Date }; locale: string; unreadLabel: string }) {
-  const d = describe(n.type, n.payload, locale);
+export async function NotificationItem({ n, locale, unreadLabel }: { n: { id: number; type: string; payload: unknown; readAt: Date | null; createdAt: Date }; locale: string; unreadLabel: string }) {
+  const d = describe(n.type, n.payload, locale, await loadNotifyCtx()); // the owner's texts and stage names, read once per request
   const unread = !n.readAt;
   return (
     <li>

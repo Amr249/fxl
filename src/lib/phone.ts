@@ -1,5 +1,8 @@
 // Phone numbers are stored in E.164 form: +966547014904
-export const DIAL: Record<string, string> = { SA: '966', SD: '249', AE: '971', CN: '86' };
+import { WORLD_DIAL } from './world';
+
+/** Dialing code per country (every country, see lib/world.ts). */
+export const DIAL: Record<string, string> = WORLD_DIAL;
 
 const E164 = /^\+[1-9]\d{7,14}$/;
 

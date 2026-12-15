@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { ChinaCitySelect } from '@/modules/orders/china-city';
 import { DEST_COUNTRIES } from '@/lib/countries';
 import type { Dict } from '@/lib/i18n';
 import type { FormState } from '@/modules/orders/actions';
@@ -209,10 +210,7 @@ function Visit(c: Ctx) {
         </Group>
         <div className="grid gap-5 md:grid-cols-2">
           <Field label={x.city} error={err('cnCityId')}>
-            <Select name="cnCityId" defaultValue="" aria-invalid={!!err('cnCityId')}>
-              <option value="">{t.common.choose}</option>
-              <CityOptions cities={c.cities.filter((k) => k.country === 'CN')} locale={c.locale} />
-            </Select>
+            <ChinaCitySelect cities={c.cities} locale={c.locale} invalid={!!err('cnCityId')} />
           </Field>
           {purpose !== 'factories' && (
             <Field label={x.fairName} hint={x.fairNameHint} optional={t.common.optional} error={err('fairName')}>

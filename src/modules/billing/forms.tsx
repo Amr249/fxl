@@ -1,36 +1,86 @@
 'use client';
 
 import { useState } from 'react';
+import { fill } from '@/lib/i18n';
 import { Alert, Button, Field, FormSection, IconButton, Input, Money, Select, Textarea } from '@/ui';
 import { SubmitButton, useFormAction } from '@/ui/client';
 import { FileUpload } from '@/ui/upload';
+import { Group, PickChoice } from '@/modules/orders/form-bits';
 import { dict } from './i18n';
+import { INVOICE_KINDS } from './kinds';
 import { submitTransferAction } from './actions';
-import { issueManualInvoiceAction, recordPaymentAction, reviewTransferAction, saveWaybillAction, voidInvoiceAction, type FormState } from './staff-actions';
+import { newInvoiceAction, recordPaymentAction, reviewTransferAction, saveWaybillAction, voidInvoiceAction, type FormState } from './staff-actions';
 import { WAYBILL_GROUPS, type Waybill, type WaybillGroup } from './waybill-fields';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Customer: bank transfer receipt + amount + date → pending payment for staff review. */
-export function TransferForm({ locale, invoiceId, orderId, balance }: { locale: string; invoiceId: string; orderId: string; balance: number }) {
+type Wallet = { method: string; name: string; qr: string };
+
+/** Customer: choose FXL's bank account or a wallet code, then upload the receipt. */
+export function PayOptions({ locale, invoice, balance, bank, wallets }: {
+  locale: string; invoice: { id: string; orderId: string; invoiceNo: string; currency: string }; balance: number;
+  bank: { text: string; sample: boolean }; wallets: Wallet[];
+}) {
   const t = dict(locale);
+  const [method, setMethod] = useState('bank_transfer');
+  const w = wallets.find((x) => x.method === method);
+  const box = 'flex flex-col gap-2 rounded-xs bg-bg p-4';
+  return (
+    <div className="flex flex-col gap-5">
+      <Group label={t.payWith}>
+        <PickChoice name="payWith" value={method} onPick={setMethod} options={[
+          { value: 'bank_transfer', label: t.payBank, icon: 'card' },
+          ...wallets.map((o) => ({ value: o.method, label: o.name, icon: 'phone' as const })),
+        ]} />
+      </Group>
+      {w ? (
+        <>
+          <p className="text-sm leading-relaxed text-body">{fill(t.walletSub, { w: w.name })}</p>
+          <div className={box}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static payment code, shown as it is */}
+            <img src={w.qr} alt={fill(t.walletQr, { w: w.name })} width={472} height={505} className="mx-auto w-full max-w-64 rounded-xs bg-white" />
+            {invoice.currency !== 'CNY' && <p className="text-xs leading-relaxed text-warning">{fill(t.walletCny, { w: w.name, c: invoice.currency })}</p>}
+            <p className="text-xs text-body">{fill(t.walletRef, { n: invoice.invoiceNo })}</p>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-sm leading-relaxed text-body">{t.transferSub}</p>
+          <div className={box}>
+            <span className="text-xs text-muted">{t.bankDetails}</span>
+            <p className="text-sm leading-relaxed whitespace-pre-line text-ink" dir="auto">{bank.text}</p>
+            {bank.sample && <p className="text-xs text-warning">{t.bankSample}</p>}
+            <p className="text-xs text-body">{fill(t.transferRef, { n: invoice.invoiceNo })}</p>
+          </div>
+        </>
+      )}
+      <TransferForm locale={locale} invoiceId={invoice.id} orderId={invoice.orderId} balance={balance} method={method} />
+    </div>
+  );
+}
+
+/** Customer: receipt + amount + date → pending payment for staff review. */
+function TransferForm({ locale, invoiceId, orderId, balance, method }: { locale: string; invoiceId: string; orderId: string; balance: number; method: string }) {
+  const t = dict(locale);
+  const wallet = method !== 'bank_transfer';
   const [state, onSubmit, pending] = useFormAction<FormState>(submitTransferAction, null);
   const fe = state?.fieldErrors ?? {};
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="invoiceId" value={invoiceId} />
+      <input type="hidden" name="method" value={method} />
       {state?.error && <Alert>{state.error}</Alert>}
       <div className="flex flex-col gap-2">
-        <span className="text-sm text-ink">{t.receipt}</span>
+        <span className="text-sm text-ink">{wallet ? t.walletReceipt : t.receipt}</span>
         <FileUpload name="receipt" kind="receipt" orderId={orderId} locale={locale} multiple={false} accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" />
         {fe.receipt && <span className="text-xs text-accent-text">{fe.receipt}</span>}
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label={t.amount} error={fe.amount}>
+        <Field label={wallet ? t.walletAmount : t.amount} error={fe.amount}>
           <Input name="amount" type="number" inputMode="decimal" step="0.01" min="0.01" max={balance.toFixed(2)} defaultValue={balance.toFixed(2)} dir="ltr" aria-invalid={!!fe.amount} />
         </Field>
-        <Field label={t.transferDate} error={fe.transferDate}>
+        <Field label={wallet ? t.walletDate : t.transferDate} error={fe.transferDate}>
           <Input name="transferDate" type="date" max={today()} defaultValue={today()} dir="ltr" aria-invalid={!!fe.transferDate} />
         </Field>
       </div>
@@ -43,12 +93,12 @@ type Line = { key: number; labelAr: string; labelEn: string; qty: string; unitPr
 let seq = 1;
 const blank = (): Line => ({ key: seq++, labelAr: '', labelEn: '', qty: '1', unitPrice: '' });
 
-/** Staff: manual invoice with a lines editor. */
-export function ManualInvoiceForm({ locale }: { locale: string }) {
+/** Staff: a new invoice with a lines editor. `approver`: the accountant or management, whose invoices need no approval. */
+export function NewInvoiceForm({ locale, approver, orderNo }: { locale: string; approver: boolean; orderNo?: string }) {
   const t = dict(locale);
-  const [state, onSubmit, pending] = useFormAction<FormState>(issueManualInvoiceAction, null);
+  const [state, onSubmit, pending] = useFormAction<FormState>(newInvoiceAction, null);
   const [lines, setLines] = useState<Line[]>(() => [blank()]);
-  const [currency, setCurrency] = useState('SAR');
+  const [currency, setCurrency] = useState('USD');
   const fe = state?.fieldErrors ?? {};
   const set = (key: number, k: keyof Line, v: string) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, [k]: v } : l)));
   const subtotal = lines.reduce((a, l) => a + (Number(l.qty) || 0) * (Number(l.unitPrice) || 0), 0);
@@ -59,14 +109,18 @@ export function ManualInvoiceForm({ locale }: { locale: string }) {
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="lines" value={payload} />
       {state?.error && <Alert>{state.error}</Alert>}
-      {state?.ok && <Alert tone="success">{state.ok}</Alert>}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t.staff.orderNo} hint={t.staff.orderHint} error={fe.orderNo}>
-          <Input name="orderNo" dir="ltr" required aria-invalid={!!fe.orderNo} />
+          <Input name="orderNo" defaultValue={orderNo} dir="ltr" required aria-invalid={!!fe.orderNo} />
         </Field>
         <Field label={t.staff.currency}>
           <Select name="currency" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-            <option value="SAR">SAR</option><option value="USD">USD</option><option value="SDG">SDG</option>
+            <option value="USD">USD</option><option value="CNY">CNY</option><option value="SAR">SAR</option><option value="SDG">SDG</option>
+          </Select>
+        </Field>
+        <Field label={t.fin.kind}>
+          <Select name="kind" defaultValue="other">
+            {INVOICE_KINDS.map((k) => <option key={k} value={k}>{t.kind[k]}</option>)}
           </Select>
         </Field>
         <Field label={t.staff.dueDays}>
@@ -96,7 +150,7 @@ export function ManualInvoiceForm({ locale }: { locale: string }) {
       <Field label={t.staff.notes} optional={t.optional}>
         <Textarea name="notes" maxLength={1000} />
       </Field>
-      <div><SubmitButton pending={pending} variant="primary" icon="invoice">{t.staff.issue}</SubmitButton></div>
+      <div><SubmitButton pending={pending} variant="primary" icon="invoice">{approver ? t.staff.issueApprover : t.staff.issueTeam}</SubmitButton></div>
     </form>
   );
 }
@@ -120,7 +174,7 @@ export function VoidForm({ locale, invoiceId }: { locale: string; invoiceId: str
 }
 
 /** Staff: record a payment the customer made outside the portal (bank transfer, cash …). */
-export function RecordPaymentForm({ locale, invoiceId, orderId, balance }: { locale: string; invoiceId: string; orderId: string; balance: number }) {
+export function RecordPaymentForm({ locale, invoiceId, orderId, balance, go }: { locale: string; invoiceId: string; orderId: string; balance: number; go?: boolean }) {
   const t = dict(locale);
   const [state, onSubmit, pending] = useFormAction<FormState>(recordPaymentAction, null);
   const fe = state?.fieldErrors ?? {};
@@ -129,6 +183,7 @@ export function RecordPaymentForm({ locale, invoiceId, orderId, balance }: { loc
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="invoiceId" value={invoiceId} />
+      {go && <input type="hidden" name="go" value="payment" />}
       {state?.error && <Alert>{state.error}</Alert>}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={t.staff.payAmount} error={fe.amount}>
@@ -140,7 +195,7 @@ export function RecordPaymentForm({ locale, invoiceId, orderId, balance }: { loc
       </div>
       <Field label={t.col.method} error={fe.method}>
         <Select name="method" defaultValue="bank_transfer">
-          {(['bank_transfer', 'cash', 'other'] as const).map((m) => <option key={m} value={m}>{t.method[m]}</option>)}
+          {(['bank_transfer', 'wechat', 'alipay', 'cash', 'other'] as const).map((m) => <option key={m} value={m}>{t.method[m]}</option>)}
         </Select>
       </Field>
       <Field label={t.staff.payNote} optional={t.optional}>

@@ -1,13 +1,13 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { useState } from 'react';
 import type { Dict } from '@/lib/i18n';
 import { Alert, Card, Field, FormSection, Input, Select, Textarea } from '@/ui';
 import { useFormAction } from '@/ui/client';
-import { FileUpload } from '@/ui/upload';
 import { createCustomsAction, type FormState } from './actions';
-import { FormFooter, Group, PickChoice } from './form-bits';
+import { FormFooter, Group, PickChoice, type StaffMode } from './form-bits';
+import { OrderDocs } from './order-docs';
 import { dict } from './i18n';
 import { HOME_COUNTRIES } from '@/lib/countries';
 import { CURRENCIES } from './schema';
@@ -15,10 +15,10 @@ import { placeName, type Address, type Port } from './shipping-form';
 
 const KINDS: Record<string, string[]> = { sea: ['sea', 'dry'], air: ['air'], land: ['dry'] };
 
-export function CustomsForm({ t, locale, ports, addresses, company }: { t: Dict; locale: string; ports: Port[]; addresses: Address[]; company?: string | null }) {
+export function CustomsForm({ t, locale, ports, addresses, company, staff }: { t: Dict; locale: string; ports: Port[]; addresses: Address[]; company?: string | null; staff?: StaffMode }) {
   const c = dict(locale).customs;
   const m = dict(locale);
-  const [state, onSubmit, pending] = useFormAction<FormState>(createCustomsAction, null);
+  const [state, onSubmit, pending] = useFormAction<FormState>(staff?.action ?? createCustomsAction, null);
   const [key] = useState(() => crypto.randomUUID());
   const [country, setCountry] = useState<(typeof HOME_COUNTRIES)[number]>('SA');
   const [mode, setMode] = useState<string>();
@@ -105,12 +105,7 @@ export function CustomsForm({ t, locale, ports, addresses, company }: { t: Dict;
         </FormSection>
 
         <FormSection title={`04 · ${c.docs}`}>
-          <div className="grid gap-5 md:grid-cols-2">
-            <Group label={c.docInvoice}><FileUpload name="docInvoice" kind="supplier_invoice" locale={locale} compact /></Group>
-            <Group label={c.docPacking}><FileUpload name="docPacking" kind="packing" locale={locale} compact /></Group>
-            <Group label={c.docBl}><FileUpload name="docBl" kind="bl" locale={locale} compact /></Group>
-            <Group label={c.docCert}><FileUpload name="docCert" kind="certificate" locale={locale} compact /></Group>
-          </div>
+          <OrderDocs locale={locale} country={country} customerId={staff?.customerId} />
         </FormSection>
 
         <FormSection title={`05 · ${c.delivery}`}>
@@ -129,13 +124,13 @@ export function CustomsForm({ t, locale, ports, addresses, company }: { t: Dict;
             </Field>
           )}
           {delivery === 'yes' && !myAddresses.length && (
-            <p className="text-sm text-body">{c.noAddress} <Link href={`/${locale}/account?tab=addresses`} className="text-primary underline hover:text-accent-text">{c.addAddress}</Link></p>
+            <p className="text-sm text-body">{c.noAddress} {!staff && <Link href={`/${locale}/account?tab=addresses`} className="text-primary underline hover:text-accent-text">{c.addAddress}</Link>}</p>
           )}
         </FormSection>
 
         <FormSection title={`06 · ${c.notes}`}>
           <Field label={c.notesLabel} optional={t.common.optional}><Textarea name="notes" maxLength={2000} /></Field>
-          <FormFooter locale={locale} pending={pending} errors={state?.fields} />
+          <FormFooter locale={locale} pending={pending} errors={state?.fields} staff={staff} />
         </FormSection>
       </Card>
     </form>

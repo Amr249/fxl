@@ -38,7 +38,7 @@ export default async function PackingPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-      <PageHead label={m.packing.title} title={o.orderNo} sub={m.packing.sub}
+      <PageHead label={m.packing.title} title={o.orderNo}
         back={{ href: `/${locale}/orders/${o.id}`, label: t.orders.details }}
         action={<StatusBadge status={o.status} label={(t.orders.status as Record<string, string>)[o.status] ?? o.status} />} />
       {!editable && <Alert tone="info">{m.packing.readOnly}</Alert>}

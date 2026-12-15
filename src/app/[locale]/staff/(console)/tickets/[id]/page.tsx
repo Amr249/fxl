@@ -1,11 +1,12 @@
 import { notFound } from 'next/navigation';
+import { ActionForm } from '@/ui/toast';
 import { fmtDate } from '@/lib/format';
 import { fill } from '@/lib/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import { TicketStatus, TicketThread, categoryLabel, waitedFor } from '@/modules/support/components';
 import { StaffReplyForm } from '@/modules/support/forms';
 import { dict } from '@/modules/support/i18n';
-import { supportRepo } from '@/modules/support/repo';
+import { supportRepo, ticketOwnerScope } from '@/modules/support/repo';
 import { TICKET_STATUSES } from '@/modules/support/schema';
 import { staffAssignAction, staffStatusAction } from '@/modules/support/staff-actions';
 import { Button, Card, InfoGrid, PageHead, Select, TextLink } from '@/ui';
@@ -18,7 +19,7 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
   const t = dict(locale);
   const s = t.staff;
   if (!UUID.test(id)) notFound();
-  const r = await supportRepo.staffDetail(id);
+  const r = await supportRepo.staffDetail(id, ticketOwnerScope(st)); // sales staff: only tickets of their own customers
   if (!r) notFound();
   const messages = await supportRepo.messages(id);
   const tk = r.ticket;
@@ -55,9 +56,9 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
             ]} />
             <div className="mt-5 flex flex-col gap-4">
               {!mine && (
-                <form action={staffAssignAction}>{hidden}<Button variant="primary" size="sm" icon="user">{s.assignMe}</Button></form>
+                <ActionForm action={staffAssignAction}>{hidden}<Button variant="primary" size="sm" icon="user">{s.assignMe}</Button></ActionForm>
               )}
-              <form action={staffStatusAction} className="flex flex-col gap-2">
+              <ActionForm action={staffStatusAction} className="flex flex-col gap-2">
                 {hidden}
                 <span className="text-sm text-ink">{s.setStatus}</span>
                 <div className="flex gap-2">
@@ -66,7 +67,7 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
                   </Select>
                   <Button variant="outline" size="sm" icon="check">{s.apply}</Button>
                 </div>
-              </form>
+              </ActionForm>
             </div>
           </Card>
         </aside>

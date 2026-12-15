@@ -6,11 +6,12 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type Actor = 'customer' | 'staff' | 'system';
 
 const MOVES: Partial<Record<OrderStatus, Partial<Record<OrderStatus, Actor[]>>>> = {
-  draft: { awaiting_pricing: ['customer'], cancelled: ['customer'] },
+  // staff send a draft, accept or reject a quote only on the customer's behalf (modules/quotes/service.ts, `by`), never from the generic move form
+  draft: { awaiting_pricing: ['customer', 'staff'], cancelled: ['customer'] },
   awaiting_pricing: { under_review: ['staff'], needs_action: ['staff'], quote_ready: ['staff'], cancelled: ['customer', 'staff'] },
   under_review: { needs_action: ['staff'], quote_ready: ['staff'], cancelled: ['customer', 'staff'] },
   needs_action: { under_review: ['customer', 'staff'], cancelled: ['customer', 'staff'] },
-  quote_ready: { accepted: ['customer'], rejected: ['customer'], cancelled: ['customer', 'staff'] },
+  quote_ready: { accepted: ['customer', 'staff'], rejected: ['customer', 'staff'], cancelled: ['customer', 'staff'] },
   rejected: { quote_ready: ['staff'] }, // FXL sends a new quote version
   accepted: { processing: ['staff', 'system'] },
   processing: { completed: ['staff', 'system'] },
@@ -27,4 +28,8 @@ export const KPI = {
   action: ['needs_action', 'quote_ready'] as OrderStatus[],
 };
 
-export const SHIPMENT_STAGES = ['picked_up', 'warehouse', 'in_transit', 'customs', 'ready', 'delivered'] as const;
+/**
+ * FXL's shipment stages (December 2026), in order. `awaiting` is before the first one: the shipment is open and the goods have not
+ * reached the warehouse yet. The port and the customs steps are in China; `in_transit` means the goods left for the destination.
+ */
+export const SHIPMENT_STAGES = ['awaiting', 'warehouse', 'reserved', 'shipped', 'at_port', 'invoiced', 'clearing', 'customs_notice', 'in_transit', 'delivered'] as const;

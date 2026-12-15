@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireCustomer } from '@/modules/auth/session';
 import { kickOutbox } from '@/modules/notify/sender';
+import type { ActionResult } from '@/ui/toast';
 import { dict } from './i18n';
 import { newTicketSchema, replySchema } from './schema';
 import { createTicket, customerReply, customerResolve } from './service';
@@ -53,10 +54,12 @@ export async function replyTicketAction(_: TicketFormState, fd: FormData): Promi
   return { ok: t.replied };
 }
 
-export async function resolveTicketAction(fd: FormData) {
+export async function resolveTicketAction(fd: FormData): Promise<ActionResult> {
   const locale = loc(fd);
   const c = await requireCustomer(locale);
   const id = str(fd, 'ticketId') ?? '';
-  await customerResolve(c.id, id);
+  const e = dict(locale).errors as Record<string, string>;
+  const r = await customerResolve(c.id, id);
+  if (!r.ok) return { error: e[r.code] ?? e.generic };
   revalidatePath(`/${locale}/support`, 'layout');
 }

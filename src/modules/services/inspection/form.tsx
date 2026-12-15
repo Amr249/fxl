@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { ChinaCitySelect } from '@/modules/orders/china-city';
 import { FormFooter, Group } from '@/modules/orders/form-bits';
-import { Alert, Card, Choice, Field, FormSection, Input, Select, Textarea } from '@/ui';
+import { Alert, Card, Choice, Field, FormSection, Input, Textarea } from '@/ui';
 import { useFormAction } from '@/ui/client';
 import { FileUpload } from '@/ui/upload';
 import type { RefCity } from '../types';
@@ -16,7 +17,6 @@ export function InspectionRequestForm({ locale, cities }: { locale: string; citi
   const [key] = useState(() => crypto.randomUUID());
   const err = (f: string) => state?.fields?.[f];
   const cn = cities.filter((c) => c.country === 'CN');
-  const name = (c: RefCity) => (locale === 'en' ? c.nameEn : c.nameAr);
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -44,10 +44,7 @@ export function InspectionRequestForm({ locale, cities }: { locale: string; citi
               <Input name="supplierContact" dir="ltr" className="text-start" maxLength={200} aria-invalid={!!err('supplierContact')} />
             </Field>
             <Field label={t.supplierCity} error={err('supplierCityId')}>
-              <Select name="supplierCityId" defaultValue="" aria-invalid={!!err('supplierCityId')}>
-                <option value="">{t.choose}</option>
-                {cn.map((c) => <option key={c.id} value={c.id}>{name(c)}</option>)}
-              </Select>
+              <ChinaCitySelect cities={cn} locale={locale} name="supplierCityId" invalid={!!err('supplierCityId')} />
             </Field>
             <Field label={t.poRef} hint={t.poRefHint} optional={t.optional}>
               <Input name="poRef" dir="ltr" className="text-start" maxLength={80} />

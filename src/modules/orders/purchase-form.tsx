@@ -6,7 +6,7 @@ import { Alert, Button, Card, Checkbox, Field, FormSection, IconButton, Input, S
 import { useFormAction } from '@/ui/client';
 import { FileUpload, type Uploaded } from '@/ui/upload';
 import { createPurchaseAction, type FormState } from './actions';
-import { FormFooter, Group } from './form-bits';
+import { FormFooter, Group, type StaffMode } from './form-bits';
 import { dict } from './i18n';
 import { DEST_COUNTRIES, type DestCountry } from '@/lib/countries';
 import { CURRENCIES } from './schema';
@@ -16,9 +16,9 @@ type Row = { key: string; name: string; description: string; productUrl: string;
 const blank = (): Row => ({ key: crypto.randomUUID(), name: '', description: '', productUrl: '', qty: '1', targetPrice: '' });
 const MAX = 20;
 
-export function PurchaseForm({ t, locale, cities, addresses }: { t: Dict; locale: string; cities: City[]; addresses: Address[] }) {
+export function PurchaseForm({ t, locale, cities, addresses, staff }: { t: Dict; locale: string; cities: City[]; addresses: Address[]; staff?: StaffMode }) {
   const p = dict(locale).purchase;
-  const [state, onSubmit, pending] = useFormAction<FormState>(createPurchaseAction, null);
+  const [state, onSubmit, pending] = useFormAction<FormState>(staff?.action ?? createPurchaseAction, null);
   const [key] = useState(() => crypto.randomUUID());
   const [rows, setRows] = useState<Row[]>(() => [blank()]);
   const def = addresses.find((a) => a.isDefault);
@@ -65,7 +65,7 @@ export function PurchaseForm({ t, locale, cities, addresses }: { t: Dict; locale
                     </Field>
                   </div>
                   <Group label={`${p.image} (${t.common.optional})`}>
-                    <FileUpload name="_productImage" kind="product" locale={locale} multiple={false} compact accept=".jpg,.jpeg,.png,.webp,.heic"
+                    <FileUpload name="_productImage" kind="product" locale={locale} customerId={staff?.customerId} multiple={false} compact accept=".jpg,.jpeg,.png,.webp,.heic"
                       initial={r.image ? [r.image] : []} onChange={(f) => set(r.key, { image: f[0] })} />
                   </Group>
                 </div>
@@ -84,7 +84,7 @@ export function PurchaseForm({ t, locale, cities, addresses }: { t: Dict; locale
                 <Input name="budget" type="number" inputMode="decimal" min={0} step="0.01" dir="ltr" className="text-start" />
               </Field>
               <Field label={p.currency}>
-                <Select name="currency" defaultValue="SAR" dir="ltr">{CURRENCIES.map((k) => <option key={k} value={k}>{k}</option>)}</Select>
+                <Select name="currency" defaultValue="USD" dir="ltr">{CURRENCIES.map((k) => <option key={k} value={k}>{k}</option>)}</Select>
               </Field>
             </div>
             <div className="hidden md:block" />
@@ -117,7 +117,7 @@ export function PurchaseForm({ t, locale, cities, addresses }: { t: Dict; locale
 
         <FormSection title={`04 · ${p.notes}`}>
           <Field label={p.notesLabel} optional={t.common.optional}><Textarea name="notes" maxLength={2000} /></Field>
-          <FormFooter locale={locale} pending={pending} errors={state?.fields} />
+          <FormFooter locale={locale} pending={pending} errors={state?.fields} staff={staff} />
         </FormSection>
       </Card>
     </form>

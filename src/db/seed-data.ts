@@ -29,16 +29,31 @@ export const CITIES: City[] = [
   ['SD', 'القضارف', 'القضارف', 'Gedaref'], ['SD', 'نهر النيل', 'عطبرة', 'Atbara'], ['SD', 'نهر النيل', 'شندي', 'Shendi'],
   ['SD', 'الشمالية', 'دنقلا', 'Dongola'], ['SD', 'النيل الأبيض', 'كوستي', 'Kosti'], ['SD', 'شمال كردفان', 'الأبيض', 'El Obeid'],
   ['SD', 'سنار', 'سنار', 'Sennar'],
-  // UAE, Kuwait, Oman (markets listed on the website; see Business Data/BUSINESS-LOGIC.md)
+  // UAE, Qatar, Kuwait, Oman (markets listed on the website; see Business Data/BUSINESS-LOGIC.md)
   ['AE', 'دبي', 'دبي', 'Dubai'], ['AE', 'أبوظبي', 'أبوظبي', 'Abu Dhabi'], ['AE', 'الشارقة', 'الشارقة', 'Sharjah'],
   ['AE', 'عجمان', 'عجمان', 'Ajman'], ['AE', 'رأس الخيمة', 'رأس الخيمة', 'Ras Al Khaimah'], ['AE', 'أبوظبي', 'العين', 'Al Ain'],
+  ['AE', 'الفجيرة', 'الفجيرة', 'Fujairah'], ['AE', 'أم القيوين', 'أم القيوين', 'Umm Al Quwain'],
+  ['QA', 'الدوحة', 'الدوحة', 'Doha'], ['QA', 'الريان', 'الريان', 'Al Rayyan'], ['QA', 'الوكرة', 'الوكرة', 'Al Wakrah'],
+  ['QA', 'الخور', 'الخور', 'Al Khor'], ['QA', 'الظعاين', 'لوسيل', 'Lusail'], ['QA', 'أم صلال', 'أم صلال', 'Umm Salal'],
+  ['QA', 'الوكرة', 'مسيعيد', 'Mesaieed'], ['QA', 'الشمال', 'الشمال', 'Al Shamal'],
   ['KW', 'العاصمة', 'مدينة الكويت', 'Kuwait City'], ['KW', 'حولي', 'حولي', 'Hawalli'], ['KW', 'الفروانية', 'الفروانية', 'Farwaniya'],
   ['KW', 'الأحمدي', 'الأحمدي', 'Ahmadi'], ['KW', 'الجهراء', 'الجهراء', 'Jahra'],
   ['OM', 'مسقط', 'مسقط', 'Muscat'], ['OM', 'شمال الباطنة', 'صحار', 'Sohar'], ['OM', 'ظفار', 'صلالة', 'Salalah'],
   ['OM', 'الداخلية', 'نزوى', 'Nizwa'], ['OM', 'جنوب الباطنة', 'الرستاق', 'Rustaq'],
+  ['OM', 'جنوب الباطنة', 'بركاء', 'Barka'], ['OM', 'جنوب الشرقية', 'صور', 'Sur'], ['OM', 'الظاهرة', 'عبري', 'Ibri'], ['OM', 'الوسطى', 'الدقم', 'Duqm'],
 ];
 
 export const PORTS: Port[] = [
+  // China: the main sea ports containers are loaded at (the "loading port" of a container)
+  ['CN', 'sea', 'ميناء شنغهاي', 'Port of Shanghai', 'CNSHA'],
+  ['CN', 'sea', 'ميناء نينغبو - تشوشان', 'Port of Ningbo-Zhoushan', 'CNNGB'],
+  ['CN', 'sea', 'ميناء شنتشن - يانتيان', 'Shenzhen, Yantian Port', 'CNYTN'],
+  ['CN', 'sea', 'ميناء شنتشن - شيكو', 'Shenzhen, Shekou Port', 'CNSHK'],
+  ['CN', 'sea', 'ميناء قوانغتشو - نانشا', 'Guangzhou, Nansha Port', 'CNNSA'],
+  ['CN', 'sea', 'ميناء تشينغداو', 'Port of Qingdao', 'CNTAO'],
+  ['CN', 'sea', 'ميناء تيانجين', 'Port of Tianjin', 'CNTXG'],
+  ['CN', 'sea', 'ميناء شيامن', 'Port of Xiamen', 'CNXMN'],
+  ['CN', 'sea', 'ميناء داليان', 'Port of Dalian', 'CNDLC'],
   ['SA', 'sea', 'ميناء جدة الإسلامي', 'Jeddah Islamic Port', 'SAJED'],
   ['SA', 'sea', 'ميناء الملك عبدالعزيز بالدمام', 'King Abdulaziz Port, Dammam', 'SADMM'],
   ['SA', 'dry', 'الميناء الجاف بالرياض', 'Riyadh Dry Port', 'SARUH'],
@@ -51,6 +66,8 @@ export const PORTS: Port[] = [
   ['AE', 'sea', 'ميناء جبل علي', 'Jebel Ali Port', 'AEJEA'],
   ['AE', 'sea', 'ميناء خليفة - أبوظبي', 'Khalifa Port, Abu Dhabi', 'AEKHL'],
   ['AE', 'air', 'مطار دبي الدولي', 'Dubai Intl Airport', 'DXB'],
+  ['QA', 'sea', 'ميناء حمد', 'Hamad Port', 'QAHMD'],
+  ['QA', 'air', 'مطار حمد الدولي', 'Hamad Intl Airport, Doha', 'DOH'],
   ['KW', 'sea', 'ميناء الشويخ', 'Shuwaikh Port', 'KWSWK'],
   ['KW', 'sea', 'ميناء الشعيبة', 'Shuaiba Port', 'KWSAA'],
   ['KW', 'air', 'مطار الكويت الدولي', 'Kuwait Intl Airport', 'KWI'],

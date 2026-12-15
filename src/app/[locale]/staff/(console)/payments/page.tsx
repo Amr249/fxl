@@ -1,74 +1,67 @@
-import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { fmtDate } from '@/lib/format';
-import { ReviewForm } from '@/modules/billing/forms';
+import { lastPage, PAGE_SIZE, pageHref, pageNo } from '@/lib/paging';
+import { searchQ } from '@/lib/search';
 import { dict } from '@/modules/billing/i18n';
+import { isReceiptMethod } from '@/modules/billing/kinds';
 import { billingRepo } from '@/modules/billing/repo';
+import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff } from '@/modules/staff/session';
-import { Card, EmptyState, Icon, InfoGrid, Money, PageHead, StatusBadge, Table } from '@/ui';
+import { Pager } from '@/modules/staff/ui';
+import { ButtonLink, Card, cx, EmptyState, Money, PageHead, SearchBox, StatusBadge, Table, TabLinks } from '@/ui';
+import Link from '@/ui/link';
 
-export default async function StaffPaymentsPage({ params }: { params: Promise<{ locale: string }> }) {
+const STATUSES = ['pending', 'paid', 'rejected'];
+
+/** Every payment, whatever the method; transfers waiting for review come first. A row opens the payment, where a transfer is reviewed. */
+export default async function StaffPaymentsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ page?: string; status?: string; q?: string }> }) {
   const { locale } = await params;
-  await requireStaff(locale, ['finance', 'ops']);
+  const sp = await searchParams;
+  await requireStaff(locale, ['finance']);
   const t = dict(locale);
-  const [queue, recent] = await Promise.all([billingRepo.transferQueue('pending'), billingRepo.transferQueue('reviewed')]);
+  const sd = staffDict(locale);
+  const status = STATUSES.includes(sp.status ?? '') ? sp.status : undefined;
+  const page = pageNo(sp.page);
+  const q = searchQ(sp.q);
+  const [{ rows, total }, counts] = await Promise.all([billingRepo.paymentsList({ status, q, page }), billingRepo.paymentCounts()]);
+  const base = `/${locale}/staff/payments`;
+  const href = pageHref(base, { q, status });
+  if (!rows.length && total > 0 && page > 1) redirect(href(lastPage(total)));
+  const all = Object.values(counts).reduce((a, n) => a + n, 0);
 
   return (
     <>
-      <PageHead label={t.staff.paymentsLabel} title={t.staff.paymentsTitle} sub={t.staff.paymentsSub} />
+      <PageHead title={t.staff.payments} action={<ButtonLink href={`${base}/new`} variant="accent" icon="plus">{t.staff.recordLabel}</ButtonLink>} />
       <div className="flex flex-col gap-4">
-        {!queue.length && <Card><EmptyState icon="cash" title={t.staff.queueEmpty} /></Card>}
-        {queue.map((r) => {
-          const balance = Math.max(0, Number(r.invoiceTotal) - Number(r.invoicePaid));
-          return (
-            <Card key={r.payment.id}>
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_420px]">
-                <div className="flex flex-col gap-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-col gap-1">
-                      <p className="text-lg text-ink">{r.companyName || r.customerName}</p>
-                      <p className="text-xs text-muted"><bdi dir="ltr">{r.accountCode}</bdi> · {r.country}</p>
-                    </div>
-                    <Money amount={r.payment.amount} currency={r.payment.currency} className="text-2xl text-ink" />
-                  </div>
-                  <InfoGrid cols={4} items={[
-                    { label: t.col.invoice, value: <Link href={`/${locale}/staff/invoices/${r.payment.invoiceId}`} className="text-primary hover:underline"><bdi dir="ltr">{r.invoiceNo}</bdi></Link> },
-                    { label: t.col.order, value: <bdi dir="ltr">{r.orderNo}</bdi> },
-                    { label: t.staff.transferDate, value: fmtDate(r.payment.paidAt, locale) },
-                    { label: t.staff.invoiceBalance, value: <Money amount={balance} currency={r.payment.currency} /> },
-                  ]} />
-                  <p className="text-xs text-muted">{t.staff.submitted}: {fmtDate(r.payment.createdAt, locale, true)}</p>
-                  {r.payment.receiptFileId ? (
-                    <a href={`/api/files/${r.payment.receiptFileId}`} target="_blank" rel="noopener" className="flex w-fit items-center gap-2 rounded-xs bg-bg px-3 py-2.5 text-sm text-primary hover:bg-tint">
-                      <Icon name={r.receiptMime?.startsWith('image/') ? 'eye' : 'document'} size={18} />
-                      {t.staff.viewReceipt} <bdi className="text-xs text-muted">{r.receiptName}</bdi>
-                      <Icon name="external-link" size={14} />
-                    </a>
-                  ) : <p className="text-sm text-accent-text">—</p>}
-                </div>
-                <div className="rounded-xs bg-bg p-4">
-                  <ReviewForm locale={locale} paymentId={r.payment.id} amount={r.payment.amount} />
-                </div>
-              </div>
-            </Card>
-          );
-        })}
-
-        {!!recent.length && (
-          <Card title={t.staff.recent}>
-            <Table head={[t.col.customer, t.col.invoice, t.col.amount, t.staff.transferDate, t.col.status, t.col.note]}>
-              {recent.map((r) => (
-                <tr key={r.payment.id}>
-                  <td className="text-ink">{r.companyName || r.customerName}</td>
-                  <td><Link href={`/${locale}/staff/invoices/${r.payment.invoiceId}`} className="text-primary hover:underline"><bdi dir="ltr">{r.invoiceNo}</bdi></Link></td>
-                  <td><Money amount={r.payment.amount} currency={r.payment.currency} /></td>
-                  <td className="whitespace-nowrap text-body">{fmtDate(r.payment.paidAt, locale)}</td>
-                  <td><StatusBadge status={r.payment.status === 'rejected' ? 'failed' : r.payment.status} label={t.payStatus[r.payment.status] ?? r.payment.status} /></td>
-                  <td className="max-w-64 text-xs text-body">{r.payment.reviewNote ?? '—'}</td>
-                </tr>
-              ))}
+        <TabLinks tabs={[
+          { href: pageHref(base, { q })(1), label: t.tabs.all, active: !status, count: all },
+          ...STATUSES.map((x) => ({ href: pageHref(base, { q, status: x })(1), label: t.payStatus[x], active: status === x, count: counts[x] ?? 0 })),
+        ]} />
+        <Card pad={false}>
+          <SearchBox action={base} q={q} placeholder={t.staff.searchPay} clearLabel={sd.search.clear} keep={{ status }} />
+          {rows.length ? (
+            <Table head={[t.col.customer, t.col.invoice, t.col.amount, t.col.method, t.col.date, t.col.status, '']}>
+              {rows.map((r) => {
+                const review = r.payment.status === 'pending' && isReceiptMethod(r.payment.method);
+                return (
+                  <tr key={r.payment.id}>
+                    <td><span className="block text-ink">{r.companyName || r.customerName}</span><bdi dir="ltr" className="text-xs text-muted">{r.accountCode}</bdi></td>
+                    <td className="whitespace-nowrap">
+                      <Link href={`/${locale}/staff/invoices/${r.payment.invoiceId}`} className="block text-primary hover:text-accent-text"><bdi dir="ltr">{r.invoiceNo}</bdi></Link>
+                      <bdi dir="ltr" className="text-xs text-muted">{r.orderNo}</bdi>
+                    </td>
+                    <td className="whitespace-nowrap"><Money amount={r.payment.amount} currency={r.payment.currency} /></td>
+                    <td className="whitespace-nowrap text-body">{t.method[r.payment.method] ?? r.payment.method}</td>
+                    <td className="whitespace-nowrap text-body">{fmtDate(r.payment.paidAt ?? r.payment.createdAt, locale)}</td>
+                    <td><StatusBadge status={r.payment.status === 'rejected' ? 'failed' : r.payment.status} label={t.payStatus[r.payment.status] ?? r.payment.status} /></td>
+                    <td><Link href={`${base}/${r.payment.id}`} className={cx('inline-block rounded-xs px-3 py-1.5 text-xs whitespace-nowrap', review ? 'bg-primary text-white hover:bg-primary-deep' : 'bg-bg text-primary hover:bg-tint')}>{review ? t.staff.review : t.staff.view}</Link></td>
+                  </tr>
+                );
+              })}
             </Table>
-          </Card>
-        )}
+          ) : <div className="p-5 sm:p-6"><EmptyState icon={q ? 'search' : 'cash'} title={q ? sd.search.none : t.staff.noPayments} /></div>}
+          <Pager d={sd} page={page} total={total} size={PAGE_SIZE} href={href} />
+        </Card>
       </div>
     </>
   );

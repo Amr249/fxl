@@ -1,52 +1,83 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
+import { redirect } from 'next/navigation';
+import { lastPage, PAGE_SIZE, pageHref, pageNo } from '@/lib/paging';
+import { searchQ } from '@/lib/search';
+import { approves, invoiceScope } from '@/modules/billing/access';
 import { InvoicesTable } from '@/modules/billing/components';
-import { ManualInvoiceForm } from '@/modules/billing/forms';
+import { CreateDraftsForm, ShippingDefaultsForm } from '@/modules/billing/draft-forms';
+import { DRAFT_DAYS_AHEAD, shippingDefaults } from '@/modules/billing/drafts';
 import { dict } from '@/modules/billing/i18n';
+import { INVOICE_KINDS } from '@/modules/billing/kinds';
 import { billingRepo } from '@/modules/billing/repo';
+import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff } from '@/modules/staff/session';
-import { ButtonLink, Card, Checkbox, EmptyState, Frame, Input, PageHead, Select, Stat } from '@/ui';
+import { Pager } from '@/modules/staff/ui';
+import { Alert, ButtonLink, Card, Checkbox, EmptyState, Frame, PageHead, SearchInput, Select, Stat } from '@/ui';
 
-const STATUSES = ['unpaid', 'partially_paid', 'paid', 'void'];
+const STATUSES = ['draft', 'approved', 'unpaid', 'partially_paid', 'paid', 'void'];
 
-export default async function StaffInvoicesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ status?: string; q?: string; overdue?: string; new?: string }> }) {
+export default async function StaffInvoicesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ status?: string; kind?: string; q?: string; overdue?: string; page?: string; new?: string; drafts?: string; discarded?: string }> }) {
   const { locale } = await params;
   const sp = await searchParams;
-  await requireStaff(locale, ['finance', 'ops']);
+  const me = await requireStaff(locale, ['finance', 'ops', 'support']);
+  if (sp.new === '1') redirect(`/${locale}/staff/invoices/new`); // the address older links use
+  const approver = approves(me.role);
+  const scope = invoiceScope(me); // a sales employee: their own customers
   const t = dict(locale);
   const status = STATUSES.includes(sp.status ?? '') ? sp.status : undefined;
-  const q = sp.q?.trim().slice(0, 80) || undefined;
+  const kind = (INVOICE_KINDS as readonly string[]).includes(sp.kind ?? '') ? sp.kind : undefined;
+  const q = searchQ(sp.q);
+  const sd = staffDict(locale);
   const overdue = sp.overdue === '1';
-  const [rows, k] = await Promise.all([billingRepo.staffList({ status, q, overdue }), billingRepo.staffCounts()]);
+  const setup = approver && sp.drafts === '1';
+  const page = pageNo(sp.page);
+  const [{ rows, total }, k, def] = await Promise.all([billingRepo.staffList({ status, kind, q, overdue, page, ...scope }), billingRepo.staffCounts(scope.ownerId), setup ? shippingDefaults() : null]);
   const base = `/${locale}/staff/invoices`;
+  const href = pageHref(base, { q, status, kind, overdue: overdue && '1' });
+  // a page past the end (the list shrank, or a typed number) goes to the last page
+  if (!rows.length && total > 0 && page > 1) redirect(href(lastPage(total)));
 
   return (
     <>
-      <PageHead label={t.staff.label} title={t.staff.title} sub={t.staff.sub}
-        action={sp.new === '1' ? undefined : <ButtonLink href={`${base}?new=1`} variant="accent" icon="plus">{t.staff.newInvoice}</ButtonLink>} />
-      <Frame cols={3} className="mb-6">
+      <PageHead title={t.staff.title}
+        action={<>
+          {approver && !setup && <ButtonLink href={`${base}?drafts=1`} variant="white" size="sm" icon="container">{t.fin.preBtn}</ButtonLink>}
+          <ButtonLink href={`${base}/new`} variant="accent" icon="plus">{t.staff.newInvoice}</ButtonLink>
+        </>} />
+      <Frame cols={4} className="mb-6">
+        <Stat tone={approver && k.drafts ? 'accent' : 'plain'} icon="document" label={t.fin.kpiDrafts} value={k.drafts} href={`${base}?status=draft`} />
+        <Stat tone={k.approved && !approver ? 'accent' : 'plain'} icon="send" label={t.fin.kpiApproved} value={k.approved} href={`${base}?status=approved`} />
         <Stat tone="primary" icon="invoice" label={t.staff.kpiOpen} value={k.open} href={`${base}?status=unpaid`} />
-        <Stat tone={k.overdue ? 'accent' : 'plain'} icon="clock" label={t.staff.kpiOverdue} value={k.overdue} href={`${base}?overdue=1`} />
-        <Stat icon="cash" label={t.staff.kpiTransfers} value={k.transfers} href={`/${locale}/staff/payments`} />
+        <Stat icon="clock" label={t.staff.kpiOverdue} value={k.overdue} href={`${base}?overdue=1`} />
       </Frame>
 
-      {sp.new === '1' && (
-        <Card label={t.staff.label} title={t.staff.newInvoice} className="mb-6" action={<Link href={base} className="text-sm text-muted hover:text-primary">{t.staff.close}</Link>}>
-          <p className="mb-6 text-sm leading-relaxed text-body">{t.staff.newSub}</p>
-          <ManualInvoiceForm locale={locale} />
+      {sp.discarded === '1' && <div className="mb-6"><Alert tone="success">{t.fin.discarded}</Alert></div>}
+
+      {setup && def && (
+        <Card label={t.staff.label} title={t.fin.preTitle} className="mb-6" action={<Link href={base} className="text-sm text-muted hover:text-primary">{t.staff.close}</Link>}>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <CreateDraftsForm locale={locale} days={DRAFT_DAYS_AHEAD} />
+            <ShippingDefaultsForm locale={locale} pricePerCbm={def.pricePerCbm} currency={def.currency} />
+          </div>
         </Card>
       )}
 
       <Card>
         <form className="mb-5 flex flex-wrap items-center gap-2">
-          <Input name="q" defaultValue={q} placeholder={t.staff.search} className="h-10 w-full text-sm sm:w-72" />
-          <Select name="status" defaultValue={status ?? ''} className="h-10 w-full text-sm sm:w-52">
+          <SearchInput q={q} placeholder={t.staff.search} clearLabel={sd.search.clear} className="w-full sm:w-80" />
+          <Select name="status" defaultValue={status ?? ''} className="w-full text-sm sm:w-48">
             <option value="">{t.staff.allStatuses}</option>
             {STATUSES.map((x) => <option key={x} value={x}>{t.status[x]}</option>)}
           </Select>
+          <Select name="kind" defaultValue={kind ?? ''} className="w-full text-sm sm:w-44">
+            <option value="">{t.fin.allKinds}</option>
+            {INVOICE_KINDS.map((x) => <option key={x} value={x}>{t.kind[x]}</option>)}
+          </Select>
           <Checkbox name="overdue" value="1" defaultChecked={overdue} label={t.staff.overdueOnly} className="px-2" />
-          <button className="h-10 rounded-xs bg-bg px-4 text-sm text-primary hover:bg-tint">{t.staff.filter}</button>
+          <button className="h-12 rounded-xs bg-bg px-4 text-sm text-primary hover:bg-tint">{t.staff.filter}</button>
         </form>
-        <InvoicesTable rows={rows} t={t} locale={locale} hrefBase={base} staff empty={<EmptyState icon="invoice" title={t.empty.all} />} />
+        <InvoicesTable rows={rows} t={t} locale={locale} hrefBase={base} staff empty={q ? <EmptyState icon="search" title={sd.search.none} sub={sd.search.noneSub} /> : <EmptyState icon="invoice" title={t.empty.all} />} />
+        <div className="-mx-5 mt-5 -mb-5 sm:-mx-6 sm:-mb-6"><Pager d={sd} page={page} total={total} size={PAGE_SIZE} href={href} /></div>
       </Card>
     </>
   );

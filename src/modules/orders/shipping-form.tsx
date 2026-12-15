@@ -1,19 +1,23 @@
 'use client';
 
 import { useState } from 'react';
+import { ChinaCitySelect } from './china-city';
 import type { Dict } from '@/lib/i18n';
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { Alert, Card, Checkbox, Field, FormSection, IconButton, Input, Select, Textarea, cx, Icon } from '@/ui';
 import { useFormAction } from '@/ui/client';
 import { FileUpload } from '@/ui/upload';
 import { createShippingAction, type FormState } from './actions';
-import { FormFooter, Group, PickChoice } from './form-bits';
+import { OrderDocs } from './order-docs';
+import { FormFooter, Group, PickChoice, type StaffMode } from './form-bits';
 import { dict } from './i18n';
 import { DEST_COUNTRIES, type DestCountry } from '@/lib/countries';
 import { dict as warehouseDict } from '@/modules/warehouse/i18n';
+import { dict as payDict } from '@/modules/services/supplier-payment/i18n';
+import { BeneficiaryField, PayAmountFields, PayMethodFields } from '@/modules/services/supplier-payment/payee-fields';
 import { CONTAINER_INFO, CONTAINER_TYPES } from './schema';
 
-export type City = { id: number; country: string; region: string | null; nameAr: string; nameEn: string };
+export type City = { id: number; country: string; region: string | null; regionEn?: string | null; nameAr: string; nameEn: string };
 export type Port = { id: number; country: string; kind: string; nameAr: string; nameEn: string };
 export type Address = { id: string; label: string | null; country: string; recipientName: string; cityId: number | null; isDefault: boolean };
 /** China warehouse receipt picked on the warehouse page (the customer's own, in stock). */
@@ -26,23 +30,24 @@ export const placeName = (locale: string) => (r: { nameAr: string; nameEn: strin
 /** Destination cities grouped by region. */
 export function CityOptions({ cities, locale }: { cities: City[]; locale: string }) {
   const name = placeName(locale);
-  const regions = [...new Set(cities.map((c) => c.region ?? ''))];
+  const region = (c: City) => (locale === 'en' && c.regionEn) || c.region || '';
+  const regions = [...new Set(cities.map(region))];
   if (regions.length === 1) return <>{cities.map((c) => <option key={c.id} value={c.id}>{name(c)}</option>)}</>;
   return (
     <>
       {regions.map((r) => (
         <optgroup key={r} label={r}>
-          {cities.filter((c) => (c.region ?? '') === r).map((c) => <option key={c.id} value={c.id}>{name(c)}</option>)}
+          {cities.filter((c) => region(c) === r).map((c) => <option key={c.id} value={c.id}>{name(c)}</option>)}
         </optgroup>
       ))}
     </>
   );
 }
 
-export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [] }: { t: Dict; locale: string; cities: City[]; ports: Port[]; addresses: Address[]; receipts?: ShippingReceipt[] }) {
+export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [], staff }: { t: Dict; locale: string; cities: City[]; ports: Port[]; addresses: Address[]; receipts?: ShippingReceipt[]; staff?: StaffMode }) {
   const s = t.shipping;
   const m = dict(locale);
-  const [state, onSubmit, pending] = useFormAction<FormState>(createShippingAction, null);
+  const [state, onSubmit, pending] = useFormAction<FormState>(staff?.action ?? createShippingAction, null);
   const [key] = useState(() => crypto.randomUUID());
   const def = addresses.find((a) => a.isDefault);
   const w = warehouseDict(locale);
@@ -54,6 +59,8 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
   const [delivery, setDelivery] = useState<string>();
   const [consol, setConsol] = useState(receipts.length ? 'yes' : 'no');
   const [packing, setPacking] = useState<string>();
+  const [payFor, setPayFor] = useState('no');
+  const pay = payDict(locale);
   const [boxes, setBoxes] = useState<Record<string, number>>({});
 
   const name = placeName(locale);
@@ -80,10 +87,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
         <FormSection title={`01 · ${m.shipping.route}`}>
           <div className="grid gap-5 md:grid-cols-2">
             <Field label={s.cnCity} hint={s.cnCityHint} error={err('cnCityId')}>
-              <Select name="cnCityId" defaultValue={receipts.length ? String(cn.find((c) => c.nameEn === 'Guangzhou')?.id ?? '') : ''} aria-invalid={!!err('cnCityId')}>
-                <option value="">{t.common.choose}</option>
-                {cn.map((c) => <option key={c.id} value={c.id}>{name(c)}</option>)}
-              </Select>
+              <ChinaCitySelect cities={cn} locale={locale} defaultValue={receipts.length ? String(cn.find((c) => c.nameEn === 'Guangzhou')?.id ?? '') : ''} invalid={!!err('cnCityId')} />
             </Field>
             <Field label={s.destCountry}>
               <Select name="destCountry" value={country} onChange={(e) => { setCountry(e.target.value as DestCountry); setDestCity(''); setAddressId(''); }}>
@@ -117,7 +121,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
 
           {mode === 'sea' && (
             <Group label={s.seaMethod} error={err('seaMethod')}>
-              <PickChoice name="seaMethod" value={seaMethod} onPick={setSeaMethod} options={[
+              <PickChoice name="seaMethod" value={seaMethod} onPick={(v) => { setSeaMethod(v); }} options={[
                 { value: 'lcl', label: s.lcl, hint: m.shipping.lclHint, icon: 'package' },
                 { value: 'fcl', label: s.fcl, hint: m.shipping.fclHint, icon: 'container' },
               ]} />
@@ -176,7 +180,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
                   <p className="flex items-center gap-2 text-[15px] text-ink"><Icon name="warehouse" size={18} className="text-primary" />{w.onRequest.title}</p>
                   <p className="text-xs leading-relaxed text-body">{w.onRequest.sub}</p>
                 </div>
-                <Link href={`/${locale}/warehouse`} className="text-sm text-primary hover:text-accent-text">{w.onRequest.change}</Link>
+                <Link href={staff ? `${staff.cancelHref}&type=shipping` : `/${locale}/warehouse`} className="text-sm text-primary hover:text-accent-text">{w.onRequest.change}</Link>
               </div>
               <ul className="flex flex-col gap-1.5">
                 {receipts.map((r) => (
@@ -198,7 +202,13 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
           </Group>
           {consol === 'yes' && <Field label={s.supplierCount} className="max-w-40"><Input name="supplierCount" type="number" inputMode="numeric" min={2} max={30} defaultValue={2} dir="ltr" /></Field>}
 
-          <Group label={s.packing} error={err('packingMethod')} hint={receipts.length ? m.shipping.receiptsPacking : undefined}>
+        </FormSection>
+
+        <FormSection title={`03 · ${m.customs.docs}`}>
+          <p className="-mt-2 text-xs text-muted">{m.docs.requiredHint}</p>
+          <OrderDocs locale={locale} country={country} customerId={staff?.customerId} required skipPacking errors={state?.fields} />
+
+          <Group label={`${s.packing} *`} error={err('packingMethod')}>
             <PickChoice name="packingMethod" value={packing} onPick={setPacking} options={[
               { value: 'manual', label: s.pmManual, icon: 'document' },
               { value: 'files', label: s.pmFiles, icon: 'upload' },
@@ -206,30 +216,33 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
               { value: 'contact', label: s.pmContact, icon: 'chat' },
             ]} />
           </Group>
-          {packing === 'manual' && <Alert tone="info">{m.shipping.manualHint}</Alert>}
+          {packing === 'manual' && <Alert tone="info">{m.docs.manualHint}</Alert>}
           {(packing === 'files' || packing === 'template') && (
             <div className="flex flex-col gap-3 rounded-xs bg-bg p-4">
               {packing === 'template' && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm text-body">{m.shipping.templateHint}</p>
-                  <a href={`/templates/fxl-packing-list.xlsx`} download="FXL-packing-list.xlsx" className="inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm text-primary hover:text-accent-text">
-                    <Icon name="download" size={14} />{m.shipping.templateDownload}
+                  <a href="/templates/fxl-packing-list.xlsx" download="FXL-packing-list.xlsx" className="inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm text-primary hover:text-accent-text">
+                    <Icon name="download" size={14} />{m.docs.packingTemplate}
                   </a>
                 </div>
               )}
-              <FileUpload name="packingFiles" kind="packing" locale={locale} />
+              <Group label={`${m.customs.docPacking} *`} error={err('docPacking')}><FileUpload name="docPacking" kind="packing" locale={locale} customerId={staff?.customerId} /></Group>
             </div>
           )}
           {packing === 'contact' && (
-            <div className="grid gap-4 rounded-xs bg-bg p-4 md:grid-cols-2">
-              <Field label={s.supplierName} error={err('supplierName')}><Input name="supplierName" className="bg-white" aria-invalid={!!err('supplierName')} /></Field>
-              <Field label={s.supplierPhone} optional={t.common.optional}><Input name="supplierPhone" dir="ltr" className="bg-white text-start" /></Field>
-              <Field label={s.supplierNotes} optional={t.common.optional} className="md:col-span-2"><Textarea name="supplierNotes" className="bg-white" /></Field>
+            <div className="flex flex-col gap-4 rounded-xs bg-bg p-4">
+              <Alert tone="info">{m.docs.contactHint}</Alert>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field label={`${s.supplierName} *`} error={err('supplierName')}><Input name="supplierName" className="bg-white" aria-invalid={!!err('supplierName')} /></Field>
+                <Field label={s.supplierPhone} optional={t.common.optional}><Input name="supplierPhone" dir="ltr" className="bg-white text-start" /></Field>
+                <Field label={s.supplierNotes} optional={t.common.optional} className="md:col-span-2"><Textarea name="supplierNotes" className="bg-white" /></Field>
+              </div>
             </div>
           )}
         </FormSection>
 
-        <FormSection title={`03 · ${m.shipping.addons}`}>
+        <FormSection title={`04 · ${m.shipping.addons}`}>
           <p className="-mt-2 text-xs text-muted">{m.shipping.addonsHint}</p>
           <div className="flex flex-col gap-4">
             {(['madeInChinaLabel', 'reinforcedPacking'] as const).map((k) => (
@@ -241,9 +254,26 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
           </div>
         </FormSection>
 
-        <FormSection title={`04 · ${m.shipping.notes}`}>
+        <FormSection title={`05 · ${pay.paymentsLabel}`}>
+          <Group label={pay.ask}>
+            <PickChoice name="paySupplier" value={payFor} onPick={setPayFor} options={[
+              { value: 'no', label: pay.askNo, icon: 'user' },
+              { value: 'yes', label: pay.askYes, icon: 'cash' },
+            ]} />
+          </Group>
+          {payFor === 'yes' && (
+            <>
+              <p className="text-xs leading-relaxed text-muted">{pay.askNote}</p>
+              <BeneficiaryField locale={locale} prefix="sp_" err={err} />
+              <PayMethodFields locale={locale} prefix="sp_" err={err} customerId={staff?.customerId} />
+              <PayAmountFields locale={locale} prefix="sp_" err={err} />
+            </>
+          )}
+        </FormSection>
+
+        <FormSection title={`06 · ${m.shipping.notes}`}>
           <Field label={s.notes} optional={t.common.optional}><Textarea name="notes" maxLength={2000} /></Field>
-          <FormFooter locale={locale} pending={pending} errors={state?.fields} />
+          <FormFooter locale={locale} pending={pending} errors={state?.fields} staff={staff} />
         </FormSection>
       </Card>
     </form>

@@ -22,7 +22,24 @@ export const warehouseReceipts = pgTable(
     condition: text('condition').notNull().default('ok'), // ok | damaged | short
     status: text('status').notNull().default('in_stock'), // in_stock | reserved | shipped
     notes: text('notes'),
+    forOrderId: uuid('for_order_id').references(() => orders.id), // the order these goods were expected for (purchase / shipping); matched against its packing list and items
+    conditionNote: text('condition_note'), // staff only: what is short / damaged
+    goodsMatch: text('goods_match'), // match | mismatch: are these the goods that were ordered? null = not checked yet (staff only)
+    matchNote: text('match_note'), // staff only: what does not match
+    permits: text('permits'), // needed | none: do the goods need import permits? null = not checked yet (staff only)
+    readyAt: timestamp('ready_at', { withTimezone: true }), // set = ready to ship
+    readyBy: uuid('ready_by'), // staff user
+    consolidationId: uuid('consolidation_id'), // warehouse_consolidations.id (no FK: that table lives in ./warehouse, which imports this file)
     receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    // the waybill: FXL's paper slip for goods that arrived (modules/warehouse/waybill.ts); its number is receiptNo
+    shippingMark: text('shipping_mark'),
+    mode: text('mode'), // sea | air
+    pieces: integer('pieces'),
+    contactPhone: text('contact_phone'), // the supplier's
+    cartonSizes: text('carton_sizes'),
+    waybillAt: timestamp('waybill_at', { withTimezone: true }), // set = the waybill is filled in
+    waybillBy: uuid('waybill_by'), // staff user
+    waybillSentAt: timestamp('waybill_sent_at', { withTimezone: true }), // waybill and photos both there: the customer was told
     createdBy: uuid('created_by'), // staff user
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -47,7 +64,7 @@ export const supplierPayments = pgTable('supplier_payments', {
   id: serial('id').primaryKey(),
   orderId: uuid('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
   amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
-  currency: text('currency').notNull().default('CNY'), // CNY | USD
+  currency: text('currency').notNull().default('USD'), // CNY | USD
   rate: numeric('rate', { precision: 12, scale: 6 }), // customer currency per 1 unit paid
   status: text('status').notNull().default('paid'), // paid | failed
   reference: text('reference'), // bank / transfer reference
@@ -68,7 +85,7 @@ export const claims = pgTable(
     kind: text('kind').notNull(), // damage | loss
     description: text('description').notNull(),
     claimedAmount: numeric('claimed_amount', { precision: 14, scale: 2 }),
-    currency: text('currency').notNull().default('SAR'),
+    currency: text('currency').notNull().default('USD'),
     status: text('status').notNull().default('submitted'), // submitted | under_review | approved | rejected | paid
     decidedAmount: numeric('decided_amount', { precision: 14, scale: 2 }),
     staffNote: text('staff_note'), // shown to the customer

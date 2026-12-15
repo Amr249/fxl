@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { fill } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
 import { EmptyState, Icon, StatusBadge, Table, cx } from '@/ui';

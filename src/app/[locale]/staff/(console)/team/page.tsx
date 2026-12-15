@@ -1,52 +1,69 @@
+import Link from '@/ui/link';
+import { redirect } from 'next/navigation';
 import { fmtDate } from '@/lib/format';
-import { AddStaffForm, StaffRowActions } from '@/modules/staff/components';
+import { matches, searchQ } from '@/lib/search';
+import { perfDict } from '@/modules/performance/i18n';
 import { dict } from '@/modules/staff/i18n';
 import { staffRepo } from '@/modules/staff/repo';
 import { requireStaff } from '@/modules/staff/session';
-import { Badge, Card, PageHead, Tag } from '@/ui';
+import { Pager } from '@/modules/staff/ui';
+import { Badge, ButtonLink, Card, EmptyState, Icon, PageHead, SearchBox, Table } from '@/ui';
 
-export default async function StaffTeamPage({ params }: { params: Promise<{ locale: string }> }) {
+const SIZE = 20;
+
+export default async function StaffTeamPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; page?: string }> }) {
   const { locale } = await params;
   const me = await requireStaff(locale, ['admin']);
   const d = dict(locale);
-  const [list, seen] = await Promise.all([staffRepo.list(), staffRepo.lastSeen()]);
+  const t = perfDict(locale).staff;
+  const base = `/${locale}/staff/team`;
+  const sp = await searchParams;
+  const page = Math.max(1, Math.trunc(Number(sp.page)) || 1);
+  const q = searchQ(sp.q);
+  // the role is stored as a key: the words are also compared with the role names of both languages
+  const roles = q ? [...new Set([d, dict(locale === 'en' ? 'ar' : 'en')].flatMap((x) => Object.entries(x.roles).filter(([, label]) => matches(q, label)).map(([k]) => k)))] : [];
+  const [{ rows, total }, seen] = await Promise.all([staffRepo.listPage(page, SIZE, q, roles), staffRepo.lastSeen()]);
+  const href = (p: number) => { const u = new URLSearchParams(); if (q) u.set('q', q); if (p > 1) u.set('page', String(p)); const x = u.toString(); return x ? `${base}?${x}` : base; };
+  // a page past the end (the list shrank, or a typed number) goes to the last page
+  if (!rows.length && total > 0 && page > 1) redirect(href(Math.ceil(total / SIZE)));
 
   return (
     <>
-      <PageHead label={d.team.label} title={d.team.title} sub={d.team.sub} />
-      <div className="grid gap-5 xl:grid-cols-3">
-        <Card label={d.team.members} title={`${list.length}`} className="min-w-0 xl:col-span-2">
-          <ul className="flex flex-col">
-            {list.map((u) => {
-              const self = u.id === me.id;
+      <PageHead title={d.team.title} action={<ButtonLink href={`${base}/new`} variant="accent" size="sm" icon="plus">{d.team.add}</ButtonLink>} />
+      <Card className="min-w-0 !p-0">
+        <SearchBox action={base} q={q} placeholder={d.team.find} clearLabel={d.search.clear} />
+        {rows.length === 0 ? <div className="p-6"><EmptyState title={q ? d.search.none : d.team.empty} icon={q ? 'search' : 'user'} /></div> : (
+          <Table head={[d.team.employee, d.team.username, d.team.role, d.team.status, d.team.lastSeen, '']}>
+            {rows.map((u) => {
               const last = seen.get(u.id);
               return (
-                <li key={u.id} className="flex flex-col gap-3 border-b border-line py-4 first:pt-0 last:border-0 last:pb-0 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xs bg-primary text-sm text-white">{u.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('')}</span>
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-2 text-[15px] text-ink">
+                <tr key={u.id} className="relative cursor-pointer">
+                  <td>
+                    <Link href={`${base}/${u.id}`} className="flex min-w-48 items-center gap-3 text-ink hover:text-primary after:absolute after:inset-0">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-xs bg-primary text-xs text-white">{u.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('')}</span>
+                      <span className="flex flex-wrap items-center gap-2">
                         {u.name}
-                        <Tag>{d.roles[u.role] ?? u.role}</Tag>
-                        <Badge tone={u.status === 'active' ? 'primary' : 'accent'}>{u.status === 'active' ? d.team.active : d.team.disabled}</Badge>
-                        {self && <Badge tone="deep">{d.team.you}</Badge>}
-                      </p>
-                      <p className="mt-1 truncate text-xs text-muted">
-                        <bdi dir="ltr">{u.email}</bdi>{u.phone && <> · <bdi dir="ltr">{u.phone}</bdi></>}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted">{d.team.lastSeen}: {last ? fmtDate(last, locale, true) : d.team.never}</p>
-                    </div>
-                  </div>
-                  {!self && <StaffRowActions d={d} locale={locale} id={u.id} role={u.role} status={u.status} />}
-                </li>
+                        {u.id === me.id && <Badge tone="deep">{d.team.you}</Badge>}
+                        {u.role === 'support' && u.teamLead && <Badge tone="success">{t.teamLead}</Badge>}
+                      </span>
+                    </Link>
+                  </td>
+                  <td className="whitespace-nowrap text-body"><bdi dir="ltr">{u.username ?? '—'}</bdi></td>
+                  <td className="whitespace-nowrap text-body">{d.roles[u.role] ?? u.role}</td>
+                  <td><Badge tone={u.status === 'active' ? 'primary' : 'accent'}>{u.status === 'active' ? d.team.active : d.team.disabled}</Badge></td>
+                  <td className="whitespace-nowrap text-muted">{last ? fmtDate(last, locale, true) : d.team.never}</td>
+                  <td className="text-end">
+                    <Link href={`${base}/${u.id}`} aria-label={`${d.team.details}: ${u.name}`} className="inline-grid size-9 place-items-center rounded-xs bg-bg text-primary hover:bg-tint">
+                      <Icon name="chevron-left" size={16} className="ltr:rotate-180" />
+                    </Link>
+                  </td>
+                </tr>
               );
             })}
-          </ul>
-        </Card>
-        <Card label={d.team.label} title={d.team.add} className="min-w-0">
-          <AddStaffForm d={d} locale={locale} />
-        </Card>
-      </div>
+          </Table>
+        )}
+        {total > SIZE && <Pager d={d} page={page} total={total} size={SIZE} href={href} />}
+      </Card>
     </>
   );
 }

@@ -7,11 +7,18 @@ export const SHIPMENT_MODES = ['sea', 'air', 'land'] as const;
 export type ShipmentMode = (typeof SHIPMENT_MODES)[number];
 
 export const isStage = (v: unknown): v is ShipmentStage => (SHIPMENT_STAGES as readonly unknown[]).includes(v);
+/** Stage codes before December 2026. Old tracking events keep them (and their names); anything that reads a current stage maps them. */
+const OLD_STAGE: Record<string, ShipmentStage> = { picked_up: 'awaiting', customs: 'in_transit', ready: 'in_transit' };
+export const stageNow = (v: string) => OLD_STAGE[v] ?? v;
+/** The stages shown as numbered steps: all but `awaiting`. */
+export const STAGE_STEPS = SHIPMENT_STAGES.slice(1);
+export const isMode = (v: unknown): v is ShipmentMode => (SHIPMENT_MODES as readonly unknown[]).includes(v);
 export const stageIndex = (v: string) => (SHIPMENT_STAGES as readonly string[]).indexOf(v);
 
 export const MODE_ICON: Record<string, IconName> = { sea: 'ship', air: 'plane', land: 'truck' };
 export const STAGE_ICON: Record<ShipmentStage, IconName> = {
-  picked_up: 'factory', warehouse: 'warehouse', in_transit: 'route', customs: 'customs', ready: 'package', delivered: 'success',
+  awaiting: 'clock', warehouse: 'warehouse', reserved: 'lock', shipped: 'truck', at_port: 'container', invoiced: 'invoice', clearing: 'customs',
+  customs_notice: 'document', in_transit: 'ship', delivered: 'success',
 };
 
 /** "YYYY-MM-DDTHH:mm" in Riyadh time (UTC+3) for datetime-local inputs. */

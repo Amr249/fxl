@@ -1,13 +1,15 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { redirect } from 'next/navigation';
 import { fill, getDict } from '@/lib/i18n';
+import { searchQ } from '@/lib/search';
+import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireCustomer } from '@/modules/auth/session';
-import { OrdersTable, TYPE_ICON } from '@/modules/orders/components';
+import { OrdersTable } from '@/modules/orders/components';
 import { dict } from '@/modules/orders/i18n';
 import { KPI, ORDER_STATUSES } from '@/modules/orders/machine';
 import { ordersRepo } from '@/modules/orders/repo';
 import { ORDER_TYPES } from '@/modules/orders/schema';
-import { Button, ButtonLink, Card, EmptyState, Icon, Input, PageHead, Select, TabLinks, cx } from '@/ui';
+import { ButtonLink, Card, EmptyState, Icon, LiveFilter, PageHead, SearchInput, Select, cx } from '@/ui';
 
 const PAGE = 20;
 const GROUPS: Record<string, string[]> = { draft: KPI.drafts, review: KPI.review, action: KPI.action };
@@ -22,7 +24,7 @@ export default async function OrdersPage({ params, searchParams }: { params: Pro
   const type = (ORDER_TYPES as readonly string[]).includes(sp.type ?? '') ? sp.type : undefined;
   const status = sp.status && (GROUPS[sp.status] || (ORDER_STATUSES as readonly string[]).includes(sp.status)) ? sp.status : undefined;
   const statuses = status ? (GROUPS[status] ?? [status]) : undefined;
-  const q = sp.q?.trim().slice(0, 40) || undefined;
+  const q = searchQ(sp.q);
   const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
 
   const [{ rows, total }, byType] = await Promise.all([ordersRepo.page(c.id, { type, statuses, q }, page, PAGE), ordersRepo.countByType(c.id, { statuses, q })]);
@@ -35,47 +37,42 @@ export default async function OrdersPage({ params, searchParams }: { params: Pro
   };
   if (!rows.length && total > 0 && page > pages) redirect(href({ page: pages }));
   const n = (k?: string) => byType.filter((r) => !k || r.type === k).reduce((a, r) => a + r.n, 0);
-  const filtered = !!(status || q);
+  const filtered = !!(type || status || q);
   const st = t.orders.status as Record<string, string>;
 
   return (
     <>
-      <PageHead label={t.nav.orders} title={t.orders.title} sub={m.list.sub}
+      <PageHead title={t.nav.orders}
         action={<ButtonLink href={`/${locale}/orders/new/${type ?? 'shipping'}`} variant="accent" icon="plus">{m.list.newRequest}</ButtonLink>} />
       <div className="flex flex-col gap-5">
-        <TabLinks tabs={[undefined, ...ORDER_TYPES].map((k) => ({
-          href: href({ type: k ?? '', page: undefined }), active: type === k, count: n(k),
-          label: <>{k && <Icon name={TYPE_ICON[k]} size={16} />}{k ? t.orders.tabs[k] : t.orders.tabs.all}</>,
-        }))} />
-
         <Card>
-          <form action={`/${locale}/orders`} className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end">
-            {type && <input type="hidden" name="type" value={type} />}
-            <label className="flex flex-1 flex-col gap-2">
+          <LiveFilter action={`/${locale}/orders`} className="mb-5 grid grid-cols-2 gap-3 lg:flex lg:items-end"
+            clear={filtered && { label: m.list.clear, className: 'col-span-2 justify-self-start text-sm text-primary underline hover:text-accent-text lg:mb-3' }}>
+            <label className="col-span-2 flex flex-1 flex-col gap-2">
               <span className="text-xs text-muted">{m.list.search}</span>
-              <span className="relative">
-                <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted [inset-inline-start:14px]" />
-                <Input name="q" defaultValue={q} placeholder={m.list.searchPh} dir="ltr" className="ps-11 text-start" />
-              </span>
+              <SearchInput q={q} placeholder={m.list.searchPh} clearLabel={staffDict(locale).search.clear} />
             </label>
-            <label className="flex flex-col gap-2 sm:w-60">
+            <label className="flex min-w-0 flex-col gap-2 lg:w-60">
+              <span className="text-xs text-muted">{m.list.service}</span>
+              <Select name="type" defaultValue={type ?? ''}>
+                <option value="">{m.list.allServices}</option>
+                {ORDER_TYPES.map((k) => <option key={k} value={k}>{t.orders.tabs[k]}{n(k) ? ` (${n(k)})` : ''}</option>)}
+              </Select>
+            </label>
+            <label className="flex min-w-0 flex-col gap-2 lg:w-60">
               <span className="text-xs text-muted">{t.orders.colStatus}</span>
               <Select name="status" defaultValue={status ?? ''}>
                 <option value="">{m.list.allStatuses}</option>
-                <optgroup label={m.list.groupsLabel}>
-                  {Object.keys(GROUPS).map((g) => <option key={g} value={g}>{m.list.groups[g as keyof typeof m.list.groups]}</option>)}
-                </optgroup>
-                <optgroup label={m.list.statusesLabel}>
-                  {ORDER_STATUSES.map((s) => <option key={s} value={s}>{st[s]}</option>)}
-                </optgroup>
+                {/* a group (several statuses) only arrives from a dashboard tile; it is listed only while it is the active filter */}
+                {status && !(ORDER_STATUSES as readonly string[]).includes(status) && <option value={status}>{m.list.groups[status as keyof typeof m.list.groups]}</option>}
+                {ORDER_STATUSES.map((s) => <option key={s} value={s}>{st[s]}</option>)}
               </Select>
             </label>
-            <Button type="submit" variant="primary" icon="filter">{m.list.filter}</Button>
-          </form>
+          </LiveFilter>
 
           <OrdersTable rows={rows} t={t} locale={locale} empty={filtered ? (
             <EmptyState icon="search" title={m.list.noMatch} sub={m.list.noMatchSub}
-              action={<Link href={href({ status: '', q: '', page: undefined })} className="text-sm text-primary underline hover:text-accent-text">{m.list.clear}</Link>} />
+              action={<Link href={`/${locale}/orders`} className="text-sm text-primary underline hover:text-accent-text">{m.list.clear}</Link>} />
           ) : undefined} />
 
           {total > 0 && (

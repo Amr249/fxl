@@ -40,7 +40,8 @@ export async function customerClaimOptions(customerId: string, now = new Date())
 }
 
 // ---------------------------------------------------------------- customer side
-export async function createClaim(customer: { id: string; fullName: string }, v: NewClaimInput): Promise<Result<{ id: string; claimNo: string }>> {
+/** `staff`: the employee who opens it for the customer, under the same rules. */
+export async function createClaim(customer: { id: string; fullName: string }, v: NewClaimInput, staff?: { id: string }): Promise<Result<{ id: string; claimNo: string }>> {
   const sh = await claimsRepo.shipmentOwned(v.shipmentId, customer.id);
   if (!sh) return err('shipment', undefined, 'shipmentId');
   const el = await claimEligibility(sh);
@@ -63,11 +64,12 @@ export async function createClaim(customer: { id: string; fullName: string }, v:
       await tx.update(files).set({ refType: 'claim', refId: c.id, orderId: sh.orderId })
         .where(and(inArray(files.id, fileIds), eq(files.customerId, customer.id), isNull(files.refType)));
     }
-    await audit(tx, { actorType: 'customer', actorId: customer.id, action: 'claim.create', entity: 'claim', entityId: c.id, diff: { to: 'submitted', kind: v.kind } });
+    await audit(tx, { actorType: staff ? 'staff' : 'customer', actorId: staff?.id ?? customer.id, action: 'claim.create', entity: 'claim', entityId: c.id, diff: { to: 'submitted', kind: v.kind, ...(staff ? { onBehalf: true } : {}) } });
+    if (staff) await notify(tx, customer.id, 'claim.status', { claimId: c.id, claimNo, claimStatus: 'submitted', currency: v.currency, orderId: sh.orderId, orderNo: sh.orderNo, trackingNo: sh.trackingNo }, { bell: false });
     await notifyStaff(tx, 'claim.new', {
       claimId: c.id, claimNo, kind: v.kind, customerId: customer.id, customerName: customer.fullName, orderId: sh.orderId, orderNo: sh.orderNo,
       shipmentId: sh.id, trackingNo: sh.trackingNo, amount: v.claimedAmount ?? null, currency: v.currency, preview: v.description.slice(0, 280),
-    });
+    }, { by: staff?.id });
     return c.id;
   });
   if (!r) return err('openClaim', undefined, 'shipmentId');
@@ -114,7 +116,7 @@ export async function staffUpdateClaim(staff: { id: string }, v: StaffClaimInput
     await notify(tx, c.customerId, 'claim.status', {
       claimId: c.id, claimNo: c.claimNo, claimStatus: v.status, amount: decided, currency: v.currency, note: note ?? undefined,
       orderId: c.orderId, orderNo: r.orderNo, trackingNo: r.trackingNo,
-    });
+    }, { by: staff.id });
   });
   return ok({ changed: true });
 }

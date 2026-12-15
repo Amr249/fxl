@@ -1,12 +1,32 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 // Optimistic checks only (the real session check happens on the server for every page and action).
-const PORTAL = /^\/(ar|en)\/(dashboard|orders|shipments|invoices|documents|support|notifications|account)(\/|$)/;
+const PORTAL = /^\/(ar|en)\/(dashboard|orders|shipments|invoices|documents|support|notifications|account|products)(\/|$)/;
 const AUTH = /^\/(ar|en)\/(sign-in|sign-up)(\/|$)/;
 const STAFF = /^\/(ar|en)\/staff(\/|$)/;
 const STAFF_AUTH = /^\/(ar|en)\/staff\/(sign-in|verify)(\/|$)/;
+// Shared by customers and staff (each is checked on the page itself).
+const SHARED = /^\/(ar|en)\/invoices\/[^/]+\/print(\/|$)/;
+
+// Two addresses, one application: CLIENT_HOST serves customers and STAFF_HOST serves the internal system.
+// A staff page asked for on the customer address moves to the staff address; anything else asked for on the
+// staff address goes to the staff home. Other hosts (workers.dev, localhost) serve both, as before.
+const CLIENT_HOST = (process.env.CLIENT_HOST || '').toLowerCase();
+const STAFF_HOST = (process.env.STAFF_HOST || '').toLowerCase();
+
+function byHost(req: NextRequest): NextResponse | null {
+  if (!CLIENT_HOST || !STAFF_HOST) return null;
+  const host = (req.headers.get('host') || '').toLowerCase().split(':')[0];
+  const { pathname, search } = req.nextUrl;
+  const locale = /^\/(ar|en)(\/|$)/.test(pathname) ? pathname.slice(1, 3) : req.cookies.get('fxl_locale')?.value === 'en' ? 'en' : 'ar';
+  if (host === CLIENT_HOST && STAFF.test(pathname)) return NextResponse.redirect(`https://${STAFF_HOST}${pathname}${search}`);
+  if (host === STAFF_HOST && !STAFF.test(pathname) && !SHARED.test(pathname)) return NextResponse.redirect(new URL(`/${locale}/staff`, req.url));
+  return null;
+}
 
 export function proxy(req: NextRequest) {
+  const moved = byHost(req);
+  if (moved) return moved;
   const { pathname } = req.nextUrl;
   const signedIn = req.cookies.has('fxl_session');
 

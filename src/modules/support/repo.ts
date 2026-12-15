@@ -1,6 +1,7 @@
 import 'server-only';
 import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
+import { qWhere } from '@/lib/search-sql';
 
 const { tickets, ticketMessages, orders, customers, staffUsers, files } = s;
 
@@ -10,6 +11,12 @@ const listCols = {
   id: tickets.id, ticketNo: tickets.ticketNo, subject: tickets.subject, category: tickets.category, status: tickets.status,
   lastMessageAt: tickets.lastMessageAt, createdAt: tickets.createdAt, orderId: tickets.orderId, orderNo: orders.orderNo,
 };
+
+/**
+ * A sales employee handles only the tickets of customers they own: their staff id, passed as `owner` below.
+ * Management and operations are not limited (undefined).
+ */
+export const ticketOwnerScope = (st: { id: string; role: string }) => (st.role === 'support' ? st.id : undefined);
 
 /** Status order for the staff queue: waiting for FXL first, then waiting for the customer, then done. */
 const statusRank = sql`case ${tickets.status} when 'open' then 0 when 'answered' then 1 when 'resolved' then 2 else 3 end`;
@@ -22,11 +29,16 @@ export const supportRepo = {
   },
 
   // ---------------------------------------------------------------- customer
-  async listForCustomer(customerId: string, statuses?: string[]) {
+  /** One page of the customer's tickets, newest activity first, with how many there are in all. */
+  async listForCustomer(customerId: string, statuses: string[] | undefined, page: number, size: number, q?: string) {
     const db = await getDb();
-    return db.select(listCols).from(tickets).leftJoin(orders, eq(orders.id, tickets.orderId))
-      .where(and(eq(tickets.customerId, customerId), ...(statuses ? [inArray(tickets.status, statuses)] : [])))
-      .orderBy(desc(tickets.lastMessageAt)).limit(300);
+    const where = and(eq(tickets.customerId, customerId), ...(statuses ? [inArray(tickets.status, statuses)] : []), qWhere(q, [tickets.ticketNo, tickets.subject, orders.orderNo]));
+    const [rows, [{ n }]] = await Promise.all([
+      db.select(listCols).from(tickets).leftJoin(orders, eq(orders.id, tickets.orderId))
+        .where(where).orderBy(desc(tickets.lastMessageAt), desc(tickets.id)).limit(size).offset((page - 1) * size),
+      db.select({ n: count() }).from(tickets).leftJoin(orders, eq(orders.id, tickets.orderId)).where(where),
+    ]);
+    return { rows, total: n };
   },
   async countsForCustomer(customerId: string) {
     const db = await getDb();
@@ -73,9 +85,11 @@ export const supportRepo = {
   },
 
   // ---------------------------------------------------------------- staff
-  async queue(f: { status?: string; category?: string; q?: string; assigned?: 'me' | 'none'; staffId: string }) {
+  /** One page of the staff ticket queue, with how many tickets match the filters. */
+  async queue(f: { status?: string; category?: string; q?: string; assigned?: 'me' | 'none'; staffId: string; owner?: string; page: number; size: number }) {
     const db = await getDb();
     const conds: SQL[] = [];
+    if (f.owner) conds.push(eq(customers.ownerId, f.owner));
     if (f.status === 'active') conds.push(inArray(tickets.status, ['open', 'answered']));
     else if (f.status) conds.push(eq(tickets.status, f.status));
     if (f.category) conds.push(eq(tickets.category, f.category));
@@ -86,18 +100,24 @@ export const supportRepo = {
       conds.push(or(ilike(tickets.ticketNo, like), ilike(tickets.subject, like), ilike(customers.fullName, like), ilike(customers.accountCode, like),
         ilike(customers.companyName, like), ilike(customers.phone, like), ilike(orders.orderNo, like))!);
     }
-    return db.select({
+    const where = conds.length ? and(...conds) : undefined;
+    const [{ n }] = await db.select({ n: count() }).from(tickets)
+      .innerJoin(customers, eq(customers.id, tickets.customerId))
+      .leftJoin(orders, eq(orders.id, tickets.orderId))
+      .where(where);
+    const rows = await db.select({
       ...listCols, assignedTo: tickets.assignedTo, assigneeName: staffUsers.name,
       customerId: customers.id, customerName: customers.fullName, accountCode: customers.accountCode, companyName: customers.companyName,
     }).from(tickets)
       .innerJoin(customers, eq(customers.id, tickets.customerId))
       .leftJoin(orders, eq(orders.id, tickets.orderId))
       .leftJoin(staffUsers, eq(staffUsers.id, tickets.assignedTo))
-      .where(conds.length ? and(...conds) : undefined)
-      .orderBy(statusRank, sql`case when ${tickets.status} = 'open' then ${tickets.lastMessageAt} end asc nulls last`, desc(tickets.lastMessageAt))
-      .limit(300);
+      .where(where)
+      .orderBy(statusRank, sql`case when ${tickets.status} = 'open' then ${tickets.lastMessageAt} end asc nulls last`, desc(tickets.lastMessageAt), desc(tickets.id))
+      .limit(f.size).offset((f.page - 1) * f.size);
+    return { rows, total: n };
   },
-  async staffDetail(id: string) {
+  async staffDetail(id: string, owner?: string) {
     const db = await getDb();
     const [r] = await db.select({
       ticket: tickets, orderNo: orders.orderNo, assigneeName: staffUsers.name,
@@ -106,7 +126,25 @@ export const supportRepo = {
       .innerJoin(customers, eq(customers.id, tickets.customerId))
       .leftJoin(orders, eq(orders.id, tickets.orderId))
       .leftJoin(staffUsers, eq(staffUsers.id, tickets.assignedTo))
-      .where(eq(tickets.id, id)).limit(1);
+      .where(and(eq(tickets.id, id), owner ? eq(customers.ownerId, owner) : undefined)).limit(1);
     return r ?? null;
+  },
+  /** Whether the ticket exists and, for a sales employee, belongs to one of their customers. */
+  async staffCan(id: string, owner?: string) {
+    const db = await getDb();
+    const [r] = await db.select({ id: tickets.id }).from(tickets).innerJoin(customers, eq(customers.id, tickets.customerId))
+      .where(and(eq(tickets.id, id), owner ? eq(customers.ownerId, owner) : undefined)).limit(1);
+    return !!r;
+  },
+  /** Tickets waiting for FXL: how many, and the oldest ones (dashboard). */
+  async openForStaff(owner: string | undefined, limit: number) {
+    const db = await getDb();
+    const where = and(eq(tickets.status, 'open'), owner ? eq(customers.ownerId, owner) : undefined);
+    const [rows, [{ n }]] = await Promise.all([
+      db.select({ id: tickets.id, ticketNo: tickets.ticketNo, subject: tickets.subject, lastMessageAt: tickets.lastMessageAt, customer: customers.fullName })
+        .from(tickets).innerJoin(customers, eq(customers.id, tickets.customerId)).where(where).orderBy(asc(tickets.lastMessageAt)).limit(limit),
+      db.select({ n: count() }).from(tickets).innerJoin(customers, eq(customers.id, tickets.customerId)).where(where),
+    ]);
+    return { rows, total: Number(n) };
   },
 };

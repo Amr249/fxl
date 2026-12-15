@@ -8,7 +8,8 @@ import { claimOpenNow, claimOpensAt } from '@/modules/claims/schema';
 import { EventsTimeline, ShipmentInfo, StageBadge, StageStepper } from '@/modules/shipments/components';
 import { dict } from '@/modules/shipments/i18n';
 import { shipmentsRepo } from '@/modules/shipments/repo';
-import { ButtonLink, Card, PageHead, TextLink } from '@/ui';
+import { entryDict } from '@/modules/staff-entry/i18n';
+import { Badge, ButtonLink, Card, PageHead, TextLink } from '@/ui';
 
 export default async function ShipmentPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
@@ -19,6 +20,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ local
   if (!d) notFound();
   const sh = d.shipment;
   const tc = claimsDict(locale);
+  const e = entryDict(locale);
   const openClaim = await claimsRepo.openClaimFor(sh.id);
   const claimFrom = claimOpensAt(sh.eta);
 
@@ -28,7 +30,11 @@ export default async function ShipmentPage({ params }: { params: Promise<{ local
         back={{ href: `/${locale}/shipments`, label: t.back }}
         label={t.detail}
         title={sh.trackingNo}
-        action={<StageBadge stage={sh.stage} locale={locale} />}
+        action={<>
+          {/* the shipment belongs to an order FXL staff entered for the customer */}
+          {d.orderByStaff && <span title={e.addedByFxlShipHint}><Badge tone="primary">{e.addedByFxl}</Badge></span>}
+          <StageBadge stage={sh.stage} locale={locale} />
+        </>}
       />
       <div className="flex flex-col gap-5">
         <StageStepper stage={sh.stage} locale={locale} />

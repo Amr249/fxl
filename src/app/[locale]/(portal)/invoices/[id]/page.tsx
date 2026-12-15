@@ -1,16 +1,17 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { notFound } from 'next/navigation';
 import { fill } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
 import { requireCustomer } from '@/modules/auth/session';
 import { balanceOf, isOverdue, LinesTable, PaymentsList, Totals, WaybillCard } from '@/modules/billing/components';
-import { TransferForm } from '@/modules/billing/forms';
+import { PayOptions } from '@/modules/billing/forms';
 import { dict } from '@/modules/billing/i18n';
 import { billingRepo } from '@/modules/billing/repo';
-import { bankDetails } from '@/modules/billing/settings';
+import { isReceiptMethod } from '@/modules/billing/kinds';
+import { bankDetails, WALLETS } from '@/modules/billing/settings';
 import { waybillFor } from '@/modules/billing/waybill';
 import { dedupeWaybill } from '@/modules/billing/waybill-fields';
-import { Alert, Badge, ButtonLink, Card, FormSection, InfoGrid, Money, PageHead, StatusBadge } from '@/ui';
+import { Alert, Badge, ButtonLink, Card, InfoGrid, Money, PageHead, StatusBadge } from '@/ui';
 
 export default async function InvoicePage({ params, searchParams }: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ pay?: string }> }) {
   const { locale, id } = await params;
@@ -23,9 +24,8 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   const payable = inv.status === 'unpaid' || inv.status === 'partially_paid';
   const balance = balanceOf(inv);
   const overdue = isOverdue(inv);
-  const bank = bankDetails();
   const wb = dedupeWaybill((await waybillFor(inv, locale)).merged, c);
-  const pending = d.payments.filter((p) => p.payment.method === 'bank_transfer' && p.payment.status === 'pending');
+  const pending = d.payments.filter((p) => isReceiptMethod(p.payment.method) && p.payment.status === 'pending');
   const sent = (await searchParams).pay === 'sent';
 
   return (
@@ -85,16 +85,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           <div className="flex flex-col gap-6">
             <Card label={t.payTitle} title={<Money amount={balance} currency={inv.currency} className="text-[28px]" />}>
               {pending.map((p) => <div key={p.payment.id} className="mb-4"><Alert tone="warning">{fill(t.pendingTransfer, { a: `${Number(p.payment.amount).toFixed(2)} ${p.payment.currency}` })}</Alert></div>)}
-              <FormSection title={t.transferTitle}>
-                <p className="text-sm leading-relaxed text-body">{t.transferSub}</p>
-                <div className="flex flex-col gap-2 rounded-xs bg-bg p-4">
-                  <span className="text-xs text-muted">{t.bankDetails}</span>
-                  <p className="text-sm leading-relaxed whitespace-pre-line text-ink" dir="auto">{bank.text}</p>
-                  {bank.sample && <p className="text-xs text-warning">{t.bankSample}</p>}
-                  <p className="text-xs text-body">{fill(t.transferRef, { n: inv.invoiceNo })}</p>
-                </div>
-                <TransferForm locale={locale} invoiceId={inv.id} orderId={inv.orderId} balance={balance} />
-              </FormSection>
+              <PayOptions locale={locale} invoice={{ id: inv.id, orderId: inv.orderId, invoiceNo: inv.invoiceNo, currency: inv.currency }} balance={balance} bank={bankDetails()} wallets={WALLETS} />
             </Card>
           </div>
         )}

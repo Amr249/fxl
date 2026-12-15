@@ -8,14 +8,17 @@ import type { SupportDict } from './i18n';
 import { TICKET_CATEGORIES } from './schema';
 import { staffReplyAction } from './staff-actions';
 
-export function NewTicketForm({ t, locale, orders, defaultOrder, defaultCategory }: {
+export function NewTicketForm({ t, locale, orders, defaultOrder, defaultCategory, staff }: {
   t: SupportDict; locale: string; orders: { id: string; orderNo: string }[]; defaultOrder?: string; defaultCategory?: string;
+  /** An employee opening the ticket for this customer. */
+  staff?: { customerId: string; action: (s: TicketFormState, fd: FormData) => Promise<TicketFormState> };
 }) {
-  const [state, onSubmit, pending] = useFormAction<TicketFormState>(createTicketAction, null);
+  const [state, onSubmit, pending] = useFormAction<TicketFormState>(staff?.action ?? createTicketAction, null);
   const fe = state?.fieldErrors ?? {};
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-8 rounded-xs bg-white p-5 sm:p-8" noValidate>
       <input type="hidden" name="locale" value={locale} />
+      {staff && <input type="hidden" name="customerId" value={staff.customerId} />}
       {state?.error && <Alert>{state.error}</Alert>}
       <FormSection title={t.secTopic}>
         <Field label={t.subject} hint={t.subjectHint} error={fe.subject}>
@@ -36,12 +39,12 @@ export function NewTicketForm({ t, locale, orders, defaultOrder, defaultCategory
         </div>
       </FormSection>
       <FormSection title={t.secMessage}>
-        <Field label={t.message} hint={t.messageHint} error={fe.body}>
+        <Field label={t.message} hint={staff ? undefined : t.messageHint} error={fe.body}>
           <Textarea name="body" rows={6} maxLength={5000} required aria-invalid={!!fe.body} />
         </Field>
         <div className="flex flex-col gap-2">
           <span className="text-sm text-ink">{t.attachments}</span>
-          <FileUpload name="files" kind="ticket" locale={locale} />
+          <FileUpload name="files" kind="ticket" locale={locale} customerId={staff?.customerId} />
           {fe.files && <span className="text-xs text-accent-text">{fe.files}</span>}
         </div>
       </FormSection>

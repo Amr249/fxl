@@ -1,7 +1,11 @@
 import 'server-only';
 import { z } from 'zod';
+import { ringStaff } from '@/modules/notify/staff-bell';
+import { getDb } from '@/db';
 import { randomDigits } from '@/lib/crypto';
-import { guessE164, toE164 } from '@/lib/phone';
+import { checkPhone, emailDomainExists } from '@/lib/contact-check';
+import { hashPassword, verifyPassword } from '@/lib/password';
+import { guessE164 } from '@/lib/phone';
 import { err, ok, type Result } from '@/lib/result';
 import type { ChannelName } from './channels';
 import { checkOtp, issueOtp, OTP_RULES, type OtpCtx } from './otp';
@@ -11,7 +15,8 @@ import type { SignUpInput } from './schema';
 export { OTP_RULES };
 
 type Ctx = OtpCtx;
-type SignUpPayload = Omit<SignUpInput, 'companyName'> & { companyName: string | null };
+// only the password's hash is kept with the code, never the password itself
+type SignUpPayload = Omit<SignUpInput, 'companyName' | 'password'> & { companyName: string | null; passwordHash: string };
 
 /** Normalises what the customer typed in the sign-in field. */
 export function parseIdentifier(raw: string): { email?: string; phone?: string } | null {
@@ -25,23 +30,55 @@ export function parseIdentifier(raw: string): { email?: string; phone?: string }
 }
 
 const issue = (o: {
-  identifier: string; destination: string | null; channel: ChannelName; purpose: 'signup' | 'login';
+  identifier: string; destination: string | null; channel: ChannelName; purpose: 'signup' | 'login' | 'reset';
   customerId?: string | null; payload?: SignUpPayload | null; ctx: Ctx;
 }) => issueOtp(o);
 
-export async function requestSignIn(identifierRaw: string, channel: ChannelName, ctx: Ctx) {
+const MAX_FAILS = 5;
+const LOCK_MINUTES = 15;
+
+/**
+ * Mobile number or email + password. One answer for an unknown account, a wrong password and a blocked account.
+ * An account with no password yet (older accounts, customers staff added) gets 'noPassword': it sets one with a code.
+ */
+export async function signInPassword(identifierRaw: string, password: string): Promise<Result<{ customerId: string }>> {
   const id = parseIdentifier(identifierRaw);
   if (!id) return err('badId', undefined, 'identifier');
   const c = await authRepo.findCustomerByIdentifier(id);
-  const destination = c && c.status === 'active' ? (channel === 'whatsapp' ? c.phone : c.email) : null;
-  return issue({ identifier: (id.email ?? id.phone)!, destination, channel, purpose: 'login', customerId: c?.id, ctx });
+  if (c?.lockedUntil && c.lockedUntil > new Date()) {
+    await verifyPassword(password, null);
+    return err('locked', { n: String(Math.max(1, Math.ceil((c.lockedUntil.getTime() - Date.now()) / 60_000))) }, 'password');
+  }
+  const good = await verifyPassword(password, c?.status === 'active' ? c.passwordHash : null);
+  if (c && c.status === 'active' && !c.passwordHash) return err('noPassword', undefined, 'password');
+  if (!c) return err('badLogin', undefined, 'password');
+  if (!good) {
+    const fails = c.failedLogins + 1;
+    const lock = fails >= MAX_FAILS;
+    await authRepo.loginResult(c.id, { failedLogins: lock ? 0 : fails, lockedUntil: lock ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null });
+    return err(lock ? 'locked' : 'badLogin', lock ? { n: String(LOCK_MINUTES) } : undefined, 'password');
+  }
+  if (c.failedLogins || c.lockedUntil) await authRepo.loginResult(c.id, { failedLogins: 0, lockedUntil: null });
+  return ok({ customerId: c.id });
+}
+
+/** A code to set a new password: forgotten password, or an account that has none yet. */
+export async function requestReset(identifierRaw: string, channel: ChannelName, ctx: Ctx) {
+  const id = parseIdentifier(identifierRaw);
+  if (!id) return err('badId', undefined, 'identifier');
+  const c = await authRepo.findCustomerByIdentifier(id);
+  const ch: ChannelName = c && channel === 'email' && !c.email ? 'whatsapp' : channel; // a customer staff added from WhatsApp may have no email
+  const destination = c && c.status === 'active' ? (ch === 'whatsapp' ? c.phone : c.email) : null;
+  return issue({ identifier: (id.email ?? id.phone)!, destination, channel: ch, purpose: 'reset', customerId: c?.id, ctx });
 }
 
 export async function requestSignUp(input: SignUpInput, ctx: Ctx) {
-  const phone = toE164(input.country, input.phone);
+  const phone = checkPhone(input.country, input.phone);
   if (!phone) return err('phone', undefined, 'phone');
+  if (!(await emailDomainExists(input.email))) return err('emailDomain', undefined, 'email');
   if (await authRepo.findCustomerByIdentifier({ email: input.email, phone })) return err('exists');
-  const payload: SignUpPayload = { ...input, phone, companyName: input.companyName || null };
+  const { password, ...rest } = input;
+  const payload: SignUpPayload = { ...rest, phone, companyName: input.companyName || null, passwordHash: await hashPassword(password) };
   const destination = input.channel === 'whatsapp' ? phone : input.email;
   return issue({ identifier: destination, destination, channel: input.channel, purpose: 'signup', payload, ctx });
 }
@@ -49,7 +86,7 @@ export async function requestSignUp(input: SignUpInput, ctx: Ctx) {
 /** New code for the same ticket, optionally on the other channel. */
 export async function resend(ticket: string, channel: ChannelName | undefined, ctx: Ctx) {
   const t = await authRepo.otpById(ticket);
-  if (!t || (t.purpose !== 'signup' && t.purpose !== 'login')) return err('noTicket');
+  if (!t || !['signup', 'login', 'reset'].includes(t.purpose)) return err('noTicket');
   const ch = (channel ?? t.channel) as ChannelName;
   let destination = t.destination;
   let identifier = t.identifier;
@@ -59,10 +96,11 @@ export async function resend(ticket: string, channel: ChannelName | undefined, c
       destination = identifier = ch === 'whatsapp' ? p.phone : p.email;
     } else if (t.customerId) {
       const c = await authRepo.customerById(t.customerId);
+      if (c && ch === 'email' && !c.email) return err('send');
       destination = c ? (ch === 'whatsapp' ? c.phone : c.email) : null;
     }
   }
-  return issue({ identifier, destination, channel: ch, purpose: t.purpose as 'signup' | 'login', customerId: t.customerId, payload: t.payload as SignUpPayload | null, ctx });
+  return issue({ identifier, destination, channel: ch, purpose: t.purpose as 'signup' | 'login' | 'reset', customerId: t.customerId, payload: t.payload as SignUpPayload | null, ctx });
 }
 
 async function newAccountCode() {
@@ -73,8 +111,11 @@ async function newAccountCode() {
   throw new Error('could not allocate an account code');
 }
 
-export async function verify(ticket: string, code: string): Promise<Result<{ customerId: string }>> {
-  const r = await checkOtp(ticket, code, ['signup', 'login']);
+/** Checks the code. A reset code also needs the new password. */
+export async function verify(ticket: string, code: string, newPassword?: string): Promise<Result<{ customerId: string }>> {
+  const pending = await authRepo.otpById(ticket);
+  if (pending?.purpose === 'reset' && !newPassword) return err('passwordShort', undefined, 'password');
+  const r = await checkOtp(ticket, code, ['signup', 'login', 'reset']);
   if (!r.ok) return r;
   const t = r.value;
   const now = new Date();
@@ -83,14 +124,16 @@ export async function verify(ticket: string, code: string): Promise<Result<{ cus
     if (await authRepo.findCustomerByIdentifier({ email: p.email, phone: p.phone })) return err('exists');
     const c = await authRepo.insertCustomer({
       accountCode: await newAccountCode(), fullName: p.fullName, email: p.email, phone: p.phone, country: p.country,
-      companyName: p.companyName, otpChannel: t.channel,
+      companyName: p.companyName, otpChannel: t.channel, passwordHash: p.passwordHash ?? null,
       emailVerifiedAt: t.channel === 'email' ? now : null, phoneVerifiedAt: t.channel === 'whatsapp' ? now : null,
     });
+    await ringStaff(await getDb(), 'customer.new', { customerId: c.id }).catch((e) => console.error('[bell]', e)); // never stops a sign-up
     return ok({ customerId: c.id });
   }
   // the code reached this channel, so it is now verified
   if (!t.customerId) return err('noTicket');
   await authRepo.markVerified(t.customerId!, t.channel as ChannelName);
+  if (t.purpose === 'reset' && newPassword) await authRepo.setPassword(t.customerId, await hashPassword(newPassword));
   return ok({ customerId: t.customerId! });
 }
 

@@ -19,7 +19,7 @@ export default async function VerifyPage({ params }: { params: Promise<{ locale:
   return (
     <VerifyForm
       t={getDict(locale)} locale={locale} channel={info.channel} sentTo={sentTo}
-      sentAt={info.createdAt.toISOString()} devCode={devCode} resendAfter={OTP_RULES.resendAfterS}
+      sentAt={info.createdAt.toISOString()} devCode={devCode} resendAfter={OTP_RULES.resendAfterS} reset={info.purpose === 'reset'}
     />
   );
 }

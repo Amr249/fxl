@@ -9,7 +9,7 @@ import { authRepo } from './repo';
 // Rules: 6 digits, 5 minutes, 5 tries, 60 s between sends, 5 per identifier and 30 per IP each hour, only the hash is stored.
 export const OTP_RULES = { ttlMs: 5 * 60_000, maxAttempts: 5, resendAfterS: 60, perIdentifierHour: 5, perIpHour: 30 };
 
-export type OtpPurpose = 'signup' | 'login' | 'staff' | 'verify';
+export type OtpPurpose = 'signup' | 'login' | 'reset' | 'staff' | 'verify';
 export type OtpCtx = { ip: string; locale: 'ar' | 'en' };
 export type OtpRow = NonNullable<Awaited<ReturnType<typeof authRepo.otpById>>>;
 
@@ -31,7 +31,7 @@ export async function issueOtp(o: {
   if ((await authRepo.otpCountByIp(o.ctx.ip, hourAgo)) >= OTP_RULES.perIpHour) return err('rate');
 
   const id = randomUUID();
-  const code = process.env.DEMO_OTP_CODE && isDevChannel(o.channel) ? process.env.DEMO_OTP_CODE : newOtp();
+  const code = newOtp();
   await authRepo.insertOtp({
     id, identifier: o.identifier, destination: o.destination, channel: o.channel, purpose: o.purpose,
     customerId: o.customerId ?? null, staffId: o.staffId ?? null, codeHash: hashOtp(id, code), payload: o.payload ?? null,

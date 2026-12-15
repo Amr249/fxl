@@ -14,7 +14,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function StaffClaimPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
-  await requireStaff(locale, ['ops', 'support', 'finance']);
+  const me = await requireStaff(locale, ['ops', 'support', 'finance']);
+  const money = me.role !== 'ops'; // operations never see the shipping price or the cap built from it
   const t = dict(locale);
   const s = t.staff;
   if (!UUID.test(id)) notFound();
@@ -22,7 +23,7 @@ export default async function StaffClaimPage({ params }: { params: Promise<{ loc
   if (!r) notFound();
   const cl = r.claim;
   const [files, history, cost] = await Promise.all([
-    claimsRepo.files(cl.id), claimsRepo.history(cl.id), cl.orderId ? claimsRepo.shippingCost(cl.orderId) : Promise.resolve(null),
+    claimsRepo.files(cl.id), claimsRepo.history(cl.id), money && cl.orderId ? claimsRepo.shippingCost(cl.orderId) : Promise.resolve(null),
   ]);
   const cap = cost ? { amount: cost.amount * COMPENSATION_MULTIPLIER, currency: cost.currency } : null;
 
@@ -43,8 +44,8 @@ export default async function StaffClaimPage({ params }: { params: Promise<{ loc
               { label: t.col.kind, value: kindLabel(t, cl.kind) },
               { label: t.col.claimed, value: cl.claimedAmount ? <Money amount={cl.claimedAmount} currency={cl.currency} /> : '—' },
               { label: t.col.decided, value: cl.decidedAmount ? <Money amount={cl.decidedAmount} currency={cl.currency} /> : '—' },
-              { label: t.shippingCost, value: cost ? <Money amount={cost.amount} currency={cost.currency} /> : '—' },
-              { label: t.cap, value: cap ? <Money amount={cap.amount} currency={cap.currency} className="text-primary" /> : t.capUnknown },
+              ...(money ? [{ label: t.shippingCost, value: cost ? <Money amount={cost.amount} currency={cost.currency} /> : '—' },
+              { label: t.cap, value: cap ? <Money amount={cap.amount} currency={cap.currency} className="text-primary" /> : t.capUnknown }] : []),
               { label: t.created, value: fmtDate(cl.createdAt, locale, true) },
               { label: t.eta, value: fmtDate(r.eta, locale) },
               { label: s.eligibleWas, value: fmtDate(claimOpensAt(r.eta), locale) },

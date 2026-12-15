@@ -7,10 +7,12 @@ import { currentCustomer } from '@/modules/auth/session';
 import { PrintButton } from '@/modules/billing/forms';
 import { dict } from '@/modules/billing/i18n';
 import { billingRepo } from '@/modules/billing/repo';
-import { bankDetails, sellerInfo } from '@/modules/billing/settings';
+import { bankDetails, sellerInfo, WALLETS } from '@/modules/billing/settings';
+import { invoiceScope } from '@/modules/billing/access';
+import { staffStatus } from '@/modules/billing/kinds';
 import { waybillFor } from '@/modules/billing/waybill';
 import { dedupeWaybill } from '@/modules/billing/waybill-fields';
-import { currentStaff } from '@/modules/staff/session';
+import { consoleStaff } from '@/modules/staff/session';
 
 // Clean A4 invoice outside the portal shell, in the page language. Layout: header → parties → shipment →
 // lines and total → payment → signatures. Every fact appears once (see dedupeWaybill).
@@ -33,10 +35,14 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ l
   const { locale, id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const customer = await currentCustomer();
-  const staff = customer ? null : await currentStaff();
+  const staff = customer ? null : await consoleStaff(); // not the price updater
   if (!customer && !staff) redirect(`/${locale}/sign-in`);
   const d = await billingRepo.detail(id, customer?.id);
   if (!d) notFound();
+  // not sent yet: staff only (billingRepo.detail already hides it from the customer). A sales employee: their own customers
+  const { ownerId } = staff ? invoiceScope(staff) : {};
+  if (ownerId && d.customer.ownerId !== ownerId) notFound();
+  if (d.invoice.status === 'draft' && !staff) notFound();
 
   const t = dict(locale);
   const p = t.printPage, f = t.wb.f;
@@ -75,13 +81,13 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ l
               <h1 className="text-[24px] leading-none text-primary">{p.title}</h1>
               {inv.status === 'void'
                 ? <span className="rounded-xs border border-accent-text px-2 py-0.5 text-[11px] text-accent-text">{t.status.void}</span>
-                : <span className="text-[11px] text-body">{t.status[inv.status]}</span>}
+                : <span className="text-[11px] text-body">{t.status[staffStatus(inv)]}</span>}
             </div>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-2">
               <Item label={p.invoiceNo}><bdi dir="ltr">{inv.invoiceNo}</bdi></Item>
               <Item label={p.order}><bdi dir="ltr">{d.orderNo}</bdi></Item>
-              <Item label={p.issued}>{fmtDate(inv.issuedAt, locale)}</Item>
-              <Item label={p.due}>{fmtDate(inv.dueDate, locale)}</Item>
+              <Item label={p.issued}>{inv.status === 'draft' ? undefined : fmtDate(inv.issuedAt, locale)}</Item>
+              <Item label={p.due}>{inv.dueDate ? fmtDate(inv.dueDate, locale) : undefined}</Item>
             </dl>
           </div>
         </header>
@@ -163,6 +169,13 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ l
                 <p className={h + ' mb-0'}>{p.payTo}</p>
                 <p className="whitespace-pre-line text-[11px] leading-relaxed text-body" dir="auto">{bank.text}</p>
                 <p className="text-[11px] text-body">{fill(p.payRef, { n: inv.invoiceNo })}</p>
+                {WALLETS.map((w) => (
+                  <div key={w.method} className="mt-2 flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a static payment code on a printed page */}
+                    <img src={w.qr} alt={w.name} className="w-[30mm] shrink-0" />
+                    <p className="text-[11px]">{fill(p.payWallet, { w: w.name })}</p>
+                  </div>
+                ))}
               </div>
             ) : <div />}
             <dl className="flex min-w-[72mm] flex-col text-[12px]">

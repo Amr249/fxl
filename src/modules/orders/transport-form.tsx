@@ -1,23 +1,24 @@
 'use client';
 
 import { useState } from 'react';
+import { TRANSPORT_COUNTRIES, type TransportCountry } from '@/lib/countries';
 import type { Dict } from '@/lib/i18n';
 import { Alert, Card, Field, FormSection, Input, Select, Textarea, type IconName } from '@/ui';
 import { useFormAction } from '@/ui/client';
 import { createTransportAction, type FormState } from './actions';
-import { FormFooter, Group, PickChoice } from './form-bits';
+import { FormFooter, Group, PickChoice, type StaffMode } from './form-bits';
 import { dict } from './i18n';
 import { CityOptions, type Address, type City } from './shipping-form';
 
 const VEHICLE_ICON: Record<string, IconName> = { van: 'car', pickup: 'car', truck: 'truck', trailer: 'container' };
 
-export function TransportForm({ t, locale, cities, addresses }: { t: Dict; locale: string; cities: City[]; addresses: Address[] }) {
+export function TransportForm({ t, locale, cities, addresses, staff }: { t: Dict; locale: string; cities: City[]; addresses: Address[]; staff?: StaffMode }) {
   const r = dict(locale).transport;
-  const [state, onSubmit, pending] = useFormAction<FormState>(createTransportAction, null);
+  const [state, onSubmit, pending] = useFormAction<FormState>(staff?.action ?? createTransportAction, null);
   const [key] = useState(() => crypto.randomUUID());
   const [today] = useState(() => new Date().toISOString().slice(0, 10));
   const def = addresses.find((a) => a.isDefault);
-  const [country, setCountry] = useState<'SA' | 'SD'>((def?.country as 'SA' | 'SD') ?? 'SA');
+  const [country, setCountry] = useState<TransportCountry>(TRANSPORT_COUNTRIES.find((k) => k === def?.country) ?? 'SA');
   const [drop, setDrop] = useState('');
   const err = (f: string) => state?.fields?.[f];
   const list = cities.filter((c) => c.country === country);
@@ -36,9 +37,8 @@ export function TransportForm({ t, locale, cities, addresses }: { t: Dict; local
         <FormSection title={`01 · ${r.route}`}>
           <div className="grid gap-5 md:grid-cols-2">
             <Field label={r.country} className="md:col-span-2 md:max-w-sm">
-              <Select name="country" value={country} onChange={(e) => { setCountry(e.target.value as 'SA' | 'SD'); setDrop(''); }}>
-                <option value="SA">{t.countries.SA}</option>
-                <option value="SD">{t.countries.SD}</option>
+              <Select name="country" value={country} onChange={(e) => { setCountry(e.target.value as TransportCountry); setDrop(''); }}>
+                {TRANSPORT_COUNTRIES.map((k) => <option key={k} value={k}>{t.countries[k]}</option>)}
               </Select>
             </Field>
             <Field label={r.fromCity} error={err('fromCityId')}>
@@ -99,7 +99,7 @@ export function TransportForm({ t, locale, cities, addresses }: { t: Dict; local
 
         <FormSection title={`03 · ${r.notes}`}>
           <Field label={r.notesLabel} optional={t.common.optional}><Textarea name="notes" maxLength={2000} /></Field>
-          <FormFooter locale={locale} pending={pending} errors={state?.fields} />
+          <FormFooter locale={locale} pending={pending} errors={state?.fields} staff={staff} />
         </FormSection>
       </Card>
     </form>

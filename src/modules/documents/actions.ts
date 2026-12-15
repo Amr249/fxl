@@ -1,5 +1,8 @@
 'use server';
 
+import { getDb } from '@/db';
+import { ringStaff } from '@/modules/notify/staff-bell';
+import { openShipmentIfReady } from '@/modules/shipments/auto';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireCustomer } from '@/modules/auth/session';
@@ -24,6 +27,8 @@ export async function saveDocumentsAction(_: DocState, fd: FormData): Promise<Do
   if (p.data.orderId && !(await documentsRepo.ownsOrder(c.id, p.data.orderId))) return { error: t.errors.order, fieldErrors: { orderId: t.errors.order } };
   const n = await documentsRepo.classify(c.id, p.data.files, p.data.kind, p.data.orderId ?? null);
   if (!n) return { error: t.errors.files };
+  await ringStaff(await getDb(), 'documents.uploaded', { customerId: c.id, ...(p.data.orderId ? { orderId: p.data.orderId } : {}) });
+  await openShipmentIfReady(p.data.orderId); // the last missing document of a paid order
   revalidatePath(`/${locale}/documents`);
   return { ok: t.saved };
 }

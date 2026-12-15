@@ -28,6 +28,14 @@ export const authRepo = {
     await db.update(customers).set(channel === 'email' ? { emailVerifiedAt: new Date() } : { phoneVerifiedAt: new Date() })
       .where(and(eq(customers.id, id), isNull(col)));
   },
+  async setPassword(id: string, passwordHash: string) {
+    const db = await getDb();
+    await db.update(customers).set({ passwordHash, failedLogins: 0, lockedUntil: null }).where(eq(customers.id, id));
+  },
+  async loginResult(id: string, v: { failedLogins: number; lockedUntil: Date | null }) {
+    const db = await getDb();
+    await db.update(customers).set(v).where(eq(customers.id, id));
+  },
   async customerById(id: string) {
     const db = await getDb();
     const [c] = await db.select().from(customers).where(eq(customers.id, id)).limit(1);

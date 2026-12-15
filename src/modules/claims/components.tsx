@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { fmtDate } from '@/lib/format';
 import { Badge, Icon, Money, Table, Timeline, cx, type BadgeTone } from '@/ui';
 import type { ClaimsDict } from './i18n';

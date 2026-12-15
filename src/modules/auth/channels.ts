@@ -1,4 +1,5 @@
 import 'server-only';
+import { emailCode, emailShell } from '@/lib/email-layout';
 
 // Strategy: one interface, one class per way of delivering a code. The customer picks the channel.
 export type ChannelName = 'whatsapp' | 'email';
@@ -38,17 +39,23 @@ class WhatsAppCloudChannel implements OtpChannel {
 class ResendEmailChannel implements OtpChannel {
   readonly name = 'email' as const;
   constructor(private apiKey: string, private from: string) {}
-  async send(to: string, code: string, locale: 'ar' | 'en') {
-    const ar = locale !== 'en';
-    const subject = ar ? `رمز الدخول إلى فليكس: ${code}` : `Your FXL sign-in code: ${code}`;
-    const html = `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:Tahoma,Arial,sans-serif;font-size:16px;color:#1B1530">
-      <p>${ar ? 'رمز الدخول إلى بوابة عملاء فليكس:' : 'Your code for the FXL client portal:'}</p>
-      <p style="font-size:32px;letter-spacing:8px;font-weight:bold;color:#452874">${code}</p>
-      <p style="color:#6E687C">${ar ? 'صالح لمدة 5 دقائق. لا تشارك الرمز مع أي أحد.' : 'Valid for 5 minutes. Do not share it with anyone.'}</p></div>`;
+  async send(to: string, code: string) {
+    // Emails are Arabic only, whatever language the portal is shown in.
+    const subject = `رمز الدخول إلى فليكس: ${code}`;
+    const html = emailShell({
+      label: 'بوابة العملاء',
+      title: 'رمز الدخول إلى حسابك',
+      preheader: `رمز الدخول: ${code}. صالح لمدة 5 دقائق.`,
+      intro: 'استخدم الرمز التالي لتسجيل الدخول إلى بوابة عملاء فليكس.',
+      main: emailCode(code),
+      note: 'الرمز صالح لمدة 5 دقائق. لا تشاركه مع أي أحد.<br>إذا لم تطلب هذا الرمز فتجاهل هذه الرسالة.',
+    });
+    const text = `رمز الدخول إلى بوابة عملاء فليكس: ${code}
+صالح لمدة 5 دقائق. لا تشاركه مع أي أحد.`;
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: this.from, to: [to], subject, html }),
+      body: JSON.stringify({ from: this.from, to: [to], subject, html, text }),
     });
     if (!res.ok) console.error('[otp] email send failed', res.status, await res.text().catch(() => ''));
     return res.ok;
@@ -73,12 +80,12 @@ export function getChannel(name: ChannelName): OtpChannel {
   if (name === 'whatsapp' && e.WHATSAPP_TOKEN && e.WHATSAPP_PHONE_NUMBER_ID)
     return new WhatsAppCloudChannel(e.WHATSAPP_TOKEN, e.WHATSAPP_PHONE_NUMBER_ID, e.WHATSAPP_OTP_TEMPLATE ?? 'fxl_login_code');
   if (name === 'email' && e.RESEND_API_KEY) return new ResendEmailChannel(e.RESEND_API_KEY, e.EMAIL_FROM ?? 'FXL <no-reply@fxl.example>');
-  // DEMO_OTP_CODE: test deployments only. Every code is that fixed number and the verify page shows it.
-  if (e.NODE_ENV === 'production' && !e.DEMO_OTP_CODE) throw new Error(`OTP channel "${name}" is not configured`);
+  // A deployed site never falls back to the on-screen code: a channel that is not set up is an error.
+  if (e.NODE_ENV === 'production') throw new Error(`OTP channel "${name}" is not configured`);
   return new DevChannel(name);
 }
 
 export const isDevChannel = (name: ChannelName) => getChannel(name) instanceof DevChannel;
 
-/** The code to show on screen for a dev / demo channel: the fixed DEMO_OTP_CODE, else the last code sent in this process. */
-export const shownDevCode = (destination: string) => process.env.DEMO_OTP_CODE || devCodes.get(destination);
+/** Local development only: the last code "sent" in this process, shown on the verify screen. */
+export const shownDevCode = (destination: string) => devCodes.get(destination);

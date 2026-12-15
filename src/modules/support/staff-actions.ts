@@ -3,13 +3,18 @@
 import { revalidatePath } from 'next/cache';
 import { kickOutbox } from '@/modules/notify/sender';
 import { requireStaff } from '@/modules/staff/session';
+import type { ActionResult } from '@/ui/toast';
 import { dict } from './i18n';
+import { supportRepo, ticketOwnerScope } from './repo';
 import { TICKET_STATUSES, staffReplySchema, type TicketStatus } from './schema';
 import { staffAssignToMe, staffReply, staffSetStatus } from './service';
 import type { TicketFormState } from './actions';
 
 const ROLES = ['support', 'ops'] as const;
 const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Every action re-checks it: a sales employee acts only on tickets of their own customers. */
+const allowed = (st: { id: string; role: string }, ticketId: string) => UUID.test(ticketId) && supportRepo.staffCan(ticketId, ticketOwnerScope(st));
 const str = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v : undefined; };
 
 export async function staffReplyAction(_: TicketFormState, fd: FormData): Promise<TicketFormState> {
@@ -26,6 +31,7 @@ export async function staffReplyAction(_: TicketFormState, fd: FormData): Promis
     for (const i of p.error.issues) fe[String(i.path[0] ?? 'form')] ??= e[i.message] ?? e.generic;
     return { error: Object.values(fe)[0], fieldErrors: fe };
   }
+  if (!(await allowed(st, p.data.ticketId))) return { error: e.notFound ?? e.generic };
   const r = await staffReply(st, p.data);
   if (!r.ok) return { error: e[r.code] ?? e.generic };
   kickOutbox();
@@ -33,21 +39,26 @@ export async function staffReplyAction(_: TicketFormState, fd: FormData): Promis
   return { ok: t.staff.replied };
 }
 
-export async function staffStatusAction(fd: FormData) {
+export async function staffStatusAction(fd: FormData): Promise<ActionResult> {
   const locale = loc(fd);
   const st = await requireStaff(locale, [...ROLES]);
   const status = str(fd, 'status');
   const id = str(fd, 'ticketId');
-  if (!id || !(TICKET_STATUSES as readonly string[]).includes(status ?? '')) return;
-  await staffSetStatus(st, id, status as TicketStatus);
+  const e = dict(locale).errors as Record<string, string>;
+  if (!id || !(TICKET_STATUSES as readonly string[]).includes(status ?? '')) return { error: e.generic };
+  if (!(await allowed(st, id))) return { error: e.notFound ?? e.generic };
+  const r = await staffSetStatus(st, id, status as TicketStatus);
+  if (!r.ok) return { error: e[r.code] ?? e.generic };
   revalidatePath(`/${locale}/staff/tickets`, 'layout');
 }
 
-export async function staffAssignAction(fd: FormData) {
+export async function staffAssignAction(fd: FormData): Promise<ActionResult> {
   const locale = loc(fd);
   const st = await requireStaff(locale, [...ROLES]);
   const id = str(fd, 'ticketId');
-  if (!id) return;
-  await staffAssignToMe(st, id);
+  const e = dict(locale).errors as Record<string, string>;
+  if (!id || !(await allowed(st, id))) return { error: e.notFound ?? e.generic };
+  const r = await staffAssignToMe(st, id);
+  if (!r.ok) return { error: e[r.code] ?? e.generic };
   revalidatePath(`/${locale}/staff/tickets`, 'layout');
 }

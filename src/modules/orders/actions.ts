@@ -6,6 +6,9 @@ import type { z } from 'zod';
 import { getDict } from '@/lib/i18n';
 import type { Result } from '@/lib/result';
 import { currentCustomer } from '@/modules/auth/session';
+import type { ActionResult } from '@/ui/toast';
+import { dict as payDict } from '@/modules/services/supplier-payment/i18n';
+import { docGroups } from './docs';
 import { dict } from './i18n';
 import { customsSchema, packingSchema, purchaseSchema, shippingSchema, transportSchema } from './schema';
 import { cancelOrder, createCustomsOrder, createPurchaseOrder, createShippingOrder, createTransportOrder, savePackingList } from './service';
@@ -14,7 +17,8 @@ export type FormState = { error?: string; ok?: string; fields?: Record<string, s
 export type ShippingState = FormState;
 
 const localeOf = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
-const messages = (locale: string): Record<string, string> => ({ ...(getDict(locale).shipping.errors as Record<string, string>), ...dict(locale).errors });
+// the shipping form also asks for the supplier's payment details: their messages come last, so a request's own message wins
+const messages = (locale: string): Record<string, string> => ({ ...payDict(locale).errors, ...(getDict(locale).shipping.errors as Record<string, string>), ...dict(locale).errors });
 
 async function customerOr(locale: string) {
   const c = await currentCustomer();
@@ -29,7 +33,6 @@ function rawFields(fd: FormData) {
 function jsonField(fd: FormData, name: string): unknown {
   try { return JSON.parse(String(fd.get(name) || '[]')); } catch { return []; }
 }
-const ids = (fd: FormData, name: string) => fd.getAll(name).map(String).filter((v) => /^[0-9a-f-]{36}$/i.test(v));
 
 function failed(issues: z.core.$ZodIssue[], t: Record<string, string>): FormState {
   const fields: Record<string, string> = {};
@@ -52,7 +55,7 @@ export async function createShippingAction(_: FormState, fd: FormData): Promise<
   const t = messages(locale);
   const p = shippingSchema.safeParse({ ...rawFields(fd), containers: jsonField(fd, 'containers') });
   if (!p.success) return failed(p.error.issues, t);
-  const r = await createShippingOrder(customer, p.data, ids(fd, 'packingFiles'));
+  const r = await createShippingOrder(customer, p.data, docGroups(fd));
   if (!r.ok) return serviceError(r, t);
   done(locale, r.value.id, p.data.intent === 'submit');
 }
@@ -63,10 +66,7 @@ export async function createCustomsAction(_: FormState, fd: FormData): Promise<F
   const t = messages(locale);
   const p = customsSchema.safeParse(rawFields(fd));
   if (!p.success) return failed(p.error.issues, t);
-  const r = await createCustomsOrder(customer, p.data, [
-    { ids: ids(fd, 'docInvoice'), kind: 'supplier_invoice' }, { ids: ids(fd, 'docPacking'), kind: 'packing' },
-    { ids: ids(fd, 'docBl'), kind: 'bl' }, { ids: ids(fd, 'docCert'), kind: 'certificate' },
-  ]);
+  const r = await createCustomsOrder(customer, p.data, docGroups(fd));
   if (!r.ok) return serviceError(r, t);
   done(locale, r.value.id, p.data.intent === 'submit');
 }
@@ -107,10 +107,11 @@ export async function savePackingAction(_: FormState, fd: FormData): Promise<For
   return { ok: dict(locale).packing.saved };
 }
 
-export async function cancelOrderAction(fd: FormData) {
+export async function cancelOrderAction(fd: FormData): Promise<ActionResult> {
   const locale = localeOf(fd);
   const customer = await customerOr(locale);
   const id = String(fd.get('orderId'));
-  await cancelOrder(customer.id, id);
+  // not this customer's order, or past the stage a customer may cancel at
+  if (!(await cancelOrder(customer.id, id))) return { error: locale === 'en' ? 'Could not complete this action.' : 'تعذّر تنفيذ هذا الإجراء.' };
   revalidatePath(`/${locale}/orders/${id}`);
 }

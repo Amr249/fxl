@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import type { ReactNode } from 'react';
 import type { Dict } from '@/lib/i18n';
 import { cityName, fmtDate } from '@/lib/format';
@@ -16,7 +16,7 @@ const MODE_ICON: Record<string, IconName> = { sea: 'ship', air: 'plane', land: '
 /** Orders: design-system table on md+, cards on phones. `empty` replaces the default empty state (e.g. for filters). */
 export function OrdersTable({ rows, t, locale, empty }: { rows: OrderRow[]; t: Dict; locale: string; empty?: ReactNode }) {
   if (!rows.length)
-    return empty ?? <EmptyState title={t.dash.noOrders} sub={t.dash.noOrdersSub} action={<ButtonLink href={`/${locale}/orders/new/shipping`} variant="accent">{t.dash.newShipping}</ButtonLink>} />;
+    return empty ?? <EmptyState title={t.dash.noOrders} action={<ButtonLink href={`/${locale}/orders/new/shipping`} variant="accent">{t.dash.newShipping}</ButtonLink>} />;
   const m = dict(locale);
   const st = (s: string) => (t.orders.status as Record<string, string>)[s] ?? s;
   const type = (k: string) => (t.orders.tabs as Record<string, string>)[k] ?? k;

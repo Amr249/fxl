@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { ActionForm } from '@/ui/toast';
 import { fmtDate } from '@/lib/format';
 import { requireCustomer } from '@/modules/auth/session';
 import { resolveTicketAction } from '@/modules/support/actions';
@@ -53,11 +54,11 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
           {canResolve && (
             <Card>
               <p className="mb-4 text-sm leading-relaxed text-body">{t.resolveHint}</p>
-              <form action={resolveTicketAction}>
+              <ActionForm action={resolveTicketAction}>
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="ticketId" value={tk.id} />
                 <Button variant="outline" size="sm" icon="check">{t.resolve}</Button>
-              </form>
+              </ActionForm>
             </Card>
           )}
         </aside>

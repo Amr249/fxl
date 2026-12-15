@@ -1,9 +1,12 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { fmtDate } from '@/lib/format';
 import { fill } from '@/lib/i18n';
 import { Badge, type BadgeTone } from '@/ui';
 import { dict } from './i18n';
-import type { Photo, ReceiptRow } from './repo';
+import { waybillDict } from './waybill-i18n';
+import { opsDict } from './ops-i18n';
+import { PHOTO_KINDS } from './schema';
+import { cbmFull, type Photo, type ReceiptRow } from './repo';
 
 export const RECEIPT_TONE: Record<string, BadgeTone> = { in_stock: 'primary', reserved: 'warning', shipped: 'success' };
 const CONDITION_TONE: Record<string, BadgeTone> = { ok: 'muted', damaged: 'accent', short: 'accent' };
@@ -12,6 +15,19 @@ export const n3 = (v: string | number | null | undefined) => (v == null || v ===
 
 export function ReceiptStatus({ status, locale }: { status: string; locale: string }) {
   return <Badge tone={RECEIPT_TONE[status] ?? 'muted'}>{dict(locale).status[status] ?? status}</Badge>;
+}
+
+/** Staff only: match with the order, permits, and the order's volume received against its packing list. Nothing for what is not set. */
+export function CheckBadges({ r, expected, received, locale }: { r: Pick<ReceiptRow, 'goodsMatch' | 'permits'>; expected: number | null; received: number; locale: string }) {
+  const c = dict(locale).check;
+  const full = expected != null && cbmFull(received, expected);
+  return (
+    <>
+      {r.goodsMatch && <Badge tone={r.goodsMatch === 'match' ? 'success' : 'accent'}>{c.match[r.goodsMatch] ?? r.goodsMatch}</Badge>}
+      {r.permits === 'needed' && <Badge tone="warning">{c.permits.needed}</Badge>}
+      {expected != null && <Badge tone={full ? 'success' : 'warning'}>{full ? c.cbm.full : c.cbm.partial} · {fill(c.cbmOf, { n: n3(received), t: n3(expected) })}</Badge>}
+    </>
+  );
 }
 
 /** Thumbnails of the receipt photos (private files behind the session-checked files route). */
@@ -30,6 +46,20 @@ export function PhotoStrip({ photos }: { photos: Photo[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Receipt photos grouped by stage (on arrival / before packing / after packing). One plain strip when all are arrival photos. */
+export function PhotoGroups({ photos, locale }: { photos: Photo[]; locale: string }) {
+  if (photos.every((p) => p.kind === 'received')) return <PhotoStrip photos={photos} />;
+  const labels = opsDict(locale).photoKinds;
+  return (
+    <div className="flex flex-col gap-3">
+      {PHOTO_KINDS.map((k) => {
+        const list = photos.filter((p) => p.kind === k);
+        return list.length ? <div key={k} className="flex flex-col gap-1.5"><span className="text-xs text-muted">{labels[k]}</span><PhotoStrip photos={list} /></div> : null;
+      })}
+    </div>
   );
 }
 
@@ -55,7 +85,8 @@ export function ReceiptCard({ r, photos, locale, orderNo, orderHref }: { r: Rece
       {r.description && <p className="text-sm leading-relaxed text-body">{r.description}</p>}
       {r.courierTrackingNo && <p className="text-xs text-muted">{t.tracking}: <bdi dir="ltr">{r.courierTrackingNo}</bdi></p>}
       {r.notes && <p className="text-xs leading-relaxed text-muted">{t.notes}: {r.notes}</p>}
-      <PhotoStrip photos={photos} />
+      <PhotoGroups photos={photos} locale={locale} />
+      {r.waybillAt && <p className="text-sm"><Link href={`/${locale}/warehouse/${r.id}/waybill`} className="text-primary hover:text-accent-text">{waybillDict(locale).open}</Link></p>}
       {orderNo && (
         <p className="text-sm text-body">{t.order}: {orderHref ? <Link href={orderHref} className="text-primary hover:text-accent-text"><bdi dir="ltr">{orderNo}</bdi></Link> : <bdi dir="ltr">{orderNo}</bdi>}</p>
       )}

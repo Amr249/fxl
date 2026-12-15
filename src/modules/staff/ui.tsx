@@ -1,21 +1,33 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import type { ReactNode } from 'react';
 import { fill } from '@/lib/i18n';
 import { cx, EmptyState, Icon, type IconName } from '@/ui';
 import type { StaffDict } from './i18n';
 
-/** Previous / next pager for staff lists. `href(p)` builds the link for page p (keeps the filters). */
-export function Pager({ d, page, total, size, href }: { d: StaffDict; page: number; total: number; size: number; href: (p: number) => string }) {
+/**
+ * Previous / next pager under every table and list (20 rows a page). `href(p)` builds the link for page p and keeps
+ * the filters. Shows "showing X to Y of N" and the page number; renders nothing when everything fits on one page.
+ * The arrows follow the reading direction: the Icon mirrors chevrons in RTL, so "previous" always points to the start side.
+ */
+export function Pager({ d, page, total, size, href }: { d: { pager: StaffDict['pager'] }; page: number; total: number; size: number; href: (p: number) => string }) {
   const pages = Math.max(1, Math.ceil(total / size));
-  const btn = (on: boolean) => cx('inline-flex h-10 items-center gap-2 rounded-xs px-4 text-sm', on ? 'bg-bg text-ink hover:bg-tint hover:text-primary' : 'pointer-events-none bg-bg text-muted opacity-50');
+  if (pages <= 1) return null;
+  const cur = Math.min(Math.max(1, page), pages);
+  const from = (cur - 1) * size + 1;
+  const to = Math.min(total, cur * size);
+  const cls = 'inline-flex h-10 items-center gap-2 rounded-xs bg-bg px-4 text-sm';
+  const on = cx(cls, 'text-ink hover:bg-tint hover:text-primary');
+  const off = cx(cls, 'cursor-default text-muted opacity-50');
+  const prev = <><Icon name="chevron-left" size={16} />{d.pager.prev}</>;
+  const next = <>{d.pager.next}<Icon name="chevron-right" size={16} /></>;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4 text-sm text-muted sm:px-6">
-      <span>{fill(d.pager.total, { n: total })} · {fill(d.pager.of, { p: page, n: pages })}</span>
+    <nav aria-label={d.pager.label} className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4 text-sm text-muted sm:px-6">
+      <span aria-live="polite">{fill(d.pager.range, { from, to, n: total })} · <span aria-current="page">{fill(d.pager.of, { p: cur, n: pages })}</span></span>
       <div className="flex gap-2">
-        <Link aria-disabled={page <= 1} href={href(Math.max(1, page - 1))} className={btn(page > 1)}><Icon name="chevron-right" size={16} className="ltr:rotate-180" />{d.pager.prev}</Link>
-        <Link aria-disabled={page >= pages} href={href(Math.min(pages, page + 1))} className={btn(page < pages)}>{d.pager.next}<Icon name="chevron-left" size={16} className="ltr:rotate-180" /></Link>
+        {cur > 1 ? <Link rel="prev" href={href(cur - 1)} className={on}>{prev}</Link> : <span aria-disabled="true" className={off}>{prev}</span>}
+        {cur < pages ? <Link rel="next" href={href(cur + 1)} className={on}>{next}</Link> : <span aria-disabled="true" className={off}>{next}</span>}
       </div>
-    </div>
+    </nav>
   );
 }
 

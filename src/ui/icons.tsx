@@ -3,6 +3,9 @@
 import type { ReactNode, SVGProps } from 'react';
 
 const PATHS = {
+  'dashboard': <><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></>,
+  'store': <><path d="M4 10V20H20V10M3 10L5 4H19L21 10ZM10 20V14H14V20"/></>,
+  'team': <><circle cx="9" cy="8.5" r="3"/><path d="M3 20C3 16.5 5.5 14 9 14C12.5 14 15 16.5 15 20M15.5 5.8C17 6.2 18 7.2 18 8.6C18 10 17 11 15.5 11.4M17 14.4C19.5 15.2 21 17.2 21 20"/></>,
   'arrow-up-left': <><path d="M17 17L7 7M7 15V7H15"/></>,
   'arrow-up-right': <><path d="M7 17L17 7M9 7H17V15"/></>,
   'arrow-left': <><path d="M19 12H5M11 6L5 12L11 18"/></>,
@@ -59,6 +62,9 @@ const PATHS = {
   'quote': <><path d="M10 7H6V12H9C9 14.5 8 15.8 6 16.5M18 7H14V12H17C17 14.5 16 15.8 14 16.5"/></>,
   'sidebar': <><path d="M3 4H21V20H3Z"/><path d="M9 4V20"/></>,
   'eye': <><path d="M2.5 12C5 7.5 8.3 5.5 12 5.5C15.7 5.5 19 7.5 21.5 12C19 16.5 15.7 18.5 12 18.5C8.3 18.5 5 16.5 2.5 12Z"/><circle cx="12" cy="12" r="3"/></>,
+  'eye-off': <><path d="M2.5 12C5 7.5 8.3 5.5 12 5.5C15.7 5.5 19 7.5 21.5 12C19 16.5 15.7 18.5 12 18.5C8.3 18.5 5 16.5 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></>,
+  'assistant': <><path d="M5.5 13V11.5C5.5 7.5 8.2 4.5 12 4.5C15.8 4.5 18.5 7.5 18.5 11.5V13"/><rect x="3.5" y="13" width="4" height="6"/><rect x="16.5" y="13" width="4" height="6"/><path d="M18.5 19V21H13"/></>,
+  'expand': <><path d="M14 4H20V10M20 4L13.5 10.5M10 20H4V14M4 20L10.5 13.5"/></>,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

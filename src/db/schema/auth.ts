@@ -4,7 +4,7 @@ export const customers = pgTable('customers', {
   id: uuid('id').primaryKey().defaultRandom(),
   accountCode: text('account_code').notNull().unique(),
   fullName: text('full_name').notNull(),
-  email: text('email').notNull().unique(), // stored lower-case
+  email: text('email').unique(), // stored lower-case; empty for a customer a sales employee added from WhatsApp
   phone: text('phone').notNull().unique(), // E.164 without spaces, e.g. +966547014904
   country: text('country').notNull(), // ISO-2: SA, SD, …
   companyName: text('company_name'),
@@ -13,8 +13,25 @@ export const customers = pgTable('customers', {
   emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
   phoneVerifiedAt: timestamp('phone_verified_at', { withTimezone: true }),
   status: text('status').notNull().default('active'), // active | blocked
+  // sign-in password (PBKDF2, see lib/password). Empty for an older account or one staff added: the customer sets it with a code.
+  passwordHash: text('password_hash'),
+  failedLogins: integer('failed_logins').notNull().default(0),
+  lockedUntil: timestamp('locked_until', { withTimezone: true }),
   notifyWhatsapp: boolean('notify_whatsapp').notNull().default(true), // order / shipment updates
   notifyEmail: boolean('notify_email').notNull().default(true),
+  // CRM (sales and customer service panel)
+  source: text('source').notNull().default('portal'), // portal | whatsapp | website | social | referral | other
+  stage: text('stage').notNull().default('new'), // new | replied | quote_sent | follow_up | confirmed | not_serious
+  seriousness: text('seriousness'), // serious | not_serious
+  ownerId: uuid('owner_id'), // staff_users.id of the responsible sales employee
+  followUpAt: timestamp('follow_up_at', { withTimezone: true }),
+  // AI seriousness score (advisory; never changes `seriousness` or `stage`). See modules/ai-score.
+  aiScore: integer('ai_score'), // 0–100
+  aiReasons: jsonb('ai_reasons').$type<string[]>(),
+  aiNextStep: text('ai_next_step'),
+  aiScoredAt: timestamp('ai_scored_at', { withTimezone: true }),
+  aiModel: text('ai_model'), // the model the provider reports having answered
+  aiLocale: text('ai_locale'), // language the reasons were written in: ar | en
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -25,7 +42,7 @@ export const otpCodes = pgTable(
     identifier: text('identifier').notNull(), // what the customer typed, normalised
     destination: text('destination'), // where the code went (phone or email); null = nothing sent (unknown account)
     channel: text('channel').notNull(), // whatsapp | email
-    purpose: text('purpose').notNull(), // signup | login
+    purpose: text('purpose').notNull(), // signup | login (old) | reset | staff | verify
     customerId: uuid('customer_id').references(() => customers.id),
     staffId: uuid('staff_id'), // staff console sign-in (purpose = staff)
     codeHash: text('code_hash').notNull(),

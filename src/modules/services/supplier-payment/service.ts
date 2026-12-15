@@ -7,6 +7,7 @@ import { audit, notify } from '@/modules/notify';
 import { canMove, type OrderStatus } from '@/modules/orders/machine';
 import { createOrder, type Created } from '@/modules/orders/service';
 import { FlowError, moveOrder } from '@/modules/quotes/service';
+import { payeeMissing, payeeOf } from './payee';
 import { REF_TYPE, supplierPaymentRepo } from './repo';
 import { PAYABLE_STATUSES, type RecordInput, type SupplierPaymentDetailsData, type SupplierPaymentInput } from './schema';
 
@@ -21,30 +22,21 @@ export async function createSupplierPaymentOrder(customer: { id: string }, v: Su
   const invoices = await ownUploads(customer.id, invoiceIds);
   if (v.intent === 'submit' && !invoices.length) return err('invoiceFile', undefined, 'invoiceFiles');
   const others = (await ownUploads(customer.id, otherIds)).filter((x) => !invoices.includes(x));
-  const bank = v.method === 'bank';
-  const details: SupplierPaymentDetailsData = {
-    beneficiary: v.beneficiary, method: v.method,
-    bankName: bank ? v.bankName : undefined, accountNo: bank ? v.accountNo : undefined, swift: bank ? v.swift : undefined, bankAddress: bank ? v.bankAddress : undefined,
-    walletId: v.method && !bank ? v.walletId : undefined,
-    amount: v.amount, currency: v.currency, purpose: v.purpose, dueDate: v.dueDate,
-  };
+  const [qr] = v.qr ? await ownUploads(customer.id, [v.qr]) : [];
+  if (v.intent === 'submit' && (v.method === 'alipay' || v.method === 'wechat') && !v.walletId && !qr) return err('walletId', undefined, 'walletId');
+  const details: SupplierPaymentDetailsData = { ...payeeOf(v, qr), purpose: v.purpose, dueDate: v.dueDate };
   return createOrder(
     customer,
     { type: 'supplier_payment', intent: v.intent, idempotencyKey: v.idempotencyKey, notes: v.notes, prohibitedAck: v.prohibitedAck, details },
     async () => {},
-    [{ ids: invoices, kind: 'supplier_invoice' }, { ids: others, kind: 'other' }],
+    [{ ids: invoices, kind: 'supplier_invoice' }, { ids: others, kind: 'other' }, ...(details.qrFileId ? [{ ids: [details.qrFileId], kind: 'supplier_qr' as const }] : [])],
   );
 }
 
 /** Keys of required answers a draft still lacks (the supplier invoice is checked separately with the order files). */
 export function supplierPaymentMissing(details: unknown, hasInvoice: boolean): string[] {
   const d = (details ?? {}) as Partial<SupplierPaymentDetailsData>;
-  const miss: string[] = [];
-  if (!d.beneficiary) miss.push('beneficiary');
-  if (!d.method) miss.push('method');
-  if (d.method === 'bank' && !(d.bankName && d.accountNo && d.swift)) miss.push('bank');
-  if ((d.method === 'alipay' || d.method === 'wechat') && !d.walletId) miss.push('walletId');
-  if (!d.amount) miss.push('amount');
+  const miss = payeeMissing(d);
   if (!d.purpose) miss.push('purpose');
   if (!hasInvoice) miss.push('invoiceFile');
   return miss;
@@ -83,7 +75,7 @@ export async function recordSupplierPayment(staffId: string, v: RecordInput): Pr
         actorType: 'staff', actorId: staffId, action: 'supplier_payment.recorded', entity: 'order', entityId: o.id,
         diff: { paymentId: r.id, amount: v.amount, currency: v.currency, rate: v.rate, status: v.status, reference: v.reference, receipts: receipts.length, ...(move ? { from, to: 'processing' } : {}) },
       });
-      await notify(tx, o.customerId, 'supplier_payment.recorded', { orderId: o.id, orderNo: o.orderNo, amount: v.amount, currency: v.currency, result: v.status, paymentId: r.id });
+      await notify(tx, o.customerId, 'supplier_payment.recorded', { orderId: o.id, orderNo: o.orderNo, amount: v.amount, currency: v.currency, result: v.status, paymentId: r.id }, { by: staffId });
       return r.id;
     });
     return ok({ id, moved: move });

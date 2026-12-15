@@ -8,7 +8,7 @@ import { audit } from '@/modules/notify';
 import type { Staff } from '@/modules/staff/session';
 import { customersAdminRepo, customersRepo } from './repo';
 
-type Customer = { id: string; email: string; phone: string; country: string; emailVerifiedAt: Date | null; phoneVerifiedAt: Date | null };
+type Customer = { id: string; email: string | null; phone: string; country: string; emailVerifiedAt: Date | null; phoneVerifiedAt: Date | null };
 export type ContactField = 'email' | 'phone';
 type VerifyPayload = { field: ContactField; value: string };
 
@@ -28,7 +28,7 @@ export async function startContactCode(c: Customer, field: ContactField, raw: st
   Promise<Result<{ ticket: string; sentTo: string; devCode?: string }>> {
   const current = field === 'email' ? c.email : c.phone;
   const verified = field === 'email' ? c.emailVerifiedAt : c.phoneVerifiedAt;
-  let value = current;
+  let value = current ?? '';
   if (raw !== null) {
     const v = normalise(field, raw, c.country);
     if (!v) return err(field, undefined, 'value');
@@ -36,6 +36,7 @@ export async function startContactCode(c: Customer, field: ContactField, raw: st
     if (v !== current && (await customersRepo.contactTaken(field, v, c.id))) return err('taken', undefined, 'value');
     value = v;
   } else if (verified) return err('verified');
+  if (!value) return err(field, undefined, 'value');
 
   const channel = field === 'email' ? 'email' : 'whatsapp';
   const payload: VerifyPayload = { field, value };

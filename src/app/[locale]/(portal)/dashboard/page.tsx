@@ -1,5 +1,6 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { getDict } from '@/lib/i18n';
+import { stageLabels } from '@/modules/shipments/statuses';
 import { cityName, fmtDate } from '@/lib/format';
 import { requireCustomer } from '@/modules/auth/session';
 import { OrdersTable } from '@/modules/orders/components';
@@ -16,7 +17,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   const n = (list: string[]) => counts.filter((r) => list.includes(r.status)).reduce((a, r) => a + r.n, 0);
   const total = counts.reduce((a, r) => a + r.n, 0);
   const st = t.orders.status as Record<string, string>;
-  const stage = t.shipments.stage as Record<string, string>;
+  const stage = await stageLabels(locale); // the names the owner chose
   const L = (p: string) => `/${locale}/${p}`;
   const quick: { href: string; text: readonly string[]; icon: IconName }[] = [
     { href: 'orders/new/customs', text: t.dash.qa.customs, icon: 'customs' },
@@ -81,7 +82,7 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
-        <Card className="xl:col-span-2" label={t.dash.myOrders} title={t.orders.title} action={total > recent.length ? <TextLink href={L('orders')}>{t.orders.title} ({total})</TextLink> : null}>
+        <Card className="xl:col-span-2" label={t.dash.myOrders} action={total > recent.length ? <TextLink href={L('orders')}>{t.orders.title} ({total})</TextLink> : null}>
           <OrdersTable rows={recent} t={t} locale={locale} />
         </Card>
         <Card label={t.dash.summary} title={`${total} ${t.dash.total}`}>

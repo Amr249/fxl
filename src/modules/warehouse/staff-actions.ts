@@ -3,9 +3,11 @@
 import { revalidatePath } from 'next/cache';
 import { fill } from '@/lib/i18n';
 import { requireStaff } from '@/modules/staff/session';
+import type { ActionResult } from '@/ui/toast';
 import { dict } from './i18n';
 import { receiptSchema } from './schema';
 import { recordReceipt, staffSetReceiptStatus } from './service';
+import { waybillDict } from './waybill-i18n';
 
 export type ReceiptFormState = { ok?: string; error?: string; fields?: Record<string, string> } | null;
 
@@ -16,6 +18,8 @@ const ids = (fd: FormData, name: string) => fd.getAll(name).map(String).filter((
 function refresh(locale: string) {
   revalidatePath(`/${locale}/staff/warehouse`);
   revalidatePath(`/${locale}/warehouse`);
+  revalidatePath(`/${locale}/staff/tasks`); // the "incomplete goods" task follows the receipts
+  revalidatePath(`/${locale}/staff`, 'layout');
 }
 
 export async function recordReceiptAction(_: ReceiptFormState, fd: FormData): Promise<ReceiptFormState> {
@@ -25,21 +29,23 @@ export async function recordReceiptAction(_: ReceiptFormState, fd: FormData): Pr
   const p = receiptSchema.safeParse(fields(fd));
   if (!p.success) {
     const f: Record<string, string> = {};
-    for (const i of p.error.issues) f[i.path.join('.') || 'form'] ??= t.errors[i.message] ?? t.errors.invalid;
+    for (const i of p.error.issues) f[i.path.join('.') || 'form'] ??= waybillDict(locale).errors[i.message] ?? t.errors[i.message] ?? t.errors.invalid;
     return { error: Object.values(f)[0] ?? t.errors.invalid, fields: f };
   }
   const r = await recordReceipt(st.id, p.data, ids(fd, 'photos'));
   if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic, fields: r.field ? { [r.field]: t.errors[r.code] ?? t.errors.generic } : undefined };
   refresh(locale);
-  return { ok: fill(t.staff.saved, { no: r.value.receiptNo }) };
+  return { ok: fill(r.value.sent ? t.staff.saved : waybillDict(locale).left, { no: r.value.receiptNo }) };
 }
 
-export async function setReceiptStatusAction(fd: FormData) {
+export async function setReceiptStatusAction(fd: FormData): Promise<ActionResult> {
   const locale = loc(fd);
   const st = await requireStaff(locale, ['ops']);
   const id = String(fd.get('id') ?? '');
   const to = fd.get('to') === 'shipped' ? 'shipped' : 'in_stock';
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
-  await staffSetReceiptStatus(st.id, id, to);
+  const e = dict(locale).errors;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { error: e.invalid };
+  const r = await staffSetReceiptStatus(st.id, id, to);
+  if (!r.ok) return { error: e[r.code] ?? e.generic };
   refresh(locale);
 }

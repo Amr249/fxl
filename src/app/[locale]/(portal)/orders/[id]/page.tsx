@@ -1,19 +1,25 @@
 import { isServiceType, ServiceSections } from '@/modules/services/registry';
+import { ActionForm } from '@/ui/toast';
 import { notFound } from 'next/navigation';
 import { fill, getDict } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
+import { AcdCustomerCard } from '@/modules/acd/card';
+import { PurchaseStageCard } from '@/modules/purchasing/card';
 import { requireCustomer } from '@/modules/auth/session';
 import { cancelOrderAction } from '@/modules/orders/actions';
 import { OrderTypeDetails } from '@/modules/orders/details';
 import { canMove, type OrderStatus } from '@/modules/orders/machine';
 import { ordersRepo } from '@/modules/orders/repo';
+import { orderDocsView, RequiredDocsCard } from '@/modules/orders/required-docs-card';
 import { ProgressStrip, QuotePanel, StatusHistory } from '@/modules/quotes/components';
 import { RespondForm, SubmitDraftForm } from '@/modules/quotes/forms';
 import { dict as quotesDict } from '@/modules/quotes/i18n';
 import { quotesRepo } from '@/modules/quotes/repo';
 import { ModeIcon, StageBadge } from '@/modules/shipments/components';
 import { shipmentsRepo } from '@/modules/shipments/repo';
-import { Alert, Button, Card, PageHead, StatusBadge, TextLink } from '@/ui';
+import { labelsDict } from '@/modules/labels/i18n';
+import { entryDict } from '@/modules/staff-entry/i18n';
+import { Alert, Badge, Button, Card, Field, Input, PageHead, StatusBadge, TextLink } from '@/ui';
 
 export default async function OrderPage({ params, searchParams }: { params: Promise<{ locale: string; id: string }>; searchParams: Promise<{ sent?: string }> }) {
   const { locale, id } = await params;
@@ -25,13 +31,14 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const d = await ordersRepo.detail(c.id, id); // ownership check
   if (!d) notFound();
   const o = d.order;
-  const [quotes, shipments] = await Promise.all([quotesRepo.versions(o.id), shipmentsRepo.forOrder(o.id)]);
+  const [quotes, shipments, docs] = await Promise.all([quotesRepo.versions(o.id, { customer: true }), shipmentsRepo.forOrder(o.id), orderDocsView(o)]);
   const accepted = quotes.find((q) => q.status === 'accepted');
   const invoice = accepted ? await quotesRepo.invoiceForQuote(accepted.id) : null;
   const st = g.orders.status as Record<string, string>;
   const typeLabel = (g.orders.tabs as Record<string, string>)[o.type] ?? o.type;
   const askNote = [...d.history].reverse().find((h) => h.toStatus === 'needs_action')?.note;
   const canCancel = canMove(o.status as OrderStatus, 'cancelled', 'customer');
+  const lb = labelsDict(locale);
   const channel = c.otpChannel === 'email' ? g.auth.email : g.auth.whatsapp;
 
   return (
@@ -44,7 +51,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         label={typeLabel}
         title={o.orderNo}
         sub={o.submittedAt ? <span className="text-sm text-muted">{t.submittedOn} {fmtDate(o.submittedAt, locale, true)}</span> : undefined}
-        action={<StatusBadge status={o.status} label={st[o.status] ?? o.status} />}
+        action={<>
+          {/* entered by FXL staff on the customer's behalf */}
+          {o.createdByStaffId && <span title={entryDict(locale).addedByFxlHint}><Badge tone="primary">{entryDict(locale).addedByFxl}</Badge></span>}
+          <StatusBadge status={o.status} label={st[o.status] ?? o.status} />
+        </>}
       />
 
       <div className="flex flex-col gap-5">
@@ -53,6 +64,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
         <div className="grid gap-5 lg:grid-cols-3">
           <div className="flex min-w-0 flex-col gap-5 lg:col-span-2">
+            <RequiredDocsCard locale={locale} orderId={o.id} view={docs} packingByFxl={d.ship?.packingMethod === 'contact'} />
             {o.status === 'draft' && (
               <Card label={st.draft} title={t.draftTitle}>
                 <div className="flex flex-col gap-4">
@@ -75,6 +87,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             )}
 
             <QuotePanel quotes={quotes} orderId={o.id} orderStatus={o.status} locale={locale} invoice={invoice} />
+            <PurchaseStageCard locale={locale} orderId={o.id} />
+            <AcdCustomerCard locale={locale} orderId={o.id} />
 
             {shipments.length > 0 && (
               <Card label={t.shipment} title={shipments.length === 1 ? <bdi dir="ltr">{shipments[0].trackingNo}</bdi> : t.shipment}>
@@ -99,6 +113,19 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           </div>
 
           <aside className="flex flex-col gap-5">
+            {o.type === 'shipping' && !['cancelled', 'rejected'].includes(o.status) && (
+              <Card title={lb.card}>
+                <form action={`/${locale}/orders/${o.id}/labels`} target="_blank" className="flex flex-col gap-3">
+                  <Field label={lb.cartons}><Input name="n" type="number" min={1} max={500} required inputMode="numeric" dir="ltr" className="text-start" /></Field>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label={lb.kg}><Input name="kg" type="number" min={0} step="any" inputMode="decimal" dir="ltr" className="text-start" /></Field>
+                    <Field label={lb.cbm}><Input name="cbm" type="number" min={0} step="any" inputMode="decimal" dir="ltr" className="text-start" /></Field>
+                  </div>
+                  <Button type="submit" variant="primary" size="sm" icon="download" full>{lb.print}</Button>
+                  <a href={`/${locale}/orders/${o.id}/supplier`} target="_blank" className="text-center text-sm text-primary underline hover:text-accent-text">{lb.supplier}</a>
+                </form>
+              </Card>
+            )}
             <Card title={t.history}>
               <StatusHistory rows={d.history} locale={locale} />
             </Card>
@@ -110,11 +137,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               </div>
             </Card>
             {canCancel && (
-              <form action={cancelOrderAction}>
+              <ActionForm action={cancelOrderAction}>
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="orderId" value={o.id} />
                 <Button type="submit" variant="danger" size="sm" icon="close" full>{t.cancelOrder}</Button>
-              </form>
+              </ActionForm>
             )}
           </aside>
         </div>

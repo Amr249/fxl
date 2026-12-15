@@ -1,10 +1,11 @@
 'use client';
 
 // Small pieces shared by the request forms (client side).
-import Link from 'next/link';
+import Link from '@/ui/link';
 import type { ReactNode } from 'react';
 import { Choice, cx, type IconName } from '@/ui';
 import { SubmitButton } from '@/ui/client';
+import type { FormState } from './actions';
 import { dict } from './i18n';
 
 /** A labelled group for radio cards (not a <label>, since the cards hold their own labels). */
@@ -31,12 +32,35 @@ export function PickChoice({ name, options, value, onPick, cols = 2 }: {
 }
 
 /**
+ * Set when FXL staff fill the form for a customer (staff console): the form posts to `action` with the customer's id,
+ * uploads are stored for that customer, and the footer has one button.
+ */
+export type StaffMode = {
+  customerId: string; cancelHref: string; ackLabel: string; submitLabel: string;
+  action: (s: FormState, fd: FormData) => Promise<FormState>;
+};
+
+/**
  * Footer of every request form: prohibited-goods confirmation, cancel, save draft (outline), send for pricing (accent).
  * The confirmation is only required when sending (schema `base.prohibitedAck`); the link opens the website's list.
  */
-export function FormFooter({ locale, pending, errors }: { locale: string; pending: boolean; errors?: Record<string, string> }) {
+export function FormFooter({ locale, pending, errors, staff }: { locale: string; pending: boolean; errors?: Record<string, string>; staff?: StaffMode }) {
   const t = dict(locale).common;
   const bad = errors?.prohibitedAck;
+  // Staff entering the order for a customer: the tick records what the customer said, nothing is saved as a draft.
+  if (staff) return (
+    <div className="flex flex-col gap-4 border-t border-line pt-6">
+      <input type="hidden" name="customerId" value={staff.customerId} />
+      <label className="flex items-start gap-3 rounded-xs bg-bg p-4 text-sm leading-relaxed text-ink">
+        <input type="checkbox" name="prohibitedAck" value="on" className="mt-1 size-4 shrink-0 accent-primary" />
+        <span>{staff.ackLabel}</span>
+      </label>
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Link href={staff.cancelHref} className="py-3 text-center text-sm text-muted hover:text-primary">{t.cancel}</Link>
+        <SubmitButton name="intent" value="submit" variant="accent" icon="send" pending={pending} full>{staff.submitLabel}</SubmitButton>
+      </div>
+    </div>
+  );
   return (
     <div className="flex flex-col gap-4 border-t border-line pt-6">
       <label className={cx('flex items-start gap-3 rounded-xs p-4 text-sm leading-relaxed text-ink', bad ? 'bg-danger-tint' : 'bg-bg')}>

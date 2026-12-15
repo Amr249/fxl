@@ -2,6 +2,7 @@ import 'server-only';
 import type { ReactNode } from 'react';
 import { fill, getDict } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
+import { seesMoney, staffVisibleFiles } from '@/modules/files/access';
 import { filesForOrder } from '@/modules/files/service';
 import { dict as ordersDict } from '@/modules/orders/i18n';
 import { Alert, Card, InfoGrid, Money } from '@/ui';
@@ -16,10 +17,14 @@ const n = (v?: number | null, digits = 3) => (v == null ? null : <Ltr>{v.toLocal
 const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000) + 1;
 
 /** Answers of a sourcing / visit / car / equipment request, plus its files. The caller has checked access. */
-export async function SimpleDetails({ orderId, type, locale, staff }: { orderId: string; type: string; locale: string; staff: boolean }) {
+export async function SimpleDetails({ orderId, type, locale, staff, viewer }: { orderId: string; type: string; locale: string; staff: boolean; viewer?: { id: string; role: string } }) {
   if (!isSimpleType(type)) return null;
-  const [o, files] = await Promise.all([simpleRepo.order(orderId), filesForOrder(orderId, { customerView: !staff })]);
+  // staff view: operations see no target price or budget and no money files; without a viewer they are hidden too
+  const me = viewer ?? { id: '', role: 'ops' };
+  const money = !staff || seesMoney(me.role);
+  const [o, allFiles] = await Promise.all([simpleRepo.order(orderId), filesForOrder(orderId, { customerView: !staff })]);
   if (!o) return null;
+  const files = staff ? await staffVisibleFiles(me, allFiles) : allFiles;
   const t = getDict(locale);
   const m = ordersDict(locale);
   const s = dict(locale);
@@ -42,7 +47,7 @@ export async function SimpleDetails({ orderId, type, locale, staff }: { orderId:
     items = [
       { label: x.name, value: v.productName && <bdi>{v.productName}</bdi> },
       { label: x.qty, value: v.qty != null ? <>{n(v.qty)} {x.units[v.unit ?? 'piece']}</> : null },
-      { label: x.targetPrice, value: v.targetPrice != null ? <Money amount={v.targetPrice} currency={v.currency} /> : null },
+      ...(money ? [{ label: x.targetPrice, value: v.targetPrice != null ? <Money amount={v.targetPrice} currency={v.currency} /> : null }] : []),
       { label: x.manufacturing, value: v.manufacturing ? (v.manufacturing === 'custom' ? x.custom : x.ready) : null },
       ...(v.manufacturing === 'custom' ? [{ label: x.customisation, value: v.customisation }] : []),
       { label: x.certificates, value: v.certificates && <bdi>{v.certificates}</bdi> },
@@ -91,7 +96,7 @@ export async function SimpleDetails({ orderId, type, locale, staff }: { orderId:
       { label: s.common.destCountry, value: country(v.destCountry) },
       { label: s.common.port, value: port() },
       { label: s.common.customs, value: customs(v.customs) },
-      { label: s.common.budget, value: v.budget != null ? <Money amount={v.budget} currency={v.currency} /> : null },
+      ...(money ? [{ label: s.common.budget, value: v.budget != null ? <Money amount={v.budget} currency={v.currency} /> : null }] : []),
     ];
   } else {
     const v = d as Partial<EquipmentDetails>;

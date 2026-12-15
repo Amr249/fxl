@@ -4,8 +4,9 @@ import { customers } from './auth';
 // Reference data: cities and ports (seeded, editable by staff later)
 export const cities = pgTable('cities', {
   id: serial('id').primaryKey(),
-  country: text('country').notNull(), // CN | SA | SD | AE | KW | OM
+  country: text('country').notNull(), // CN | SA | SD | AE | QA | KW | OM
   region: text('region'),
+  regionEn: text('region_en'),
   nameAr: text('name_ar').notNull(),
   nameEn: text('name_en').notNull(),
 });

@@ -1,4 +1,4 @@
-import { customType, index, integer, jsonb, pgTable, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, customType, index, integer, jsonb, numeric, pgTable, serial, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { customers } from './auth';
 import { orders } from './orders';
 
@@ -48,12 +48,45 @@ export const ticketMessages = pgTable('ticket_messages', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// CRM follow-up log: what a sales employee wrote about a customer.
+export const customerNotes = pgTable('customer_notes', {
+  id: serial('id').primaryKey(),
+  customerId: uuid('customer_id').notNull().references(() => customers.id, { onDelete: 'cascade' }),
+  staffId: uuid('staff_id'),
+  body: text('body').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('customer_notes_customer_idx').on(t.customerId)]);
+
+// What happened to a customer in the CRM, with its time: the daily figures of each sales employee are counted from it.
+// kind: stage (value = new stage) | serious | follow_up (a note or a new follow-up date) | assigned (value = staff id) | created
+export const crmEvents = pgTable('crm_events', {
+  id: serial('id').primaryKey(),
+  customerId: uuid('customer_id').notNull().references(() => customers.id, { onDelete: 'cascade' }),
+  staffId: uuid('staff_id'), // who did it; empty when the system did
+  kind: text('kind').notNull(),
+  value: text('value'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('crm_events_staff_idx').on(t.staffId, t.createdAt), index('crm_events_customer_idx').on(t.customerId)]);
+
+// Names of the CRM stages as management renamed them. A stage with no row uses the built-in name.
+export const crmStages = pgTable('crm_stages', {
+  key: text('key').primaryKey(),
+  labelAr: text('label_ar').notNull(),
+  labelEn: text('label_en').notNull(),
+});
+
 // FXL staff (ops console). Sign-in uses the same OTP flow (email or WhatsApp) with purpose = staff.
 export const staffUsers = pgTable('staff_users', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
-  email: text('email').notNull().unique(),
+  email: text('email').unique(),
   phone: text('phone').unique(),
+  username: text('username').unique(), // lowercase; sign-in name
+  passwordHash: text('password_hash'),
+  failedLogins: integer('failed_logins').notNull().default(0),
+  lockedUntil: timestamp('locked_until', { withTimezone: true }),
+  teamLead: boolean('team_lead').notNull().default(false), // sales lead: sees the performance of the sales team
+  commissionRate: numeric('commission_rate', { precision: 5, scale: 2 }).notNull().default('10'), // % of net profit
   role: text('role').notNull().default('ops'), // admin | ops | finance | support
   status: text('status').notNull().default('active'), // active | disabled
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

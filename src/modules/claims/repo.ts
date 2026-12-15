@@ -1,6 +1,8 @@
 import 'server-only';
-import { and, asc, count, desc, eq, ilike, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, isNull, ne, sql, type SQL } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
+import { PAGE_SIZE } from '@/lib/paging';
+import { qWhere } from '@/lib/search-sql';
 import { OPEN_CLAIM_STATUSES } from './schema';
 
 const { claims, shipments, orders, customers, files, quotes, invoices, auditLog, staffUsers } = s;
@@ -57,7 +59,7 @@ export const claimsRepo = {
       .where(and(eq(quotes.orderId, orderId), eq(quotes.status, 'accepted'))).orderBy(desc(quotes.version), desc(quotes.createdAt)).limit(1);
     if (q) return { amount: Number(q.total), currency: q.currency, source: 'quote' };
     const [i] = await db.select({ total: invoices.total, currency: invoices.currency }).from(invoices)
-      .where(and(eq(invoices.orderId, orderId), ne(invoices.status, 'void'))).orderBy(desc(invoices.issuedAt)).limit(1);
+      .where(and(eq(invoices.orderId, orderId), ne(invoices.status, 'void'), ne(invoices.status, 'draft'))).orderBy(desc(invoices.issuedAt)).limit(1);
     return i ? { amount: Number(i.total), currency: i.currency, source: 'invoice' } : null;
   },
 
@@ -68,13 +70,20 @@ export const claimsRepo = {
     return r ?? null;
   },
 
-  async listForCustomer(customerId: string, statuses?: string[]) {
+  /** One page of the customer's claims, newest first, with the total for the pager. */
+  /** `q` looks in the claim, shipment and order numbers and the description of this customer's own claims only. */
+  async listForCustomer(customerId: string, statuses?: string[], page = 1, size = PAGE_SIZE, q?: string) {
     const db = await getDb();
-    return db.select(listCols).from(claims)
-      .leftJoin(shipments, eq(shipments.id, claims.shipmentId))
-      .leftJoin(orders, eq(orders.id, claims.orderId))
-      .where(and(eq(claims.customerId, customerId), ...(statuses ? [inArray(claims.status, statuses)] : [])))
-      .orderBy(desc(claims.createdAt)).limit(300);
+    const where = and(eq(claims.customerId, customerId), ...(statuses ? [inArray(claims.status, statuses)] : []),
+      qWhere(q, [claims.claimNo, sql`coalesce(${shipments.trackingNo}, '')`, sql`coalesce(${orders.orderNo}, '')`, claims.description]));
+    const [rows, [{ n }]] = await Promise.all([
+      db.select(listCols).from(claims)
+        .leftJoin(shipments, eq(shipments.id, claims.shipmentId))
+        .leftJoin(orders, eq(orders.id, claims.orderId))
+        .where(where).orderBy(desc(claims.createdAt), desc(claims.id)).limit(size).offset((page - 1) * size),
+      db.select({ n: count() }).from(claims).leftJoin(shipments, eq(shipments.id, claims.shipmentId)).leftJoin(orders, eq(orders.id, claims.orderId)).where(where),
+    ]);
+    return { rows, total: n };
   },
 
   async countsForCustomer(customerId: string) {
@@ -118,23 +127,31 @@ export const claimsRepo = {
   },
 
   // ---------------------------------------------------------------- staff
-  async staffList(f: { status?: string; q?: string }) {
+  /** One page of claims (waiting first), with the total for the pager. */
+  async staffList(f: { status?: string; q?: string; page?: number; size?: number }) {
+    const size = f.size ?? PAGE_SIZE;
     const db = await getDb();
     const conds: SQL[] = [];
     if (f.status === 'open') conds.push(inArray(claims.status, OPEN_CLAIM_STATUSES));
     else if (f.status) conds.push(eq(claims.status, f.status));
-    if (f.q) {
-      const like = `%${f.q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
-      conds.push(or(ilike(claims.claimNo, like), ilike(shipments.trackingNo, like), ilike(orders.orderNo, like), ilike(customers.fullName, like),
-        ilike(customers.accountCode, like), ilike(customers.companyName, like))!);
-    }
-    return db.select({ ...listCols, customerId: customers.id, customerName: customers.fullName, accountCode: customers.accountCode }).from(claims)
-      .innerJoin(customers, eq(customers.id, claims.customerId))
-      .leftJoin(shipments, eq(shipments.id, claims.shipmentId))
-      .leftJoin(orders, eq(orders.id, claims.orderId))
-      .where(conds.length ? and(...conds) : undefined)
-      .orderBy(statusRank, asc(claims.createdAt))
-      .limit(300);
+    const found = qWhere(f.q, [claims.claimNo, sql`coalesce(${shipments.trackingNo}, '')`, sql`coalesce(${orders.orderNo}, '')`, customers.fullName, customers.accountCode, sql`coalesce(${customers.companyName}, '')`], { phone: [customers.phone] });
+    if (found) conds.push(found);
+    const where = conds.length ? and(...conds) : undefined;
+    const [rows, [{ n }]] = await Promise.all([
+      db.select({ ...listCols, customerId: customers.id, customerName: customers.fullName, accountCode: customers.accountCode }).from(claims)
+        .innerJoin(customers, eq(customers.id, claims.customerId))
+        .leftJoin(shipments, eq(shipments.id, claims.shipmentId))
+        .leftJoin(orders, eq(orders.id, claims.orderId))
+        .where(where)
+        .orderBy(statusRank, asc(claims.createdAt), asc(claims.id))
+        .limit(size).offset(((f.page ?? 1) - 1) * size),
+      db.select({ n: count() }).from(claims)
+        .innerJoin(customers, eq(customers.id, claims.customerId))
+        .leftJoin(shipments, eq(shipments.id, claims.shipmentId))
+        .leftJoin(orders, eq(orders.id, claims.orderId))
+        .where(where),
+    ]);
+    return { rows, total: n };
   },
 
   async staffCounts() {

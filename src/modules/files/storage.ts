@@ -3,7 +3,8 @@ import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { AwsClient } from 'aws4fetch';
 
-// Storage adapter: Cloudflare R2 (S3 API) when R2_* variables are set; in a deployment without R2 (DATABASE_URL set),
+// Storage adapter: on Cloudflare Workers the bound R2 bucket FILES (database table if not bound); elsewhere
+// Cloudflare R2 (S3 API) when R2_* variables are set; in a deployment without R2 (DATABASE_URL set),
 // the database table file_blobs; else the local folder .data/uploads (development).
 export interface Storage {
   put(key: string, body: Uint8Array, mime: string): Promise<void>;
@@ -74,9 +75,45 @@ class DbStorage implements Storage {
   }
 }
 
+// On Cloudflare Workers the bucket is bound to the Worker as FILES: no keys, no network hop.
+type Bucket = {
+  put(key: string, body: Uint8Array, o?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+  get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+  delete(key: string): Promise<void>;
+};
+const onWorkers = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+async function boundBucket(): Promise<Bucket | null> {
+  if (!onWorkers) return null;
+  const spec = 'cloudflare:workers';
+  const { env } = (await import(/* @vite-ignore */ spec)) as { env: { FILES?: Bucket } };
+  return env.FILES ?? null;
+}
+
+// Uses the bound bucket when there is one, else the database table.
+class WorkerStorage implements Storage {
+  private fallback = new DbStorage();
+  async put(key: string, body: Uint8Array, mime: string) {
+    const b = await boundBucket();
+    if (b) await b.put(key, body, { httpMetadata: { contentType: mime } });
+    else await this.fallback.put(key, body, mime);
+  }
+  async get(key: string) {
+    const b = await boundBucket();
+    if (!b) return this.fallback.get(key);
+    const o = await b.get(key);
+    return o ? new Uint8Array(await o.arrayBuffer()) : null;
+  }
+  async remove(key: string) {
+    const b = await boundBucket();
+    if (b) await b.delete(key);
+    else await this.fallback.remove(key);
+  }
+}
+
 let storage: Storage | null = null;
 export function getStorage(): Storage {
-  storage ??= process.env.R2_BUCKET && process.env.R2_ACCESS_KEY_ID ? new R2Storage()
+  storage ??= onWorkers ? new WorkerStorage()
+    : process.env.R2_BUCKET && process.env.R2_ACCESS_KEY_ID ? new R2Storage()
     : process.env.DATABASE_URL ? new DbStorage() : new LocalStorage();
   return storage;
 }

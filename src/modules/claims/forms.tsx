@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { useState } from 'react';
 import { fill } from '@/lib/i18n';
 import { Alert, Choice, Field, FormSection, Input, Select, Textarea } from '@/ui';
@@ -20,11 +20,15 @@ export type ClaimShipmentOption = {
   costText: string | null; capText: string | null; currency: string | null;
 };
 
-export function NewClaimForm({ t, locale, shipments, defaultShipment }: { t: ClaimsDict; locale: string; shipments: ClaimShipmentOption[]; defaultShipment?: number }) {
-  const [state, onSubmit, pending] = useFormAction<ClaimFormState>(createClaimAction, null);
+export function NewClaimForm({ t, locale, shipments, defaultShipment, staff }: {
+  t: ClaimsDict; locale: string; shipments: ClaimShipmentOption[]; defaultShipment?: number;
+  /** An employee opening the claim for this customer; `money` false hides the shipping cost and the cap (operations). */
+  staff?: { customerId: string; money: boolean; action: (s: ClaimFormState, fd: FormData) => Promise<ClaimFormState> };
+}) {
+  const [state, onSubmit, pending] = useFormAction<ClaimFormState>(staff?.action ?? createClaimAction, null);
   const [sid, setSid] = useState<number | undefined>(defaultShipment);
   const sel = shipments.find((x) => x.id === sid);
-  const [currency, setCurrency] = useState(sel?.currency && (CLAIM_CURRENCIES as readonly string[]).includes(sel.currency) ? sel.currency : 'SAR');
+  const [currency, setCurrency] = useState(sel?.currency && (CLAIM_CURRENCIES as readonly string[]).includes(sel.currency) ? sel.currency : 'USD');
   const fe = state?.fieldErrors ?? {};
   const blocked = !sel || sel.state !== 'ok';
 
@@ -38,6 +42,7 @@ export function NewClaimForm({ t, locale, shipments, defaultShipment }: { t: Cla
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-8 rounded-xs bg-white p-5 sm:p-8" noValidate>
       <input type="hidden" name="locale" value={locale} />
+      {staff && <input type="hidden" name="customerId" value={staff.customerId} />}
       {state?.error && <Alert>{state.error}</Alert>}
 
       <FormSection title={t.secShipment}>
@@ -52,8 +57,10 @@ export function NewClaimForm({ t, locale, shipments, defaultShipment }: { t: Cla
             <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               <div className="flex flex-col gap-1"><dt className="text-xs text-muted">{t.eta}</dt><dd className="text-ink">{sel.etaText ?? '—'}</dd></div>
               <div className="flex flex-col gap-1"><dt className="text-xs text-muted">{t.opensAt}</dt><dd className="text-ink">{sel.opensAtText ?? '—'}</dd></div>
+              {(!staff || staff.money) && <>
               <div className="flex flex-col gap-1"><dt className="text-xs text-muted">{t.shippingCost}</dt><dd className="text-ink"><bdi dir="ltr">{sel.costText ?? '—'}</bdi></dd></div>
               <div className="flex flex-col gap-1"><dt className="text-xs text-muted">{t.cap}</dt><dd className="text-primary">{sel.capText ? <bdi dir="ltr">{sel.capText}</bdi> : <span className="text-muted">{t.capUnknown}</span>}</dd></div>
+              </>}
             </dl>
             {sel.state === 'ok' && <Alert tone="success">{t.readyNow}</Alert>}
             {sel.state === 'tooEarly' && <Alert tone="warning">{fill(t.notYet, { date: sel.opensAtText ?? '—' })}</Alert>}
@@ -61,7 +68,7 @@ export function NewClaimForm({ t, locale, shipments, defaultShipment }: { t: Cla
             {sel.state === 'openClaim' && sel.openClaim && (
               <Alert tone="info">
                 {fill(t.hasOpen, { no: sel.openClaim.claimNo })}{' '}
-                <Link href={`/${locale}/claims/${sel.openClaim.id}`} className="border-b border-primary">{t.openExisting}</Link>
+                <Link href={`/${locale}/${staff ? 'staff/' : ''}claims/${sel.openClaim.id}`} className="border-b border-primary">{t.openExisting}</Link>
               </Alert>
             )}
           </div>
@@ -93,7 +100,7 @@ export function NewClaimForm({ t, locale, shipments, defaultShipment }: { t: Cla
         <FormSection title={t.secEvidence}>
           <div className="flex flex-col gap-2">
             <span className="text-xs leading-relaxed text-muted">{t.evidenceHint}</span>
-            <FileUpload name="files" kind="other" locale={locale} />
+            <FileUpload name="files" kind="other" locale={locale} customerId={staff?.customerId} />
             {fe.files && <span className="text-xs text-accent-text">{fe.files}</span>}
           </div>
         </FormSection>

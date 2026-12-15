@@ -1,97 +1,103 @@
-import Link from 'next/link';
-import { fmtDate } from '@/lib/format';
+import { redirect } from 'next/navigation';
+import { lastPage, PAGE_SIZE as SIZE, pageHref, pageNo } from '@/lib/paging';
+import { searchQ } from '@/lib/search';
+import { actionsLike, activity, periodStart } from '@/modules/activity/describe';
+import { activityDict, isSection, SECTIONS, type Section } from '@/modules/activity/texts';
 import { dict } from '@/modules/staff/i18n';
 import { staffRepo } from '@/modules/staff/repo';
 import { requireStaff } from '@/modules/staff/session';
+import { SettingsTabs } from '@/modules/staff/settings-tabs';
 import { Pager } from '@/modules/staff/ui';
-import { Button, Card, EmptyState, Field, PageHead, Select, Table, Tag } from '@/ui';
+import { Badge, Card, EmptyState, Icon, PageHead, SearchBox, Select, Table } from '@/ui';
+import Link from '@/ui/link';
 
-const SIZE = 30;
+type Params = { q?: string; section?: string; actor?: string; period?: string; page?: string };
 
-/** Link to the record in the console when there is a page for it. */
-function recordHref(locale: string, entity: string, id: string) {
-  const base = `/${locale}/staff`;
-  const map: Record<string, string> = { order: 'orders', customer: 'customers', ticket: 'tickets', invoice: 'invoices', shipment: 'shipments' };
-  return map[entity] ? `${base}/${map[entity]}/${id}` : null;
-}
-
-function short(diff: unknown) {
-  if (diff == null) return '';
-  const s = JSON.stringify(diff);
-  return s.length > 160 ? s.slice(0, 157) + '…' : s;
-}
-
-export default async function StaffAuditPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ entity?: string; actor?: string; page?: string }> }) {
+/** The activity log: who did what and when, one plain sentence per row (modules/activity). */
+export default async function StaffActivityPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Params> }) {
   const { locale } = await params;
   const sp = await searchParams;
   await requireStaff(locale, ['admin']);
   const d = dict(locale);
-  const a = d.audit;
-  const page = Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1);
-  const [entities, staff] = await Promise.all([staffRepo.auditEntities(), staffRepo.list()]);
-  const entity = sp.entity && entities.includes(sp.entity) ? sp.entity : undefined;
+  const a = activityDict(locale);
+  const page = pageNo(sp.page);
+  const q = searchQ(sp.q);
+  const staff = await staffRepo.list();
+  const section = isSection(sp.section) ? sp.section : undefined;
   const actor = sp.actor === 'system' || sp.actor === 'customer' || staff.some((u) => u.id === sp.actor) ? sp.actor : undefined;
-  const { rows, total } = await staffRepo.audit({ entity, actor, page, size: SIZE });
+  const period = sp.period && a.periods[sp.period] ? sp.period : undefined;
+  const { rows, total } = await staffRepo.audit({ q, actions: actionsLike(q), entities: section && SECTIONS[section].of, actor, from: period ? periodStart(period) : undefined, page, size: SIZE });
   const base = `/${locale}/staff/audit`;
-  const href = (p: number) => {
-    const u = new URLSearchParams();
-    if (entity) u.set('entity', entity);
-    if (actor) u.set('actor', actor);
-    if (p > 1) u.set('page', String(p));
-    const s = u.toString();
-    return s ? `${base}?${s}` : base;
-  };
-  const who = (r: (typeof rows)[number]) =>
-    r.actorType === 'staff' ? (r.staffName ?? '—') : r.actorType === 'customer' ? `${a.customer}: ${r.customerName ?? '—'}` : a.system;
+  const href = pageHref(base, { q, section, actor, period });
+  // a page past the end (a typed number) goes to the last page
+  if (!rows.length && total > 0 && page > 1) redirect(href(lastPage(total)));
+  const items = await activity(rows, locale);
+  const filtered = q || section || actor || period;
 
   return (
     <>
-      <PageHead label={a.label} title={a.title} sub={a.sub} />
-
-      <form action={base} className="mb-5 grid gap-3 rounded-xs bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-6">
-        <Field label={a.entity}>
-          <Select name="entity" defaultValue={entity ?? ''}>
-            <option value="">{a.allEntities}</option>
-            {entities.map((e) => <option key={e} value={e}>{e}</option>)}
-          </Select>
-        </Field>
-        <Field label={a.actor}>
-          <Select name="actor" defaultValue={actor ?? ''}>
-            <option value="">{a.allActors}</option>
-            <option value="system">{a.system}</option>
-            <option value="customer">{a.customer}</option>
-            {staff.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-          </Select>
-        </Field>
-        <div className="flex gap-2">
-          <Button icon="filter">{a.filter}</Button>
-          {(entity || actor) && <Link href={base} className="inline-flex h-12 items-center rounded-xs px-4 text-sm text-muted hover:bg-bg hover:text-primary">{a.reset}</Link>}
-        </div>
-      </form>
+      <PageHead title={d.nav.settings} />
+      <SettingsTabs locale={locale} admin active="audit" />
 
       <Card pad={false}>
-        {rows.length ? (
+        <SearchBox action={base} q={q} placeholder={a.find} clearLabel={d.search.clear}>
+          <span className="sm:w-44"><Select name="actor" aria-label={a.who} defaultValue={actor ?? ''}>
+            <option value="">{a.allPeople}</option>
+            {staff.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+            <option value="customer">{a.customers}</option>
+            <option value="system">{a.system}</option>
+          </Select></span>
+          <span className="sm:w-44"><Select name="section" aria-label={a.section} defaultValue={section ?? ''}>
+            <option value="">{a.allSections}</option>
+            {(Object.keys(SECTIONS) as Section[]).map((k) => <option key={k} value={k}>{locale === 'en' ? SECTIONS[k].en : SECTIONS[k].ar}</option>)}
+          </Select></span>
+          <span className="sm:w-36"><Select name="period" aria-label={a.period} defaultValue={period ?? ''}>
+            {['', 'today', 'week', 'month'].map((k) => <option key={k} value={k}>{a.periods[k]}</option>)}
+          </Select></span>
+        </SearchBox>
+        {items.length ? (
           <>
-            <Table head={[a.when, a.actor, a.action, a.record, a.details]}>
-              {rows.map((r) => {
-                const link = recordHref(locale, r.entity, r.entityId);
-                return (
-                  <tr key={r.id}>
-                    <td className="whitespace-nowrap text-muted">{fmtDate(r.createdAt, locale, true)}</td>
-                    <td className="whitespace-nowrap text-ink">{who(r)}</td>
-                    <td><Tag><bdi dir="ltr">{r.action}</bdi></Tag></td>
-                    <td className="whitespace-nowrap">
-                      <span className="text-xs text-muted">{r.entity} </span>
-                      {link ? <Link href={link} className="text-primary hover:text-accent-text"><bdi dir="ltr">{r.entityId.slice(0, 8)}</bdi></Link> : <bdi dir="ltr">{r.entityId.slice(0, 8)}</bdi>}
-                    </td>
-                    <td className="min-w-64"><code dir="ltr" className="block max-w-md break-all text-xs text-body">{short(r.diff)}</code></td>
-                  </tr>
-                );
-              })}
+            {/* on a phone the name and the time sit with the sentence, so nothing scrolls sideways */}
+            <div className="max-sm:[&_table]:min-w-0 max-sm:[&_thead]:hidden">
+            <Table head={[a.who, a.what, a.when]}>
+              {items.map((r) => (
+                <tr key={r.id} className={r.href ? 'relative cursor-pointer' : undefined}>
+                  <td className="text-ink max-sm:hidden">
+                    <span className="flex min-w-28 flex-wrap items-center gap-2">{r.who}{r.tag && <Badge tone="deep">{r.tag}</Badge>}</span>
+                  </td>
+                  <td className="w-full">
+                    <div className="flex items-start sm:min-w-64 gap-3">
+                      <span title={r.section} className="grid size-9 shrink-0 place-items-center rounded-xs bg-tint text-primary"><Icon name={r.icon} size={18} /></span>
+                      <div className="min-w-0 flex-1 self-center">
+                        <span className="block text-xs text-muted sm:hidden">{r.who} · {r.when}</span>
+                        {r.href ? <Link href={r.href} className="text-ink hover:text-primary after:absolute after:inset-0">{r.text}</Link> : <span className="text-ink">{r.text}</span>}
+                        {r.details.length > 0 && (
+                          <details className="relative z-10 mt-1">
+                            <summary className="w-fit cursor-pointer text-xs text-primary hover:text-accent-text">{a.details}</summary>
+                            <dl className="mt-2 grid cursor-auto gap-2 rounded-xs bg-bg p-3 text-sm">
+                              {r.details.map((x, i) => (
+                                <div key={i} className="flex flex-wrap gap-x-2">
+                                  <dt className="text-muted">{x.label}:</dt>
+                                  <dd className="min-w-0 break-words text-ink">
+                                    {x.before !== undefined && <><bdi className="text-muted line-through">{x.before}</bdi> <Icon name="arrow-left" size={14} className="inline align-middle text-muted ltr:rotate-180" /> </>}
+                                    <bdi>{x.after}</bdi>
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </details>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="whitespace-nowrap text-muted max-sm:hidden">{r.when}</td>
+                </tr>
+              ))}
             </Table>
+            </div>
             <Pager d={d} page={page} total={total} size={SIZE} href={href} />
           </>
-        ) : <div className="p-5 sm:p-6"><EmptyState title={a.empty} icon="document" /></div>}
+        ) : <div className="p-5 sm:p-6"><EmptyState title={filtered ? d.search.none : a.empty} icon={filtered ? 'search' : 'document'} /></div>}
       </Card>
     </>
   );

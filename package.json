@@ -10,32 +10,49 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:reset-local": "node -e \"require('fs').rmSync('.data/pglite',{recursive:true,force:true})\""
+    "db:reset-local": "node -e \"require('fs').rmSync('.data/pglite',{recursive:true,force:true})\"",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy",
+    "db:seed": "node --env-file=.env.production.local scripts/seed-reference.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.17",
     "@neon/config": "^1.14.6",
     "@neon/env": "^2.1.9",
     "@vercel/functions": "^3.11.3",
+    "@vinext/cloudflare": "^1.5.1",
     "aws4fetch": "^1.0.20",
     "drizzle-orm": "^0.45.4",
+    "libphonenumber-js": "^1.13.18",
     "next": "16.4.6",
     "pg": "^8.23.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "qrcode-generator": "^1.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
     "server-only": "^0.0.1",
+    "vinext": "^1.4.8",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.0.0-rc.9",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vite": "^8.3.0"
+  },
+  "type": "module"
 }

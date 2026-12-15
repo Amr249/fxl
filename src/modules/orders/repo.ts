@@ -3,6 +3,7 @@ import 'server-only';
 import { and, asc, count, desc, eq, ilike, inArray, notInArray, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { getDb, schema } from '@/db';
+import { qWhere } from '@/lib/search-sql';
 
 const {
   orders, shippingDetails, orderStatusHistory, cities, ports, shipments, addresses, orderContainers, orderSuppliers,
@@ -29,7 +30,11 @@ function listConds(customerId: string, f: ListFilter) {
   const conds: SQL[] = [eq(orders.customerId, customerId)];
   if (f.type) conds.push(eq(orders.type, f.type));
   if (f.statuses?.length) conds.push(inArray(orders.status, f.statuses));
-  if (f.q) conds.push(ilike(orders.orderNo, `%${f.q.replace(/[%_\\]/g, '')}%`));
+  // The search box: the order number, what the goods are, or a city of the route. The cities and the description live
+  // in the shipping details, looked up with EXISTS so the same condition serves the rows and the counts (no joins needed).
+  const no = qWhere(f.q, [orders.orderNo]);
+  const ship = qWhere(f.q, [sql`sd.cargo_description`, sql`c1.name_ar`, sql`c1.name_en`, sql`c2.name_ar`, sql`c2.name_en`]);
+  if (no && ship) conds.push(sql`(${no} or exists (select 1 from shipping_details sd left join cities c1 on c1.id = sd.dest_city_id left join cities c2 on c2.id = sd.cn_city_id where sd.order_id = ${orders.id} and (${ship})))`);
   return and(...conds);
 }
 

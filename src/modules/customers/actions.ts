@@ -10,6 +10,7 @@ import type { Err } from '@/lib/result';
 import { authRepo } from '@/modules/auth/repo';
 import { currentCustomer, currentSessionHash } from '@/modules/auth/session';
 import { requireStaff } from '@/modules/staff/session';
+import type { ActionResult } from '@/ui/toast';
 import { dict } from './i18n';
 import { addressesRepo, customersRepo } from './repo';
 import { confirmContactCode, setCustomerStatus, startContactCode } from './service';
@@ -70,11 +71,12 @@ export async function addAddressAction(_: AccountState, fd: FormData): Promise<A
   return { ok: t.account.saved };
 }
 
-export async function addressCommandAction(fd: FormData) {
+export async function addressCommandAction(fd: FormData): Promise<ActionResult> {
   const { c, locale } = await me(fd);
   const id = String(fd.get('id'));
   if (fd.get('cmd') === 'default') await addressesRepo.setDefault(c.id, id);
-  if (fd.get('cmd') === 'delete' && !(await addressesRepo.remove(c.id, id))) redirect(`/${locale}/account?address=in-use`);
+  // an address used by an order stays: the refusal is the toast (a redirect would read as "done")
+  if (fd.get('cmd') === 'delete' && !(await addressesRepo.remove(c.id, id))) return { error: dict(locale).account.inUse };
   revalidatePath(`/${locale}/account`);
 }
 
@@ -122,29 +124,33 @@ export async function confirmContactCodeAction(_: ContactState, fd: FormData): P
 
 // ---------------------------------------------------------------- sessions
 
-export async function revokeSessionAction(fd: FormData) {
+export async function revokeSessionAction(fd: FormData): Promise<ActionResult> {
   const { c, locale } = await me(fd);
   const id = z.string().uuid().safeParse(fd.get('id'));
-  if (id.success) await authRepo.revokeSessionById(c.id, id.data);
+  if (!id.success) return { error: dict(locale).errors.generic };
+  await authRepo.revokeSessionById(c.id, id.data);
   revalidatePath(`/${locale}/account`);
 }
 
-export async function signOutOthersAction(fd: FormData) {
+export async function signOutOthersAction(fd: FormData): Promise<ActionResult> {
   const { c, locale } = await me(fd);
   const keep = await currentSessionHash();
-  if (keep) await authRepo.revokeOtherSessions(c.id, keep);
+  if (!keep) return { error: dict(locale).errors.generic };
+  await authRepo.revokeOtherSessions(c.id, keep);
   revalidatePath(`/${locale}/account`);
 }
 
 // ---------------------------------------------------------------- staff: block / unblock
 
-export async function customerStatusAction(fd: FormData) {
+export async function customerStatusAction(fd: FormData): Promise<ActionResult> {
   const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
-  const st = await requireStaff(locale, ['admin', 'ops']);
+  const st = await requireStaff(locale, ['admin', 'support']);
   const id = z.string().uuid().safeParse(fd.get('id'));
   const status = z.enum(['active', 'blocked']).safeParse(fd.get('status'));
-  if (!id.success || !status.success) return;
-  await setCustomerStatus(st, id.data, status.data);
+  const e = dict(locale).errors;
+  if (!id.success || !status.success) return { error: e.generic };
+  const r = await setCustomerStatus(st, id.data, status.data);
+  if (!r.ok) return { error: e[r.code] ?? e.generic };
   revalidatePath(`/${locale}/staff/customers/${id.data}`);
   revalidatePath(`/${locale}/staff/customers`);
 }

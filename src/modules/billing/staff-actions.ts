@@ -1,17 +1,24 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { fill } from '@/lib/i18n';
-import { requireStaff } from '@/modules/staff/session';
+import { kickOutbox } from '@/modules/notify/sender';
+import { requireStaff, type StaffRole } from '@/modules/staff/session';
+import { DRAFT_DAYS_AHEAD, draftShippingInvoices, saveShippingDefaults } from './drafts';
 import { dict } from './i18n';
-import { issueManualInvoice, PAY_METHODS, recordPayment, reviewTransfer, saveWaybill, voidInvoice } from './service';
+import { INVOICE_CURRENCIES, INVOICE_KINDS } from './kinds';
+import { approves, invoiceScope } from './access';
+import { approveDraft, discardDraft, PAY_METHODS, recordPayment, requestInvoice, reviewTransfer, saveWaybill, sendInvoice, updateDraft, voidInvoice, withdrawApproval } from './service';
 import { WAYBILL_FIELDS } from './waybill-fields';
 
 export type FormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
 
 const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
-const ROLES = ['finance', 'ops'] as ('finance' | 'ops')[];
+type Roles = Exclude<StaffRole, 'admin'>[]; // management may do everything (requireStaff)
+const ROLES = ['finance'] as Roles; // approve, void, payments: the accountant
+const TEAM = ['finance', 'ops', 'support'] as Roles; // make an invoice, edit it before approval, send it once approved
 
 const lineSchema = z.object({
   labelAr: z.string().trim().min(1).max(200),
@@ -21,25 +28,27 @@ const lineSchema = z.object({
 });
 const manualSchema = z.object({
   orderNo: z.string().trim().min(3).max(40),
-  currency: z.enum(['SAR', 'USD', 'SDG']),
+  currency: z.enum(INVOICE_CURRENCIES),
+  kind: z.enum(INVOICE_KINDS).catch('other'),
   dueDays: z.coerce.number().int().min(0).max(120),
   notes: z.string().trim().max(1000).optional(),
 });
 
-export async function issueManualInvoiceAction(_: FormState, fd: FormData): Promise<FormState> {
+/** A new invoice: an employee's goes to the accountant, the accountant's and management's are approved as they are made. */
+export async function newInvoiceAction(_: FormState, fd: FormData): Promise<FormState> {
   const locale = loc(fd);
-  const st = await requireStaff(locale, ROLES);
+  const st = await requireStaff(locale, TEAM);
   const t = dict(locale);
-  const head = manualSchema.safeParse({ orderNo: fd.get('orderNo'), currency: fd.get('currency'), dueDays: fd.get('dueDays') || 7, notes: (fd.get('notes') as string) || undefined });
+  const head = manualSchema.safeParse({ orderNo: fd.get('orderNo'), currency: fd.get('currency'), kind: fd.get('kind') ?? 'other', dueDays: fd.get('dueDays') || 7, notes: (fd.get('notes') as string) || undefined });
   if (!head.success) return { error: t.errors.orderNotFound, fieldErrors: { orderNo: t.errors.orderNotFound } };
   let raw: unknown = [];
   try { raw = JSON.parse(String(fd.get('lines') || '[]')); } catch { /* validated below */ }
   const lines = z.array(lineSchema).min(1).max(50).safeParse(raw);
   if (!lines.success) return { error: Array.isArray(raw) && raw.length ? t.errors.line : t.errors.noLines, fieldErrors: { lines: t.errors.line } };
-  const r = await issueManualInvoice(st, { ...head.data, lines: lines.data });
+  const r = await requestInvoice(st, { ...head.data, lines: lines.data, approved: approves(st.role) }, invoiceScope(st));
   if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic, fieldErrors: r.field ? { [r.field]: t.errors[r.code] ?? '' } : undefined };
   revalidatePath(`/${locale}/staff/invoices`);
-  return { ok: fill(t.staff.issued, { n: r.value.invoiceNo }) };
+  redirect(`/${locale}/staff/invoices/${r.value.id}?new=1`);
 }
 
 export async function voidInvoiceAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -89,6 +98,9 @@ export async function recordPaymentAction(_: FormState, fd: FormData): Promise<F
   }
   revalidatePath(`/${locale}/staff/invoices`);
   revalidatePath(`/${locale}/staff/invoices/${p.data.invoiceId}`);
+  revalidatePath(`/${locale}/staff/payments`);
+  // from the "record a payment" page: continue on the payment itself
+  if (fd.get('go') === 'payment') redirect(`/${locale}/staff/payments/${r.value.id}`);
   return { ok: t.staff.recorded };
 }
 
@@ -105,6 +117,7 @@ export async function reviewTransferAction(_: FormState, fd: FormData): Promise<
   const r = await reviewTransfer(st, { paymentId: id.data, decision, note, amount: Number.isFinite(amount) && amount > 0 ? amount : null });
   if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic };
   revalidatePath(`/${locale}/staff/payments`);
+  revalidatePath(`/${locale}/staff/payments/${id.data}`);
   revalidatePath(`/${locale}/staff/invoices/${r.value.invoiceId}`);
   return { ok: decision === 'confirm' ? t.staff.confirmed : t.staff.rejected };
 }
@@ -121,4 +134,116 @@ export async function saveWaybillAction(_: FormState, fd: FormData): Promise<For
   revalidatePath(`/${locale}/staff/invoices/${id.data}`);
   revalidatePath(`/${locale}/invoices/${id.data}`);
   return { ok: t.wb.saved };
+}
+
+// ---------------------------------------------------------------- before the customer sees it
+
+const draftSchema = z.object({
+  invoiceId: z.string().uuid(),
+  currency: z.enum(INVOICE_CURRENCIES),
+  kind: z.enum(INVOICE_KINDS),
+  notes: z.string().trim().max(1000).optional(),
+});
+
+function parseLines(fd: FormData) {
+  let raw: unknown = [];
+  try { raw = JSON.parse(String(fd.get('lines') || '[]')); } catch { /* validated below */ }
+  return { raw, lines: z.array(lineSchema).min(1).max(50).safeParse(raw) };
+}
+
+/** Saves changes to an invoice that is still waiting for approval. */
+export async function updateDraftAction(_: FormState, fd: FormData): Promise<FormState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, TEAM);
+  const t = dict(locale);
+  const head = draftSchema.safeParse({ invoiceId: fd.get('invoiceId'), currency: fd.get('currency'), kind: fd.get('kind'), notes: (fd.get('notes') as string) || undefined });
+  if (!head.success) return { error: t.errors.generic };
+  const { raw, lines } = parseLines(fd);
+  if (!lines.success) return { error: Array.isArray(raw) && raw.length ? t.errors.line : t.errors.noLines, fieldErrors: { lines: t.errors.line } };
+  const r = await updateDraft(st, { ...head.data, notes: head.data.notes ?? null, lines: lines.data }, invoiceScope(st));
+  if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic };
+  revalidatePath(`/${locale}/staff/invoices`);
+  revalidatePath(`/${locale}/staff/invoices/${head.data.invoiceId}`);
+  return { ok: t.fin.draftSaved };
+}
+
+/** The accountant approves an invoice: it is ready to be sent. The customer is not told yet. */
+export async function approveDraftAction(_: FormState, fd: FormData): Promise<FormState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ROLES);
+  const t = dict(locale);
+  const id = z.string().uuid().safeParse(fd.get('invoiceId'));
+  if (!id.success) return { error: t.errors.notFound };
+  const r = await approveDraft(st, id.data);
+  if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic };
+  revalidatePath(`/${locale}/staff/invoices`);
+  revalidatePath(`/${locale}/staff/invoices/${id.data}`);
+  return { ok: fill(t.fin.approved, { n: r.value.invoiceNo }) };
+}
+
+/** The accountant takes back an approval to correct an invoice that was not sent. */
+export async function withdrawApprovalAction(_: FormState, fd: FormData): Promise<FormState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ROLES);
+  const t = dict(locale);
+  const id = z.string().uuid().safeParse(fd.get('invoiceId'));
+  if (!id.success) return { error: t.errors.notFound };
+  const r = await withdrawApproval(st, id.data);
+  if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic };
+  revalidatePath(`/${locale}/staff/invoices`);
+  revalidatePath(`/${locale}/staff/invoices/${id.data}`);
+  return { ok: t.fin.withdrawn };
+}
+
+/** Operations, sales, the accountant or management send an approved invoice to the customer for payment. */
+export async function sendInvoiceAction(_: FormState, fd: FormData): Promise<FormState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, TEAM);
+  const t = dict(locale);
+  const id = z.string().uuid().safeParse(fd.get('invoiceId'));
+  if (!id.success) return { error: t.errors.notFound };
+  const r = await sendInvoice(st, id.data, invoiceScope(st));
+  if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic };
+  kickOutbox();
+  revalidatePath(`/${locale}/staff/invoices`);
+  revalidatePath(`/${locale}/staff/invoices/${id.data}`);
+  revalidatePath(`/${locale}/invoices`);
+  return { ok: fill(t.fin.sent, { n: r.value.invoiceNo }) };
+}
+
+/** Deletes an invoice the customer never saw (an employee: only their own, before approval), then goes back to the list. */
+export async function discardDraftAction(_: FormState, fd: FormData): Promise<FormState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, TEAM);
+  const t = dict(locale);
+  const id = z.string().uuid().safeParse(fd.get('invoiceId'));
+  if (!id.success) return { error: t.errors.notFound };
+  const r = await discardDraft(st, id.data, !approves(st.role));
+  if (!r.ok) return { error: t.errors[r.code] ?? t.errors.generic };
+  revalidatePath(`/${locale}/staff/invoices`);
+  redirect(`/${locale}/staff/invoices?status=draft&discarded=1`);
+}
+
+/** The accountant runs the pre-arrival job by hand (the same job runs every morning). */
+export async function createDraftsNowAction(_: FormState, fd: FormData): Promise<FormState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ROLES);
+  const t = dict(locale);
+  const r = await draftShippingInvoices(st);
+  revalidatePath(`/${locale}/staff/invoices`);
+  return { ok: r.created ? fill(t.fin.ranSome, { n: r.created }) : fill(t.fin.ranNone, { n: DRAFT_DAYS_AHEAD }) };
+}
+
+const defaultsSchema = z.object({ pricePerCbm: z.coerce.number().min(0).max(1_000_000), currency: z.enum(INVOICE_CURRENCIES) });
+
+/** Default price per CBM and currency used by the pre-arrival drafts. */
+export async function saveShippingDefaultsAction(_: FormState, fd: FormData): Promise<FormState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ROLES);
+  const t = dict(locale);
+  const v = defaultsSchema.safeParse({ pricePerCbm: fd.get('pricePerCbm') || 0, currency: fd.get('currency') });
+  if (!v.success) return { error: t.errors.price, fieldErrors: { pricePerCbm: t.errors.price } };
+  await saveShippingDefaults(st, v.data);
+  revalidatePath(`/${locale}/staff/invoices`);
+  return { ok: t.fin.defaultsSaved };
 }

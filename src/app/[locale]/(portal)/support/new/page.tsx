@@ -16,7 +16,7 @@ export default async function NewTicketPage({ params, searchParams }: { params: 
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <PageHead title={t.newTitle} sub={t.newSub} back={{ href: `/${locale}/support`, label: t.back }} />
+      <PageHead title={t.newTitle} back={{ href: `/${locale}/support`, label: t.back }} />
       <NewTicketForm t={t} locale={locale} orders={orders.map((o) => ({ id: o.id, orderNo: o.orderNo }))} defaultOrder={defaultOrder} defaultCategory={defaultCategory} />
     </div>
   );

@@ -1,15 +1,18 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { cx, Icon, type IconName } from './index';
+import { cx, Icon, TabLinks, type IconName } from './index';
 import { RAIL_COOKIE, closedCookie } from './shell-cookies';
 
 /** href is relative to /[locale]/; exact = only highlight on that exact path (e.g. a console home). */
-export type NavItem = { href: string; label: string; icon: IconName; badge?: number; exact?: boolean };
-export type NavGroup = { label: string; items: NavItem[] };
+export type NavItem = { href: string; label: string; icon: IconName; badge?: number; exact?: boolean; tabs?: NavTab[]; also?: string[] };
+/** Pages that live inside a sidebar page, shown as tabs above its title (SectionTabs). */
+export type NavTab = { href: string; label: string };
+/** No label: the items stand on their own, with no header. `key` names the group in the open/closed cookie. */
+export type NavGroup = { key?: string; label: string; items: NavItem[] };
 
 const saveCookie = (name: string, value: string) => {
   document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; samesite=lax`;
@@ -85,10 +88,13 @@ export function Sidebar({ locale, groups, brand, footer, labels, home = 'dashboa
       <div className="flex h-full flex-col">
         <div className={cx('flex h-[72px] shrink-0 items-center', isRail ? 'justify-center' : 'justify-between gap-2 ps-6 pe-4')}>
           {!isRail && (
-            <Link href={`/${locale}/${home}`} className="flex min-w-0 items-center gap-3">
-              <Image src="/brand/fxl-logo-primary.svg" alt={brand} width={96} height={32} className="h-9 w-auto" priority />
-              {tagline && <span className="truncate rounded-xs bg-primary px-2 py-0.5 text-[11px] text-white">{tagline}</span>}
-            </Link>
+            <div className="flex min-w-0 items-center gap-3">
+              <Link href={`/${locale}/${home}`} className="shrink-0">
+                <Image src="/brand/fxl-logo-primary.svg" alt={brand} width={96} height={32} className="h-9 w-auto" priority />
+              </Link>
+              {/* a label, not a link */}
+              {tagline && <span className="cursor-default truncate rounded-xs bg-primary px-2 py-0.5 text-[11px] text-white select-none">{tagline}</span>}
+            </div>
           )}
           {mode === 'desk'
             ? railBtn
@@ -97,12 +103,12 @@ export function Sidebar({ locale, groups, brand, footer, labels, home = 'dashboa
 
         <nav className={cx('flex-1 overflow-y-auto overflow-x-hidden py-4', isRail ? 'px-3' : 'px-4')} onScroll={hideTip}>
           {groups.map((g, gi) => {
-            const key = String(gi);
-            const shut = !isRail && closed.has(key);
+            const key = g.key ?? String(gi);
+            const shut = !isRail && !!g.label && closed.has(key);
             const listId = `${mode}-nav-${scope}-${gi}`;
             return (
               <div key={key} className={cx(isRail ? 'border-t border-line pt-3 first:border-t-0 first:pt-0' : '', 'mb-3 last:mb-0')}>
-                {!isRail && (
+                {!isRail && g.label && (
                   <button type="button" onClick={() => toggleGroup(key)} aria-expanded={!shut} aria-controls={listId}
                     className="mb-1 flex h-8 w-full items-center gap-2 rounded-xs px-3 text-[11px] uppercase tracking-wide text-muted hover:bg-bg hover:text-ink">
                     <span className="size-1.5 shrink-0 bg-accent" />
@@ -112,7 +118,7 @@ export function Sidebar({ locale, groups, brand, footer, labels, home = 'dashboa
                 )}
                 <ul id={listId} hidden={shut} className="flex flex-col gap-0.5">
                   {g.items.map((i) => {
-                    const on = isOn(i.href, i.exact);
+                    const on = isOn(i.href, i.exact) || [...(i.tabs ?? []).map((x) => x.href), ...(i.also ?? [])].some((h) => isOn(h));
                     const badge = i.badge ? (i.badge > 99 ? '99+' : String(i.badge)) : '';
                     return (
                       <li key={i.href}>
@@ -164,6 +170,14 @@ export function Sidebar({ locale, groups, brand, footer, labels, home = 'dashboa
       <div className={cx('transition-[padding] duration-200', rail ? 'lg:ps-[72px]' : 'lg:ps-[245px]')}>{children}</div>
     </>
   );
+}
+
+/** Tabs of the sidebar page that the current page belongs to. Nothing on record pages, which have their own way back. */
+export function SectionTabs({ locale, groups }: { locale: string; groups: NavGroup[] }) {
+  const path = usePathname();
+  const tabs = groups.flatMap((g) => g.items).find((i) => i.tabs?.some((x) => path === `/${locale}/${x.href}`))?.tabs;
+  if (!tabs) return null;
+  return <div className="mb-6"><TabLinks tabs={tabs.map((x) => ({ href: `/${locale}/${x.href}`, label: x.label, active: path === `/${locale}/${x.href}` }))} /></div>;
 }
 
 /** Same page in the other language. */

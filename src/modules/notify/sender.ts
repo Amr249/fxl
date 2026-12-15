@@ -1,6 +1,8 @@
 import 'server-only';
 import { fill } from '@/lib/i18n';
+import type { NotifyCtx } from './custom';
 import { dict } from './i18n';
+import { loadNotifyCtx } from './overrides';
 import { notifyRepo, type OutboxRow } from './repo';
 import { describe, describeStaff, emailHtml, portalUrl, waStaffTemplate, waTemplate, type WaTemplate } from './templates';
 
@@ -57,50 +59,55 @@ async function sendEmail(to: string[], subject: string, html: string, text: stri
   return !!res?.ok;
 }
 
-async function deliverCustomer(row: OutboxRow, p: Record<string, unknown>): Promise<Outcome> {
+async function deliverCustomer(row: OutboxRow, p: Record<string, unknown>, ctx: NotifyCtx): Promise<Outcome> {
   const customerId = typeof p.customerId === 'string' ? p.customerId : null;
   if (!customerId) { console.warn(`[outbox] #${row.id} ${row.event}: no customerId in payload, skipped`); return 'skipped'; }
   const c = await notifyRepo.recipient(customerId);
   if (!c || c.status !== 'active') return 'skipped';
+  // Email and WhatsApp follow the customer's language (the email layout around the text is Arabic, see lib/email-layout.ts).
   const locale = asLocale(p.locale ?? c.locale);
-  const d = describe(row.event, p, locale);
+  const d = describe(row.event, p, locale, ctx);
   const t = dict(locale);
 
   if (row.channel === 'whatsapp') {
     if (!c.phone) return 'skipped';
-    return (await sendWhatsApp(c.phone, waTemplate(row.event, p, locale, c.fullName), locale)) ? 'sent' : 'failed';
+    return (await sendWhatsApp(c.phone, waTemplate(row.event, p, locale, c.fullName, ctx), locale)) ? 'sent' : 'failed';
   }
   if (row.channel === 'email') {
     if (!c.email) return 'skipped';
     const first = c.fullName.split(/\s+/)[0];
     const greeting = first ? fill(t.hello, { name: first }) : t.helloNoName;
     const url = `${portalUrl()}/${locale}/${d.path}`;
-    const html = emailHtml({ locale, greeting, title: d.title, parts: d.parts, url, button: t.openPortal, footer: t.footer, brand: t.brand });
+    const html = emailHtml({ greeting, title: d.title, parts: d.parts, url, button: t.openPortal, footer: t.footer, locale });
     return (await sendEmail([c.email], `${d.title} | FXL`, html, `${greeting}\n${d.text}\n${url}`)) ? 'sent' : 'failed';
   }
   return 'skipped';
 }
 
-async function deliverStaff(row: OutboxRow, p: Record<string, unknown>): Promise<Outcome> {
-  const locale = asLocale(process.env.STAFF_NOTIFY_LOCALE);
+async function deliverStaff(row: OutboxRow, p: Record<string, unknown>, ctx: NotifyCtx): Promise<Outcome> {
+  const locale = 'ar' as const; // emails are Arabic only
   const t = dict(locale);
-  const d = describeStaff(row.event, p, locale);
-  const emails = list(process.env.STAFF_NOTIFY_EMAIL);
-  const phones = list(process.env.STAFF_NOTIFY_WHATSAPP);
+  const d = describeStaff(row.event, p, locale, ctx);
+  // payload.staffId: the alert is for that one staff user (their email, else their WhatsApp number), not for the shared list
+  const personal = typeof p.staffId === 'string' && /^[0-9a-f-]{36}$/i.test(p.staffId);
+  const u = personal ? await notifyRepo.staffRecipient(p.staffId as string) : null;
+  if (personal && (!u || u.status !== 'active')) return 'skipped';
+  const emails = personal ? (u!.email ? [u!.email] : []) : list(process.env.STAFF_NOTIFY_EMAIL);
+  const phones = personal ? (!u!.email && u!.phone ? [u!.phone] : []) : list(process.env.STAFF_NOTIFY_WHATSAPP);
   if (!emails.length && !phones.length) {
     if (isDev()) console.log(`[outbox:dev] staff alert · ${d.title} · ${d.text} · ${portalUrl()}/${locale}/${d.path}`);
-    else console.warn(`[outbox] #${row.id} ${row.event}: STAFF_NOTIFY_EMAIL is not set, staff alert skipped`);
+    else console.warn(`[outbox] #${row.id} ${row.event}: ${personal ? 'the staff user has no email or phone' : 'STAFF_NOTIFY_EMAIL is not set'}, staff alert skipped`);
     return 'skipped';
   }
   let ok = true;
   if (emails.length) {
     const url = `${portalUrl()}/${locale}/${d.path}`;
-    const html = emailHtml({ locale, greeting: '', title: d.title, parts: d.parts, url, button: t.openPortal, footer: t.staffFooter, brand: t.brand });
+    const html = emailHtml({ greeting: '', title: d.title, parts: d.parts, url, button: t.openPortal, footer: t.staffFooter });
     ok = (await sendEmail(emails, `[FXL] ${d.title}`, html, `${d.text}\n${url}`)) && ok;
   }
   // WhatsApp to staff is best effort: it never makes the row fail on its own.
   if (phones.length) {
-    const tpl = waStaffTemplate(row.event, p);
+    const tpl = waStaffTemplate(row.event, p, ctx);
     for (const ph of phones) await sendWhatsApp(ph, tpl, locale);
   }
   return ok ? 'sent' : 'failed';
@@ -112,12 +119,14 @@ async function deliverStaff(row: OutboxRow, p: Record<string, unknown>): Promise
  */
 export async function flushOutbox(limit = 50) {
   const rows = await notifyRepo.claim(Math.max(1, Math.min(limit, 500)));
+  // the owner's texts, stage names and custom statuses: read once for the whole run
+  const ctx: NotifyCtx = rows.length ? await loadNotifyCtx() : { templates: {}, stageLabels: { ar: {}, en: {} }, statusLabels: {} };
   const result = { claimed: rows.length, sent: 0, skipped: 0, failed: 0 };
   for (const row of rows) {
     let outcome: Outcome;
     try {
       const p = (row.payload && typeof row.payload === 'object' ? row.payload : {}) as Record<string, unknown>;
-      outcome = row.channel === 'staff' ? await deliverStaff(row, p) : await deliverCustomer(row, p);
+      outcome = row.channel === 'staff' ? await deliverStaff(row, p, ctx) : await deliverCustomer(row, p, ctx);
     } catch (e) {
       console.error(`[outbox] #${row.id} ${row.event} (${row.channel}) crashed`, e);
       outcome = 'failed';

@@ -15,7 +15,7 @@ export const FILE_RULES = {
   accept: '.pdf,.jpg,.jpeg,.png,.webp,.heic,.xls,.xlsx,.csv,.doc,.docx',
 };
 
-export const FILE_KINDS = ['packing', 'supplier_invoice', 'bl', 'certificate', 'receipt', 'product', 'ticket', 'invoice_pdf', 'quote', 'customs', 'other'] as const;
+export const FILE_KINDS = ['packing', 'purchase_invoice', 'origin', 'supplier_invoice', 'supplier_qr', 'bl', 'certificate', 'receipt', 'product', 'ticket', 'invoice_pdf', 'quote', 'customs', 'acd', 'other'] as const;
 export type FileKind = (typeof FILE_KINDS)[number];
 
 export type FileRow = typeof s.files.$inferSelect;

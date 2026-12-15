@@ -2,9 +2,10 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ComponentProps, type FormEvent } from 'react';
 import { useFormStatus } from 'react-dom';
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { usePathname } from 'next/navigation';
 import { Button } from './index';
+import { toast } from './toast';
 
 /**
  * Server action without React 19's automatic form reset, so a validation error never wipes what the customer typed.
@@ -12,8 +13,25 @@ import { Button } from './index';
  */
 export function useFormAction<S>(fn: (s: Awaited<S>, fd: FormData) => Promise<S>, init: Awaited<S>) {
   const [state, action, pending] = useActionState<S, FormData>(fn, init);
+  // Every action tells the user how it ended (see ./toast): the action's own message, or a general one.
+  const run = useRef<{ pending: boolean; from: unknown; quiet: boolean }>({ pending: false, from: init, quiet: false });
+  useEffect(() => {
+    const r = run.current;
+    if (!r.pending || pending) return;
+    r.pending = false;
+    const s = (state !== r.from ? state : null) as { ok?: unknown; error?: unknown; fieldErrors?: object; fields?: object; field?: unknown; missing?: unknown[] } | null;
+    const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
+    const invalid = !!s && !s.ok && (!!s.field || !!s.missing?.length || Object.keys(s.fieldErrors ?? {}).length > 0 || Object.keys(s.fields ?? {}).length > 0);
+    if (s && (text(s.error) || invalid)) toast('error', text(s.error) ?? (window.location.pathname.startsWith('/en') ? 'Check the highlighted fields.' : 'راجع الحقول المحدّدة.'));
+    else if (s && text(s.ok)) toast('success', text(s.ok));
+    else if (!r.quiet) toast('success');
+  }, [pending, state]);
+  // the form left the page while its action was running: the action moved on to the next page, so it worked
+  useEffect(() => () => { const r = run.current; if (r.pending && !r.quiet) toast('success'); }, []);
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // signing in moves to the next step by itself; only its errors need a message
+    run.current = { pending: true, from: state, quiet: /\/(sign-in|sign-up|verify)(\/|$)/.test(window.location.pathname) };
     const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
     // Arabic keyboards type ٠-٩ / ۰-۹; the portal stores and shows Latin digits only.
     for (const [k, v] of [...fd.entries()]) {

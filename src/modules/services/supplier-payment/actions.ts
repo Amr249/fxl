@@ -46,7 +46,7 @@ export async function createSupplierPaymentAction(_: SupplierPaymentFormState, f
 
 export async function recordSupplierPaymentAction(_: SupplierPaymentFormState, fd: FormData): Promise<SupplierPaymentFormState> {
   const locale = localeOf(fd);
-  const st = await requireStaff(locale, ['ops', 'finance']);
+  const st = await requireStaff(locale, ['finance']); // money: the accountant and management, never operations
   const d = dict(locale);
   const t = d.staffErrors;
   const p = recordSchema(today()).safeParse({ ...rawFields(fd), receipts: ids(fd, 'receipts') });

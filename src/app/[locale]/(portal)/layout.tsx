@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { getDict } from '@/lib/i18n';
 import { signOutAction } from '@/modules/auth/actions';
 import { requireCustomer } from '@/modules/auth/session';
@@ -23,6 +23,7 @@ export default async function PortalLayout({ children, params }: { children: Rea
         { href: 'orders', label: n.orders, icon: 'package', badge: counts.ordersNeedingAction },
         { href: 'shipments', label: n.shipments, icon: 'route' },
         { href: 'warehouse', label: n.warehouse, icon: 'warehouse' },
+        { href: 'products', label: n.products, icon: 'container' },
         { href: 'invoices', label: n.invoices, icon: 'invoice', badge: counts.unpaidInvoices },
         { href: 'documents', label: n.documents, icon: 'document' },
       ],

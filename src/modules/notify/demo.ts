@@ -28,7 +28,7 @@ export async function seedNotifyDemo(db: Db | Tx, ctx: { customerId: string; ord
     { type: 'order.needs_action', payload: { ...o('SH-2611-1003'), note: 'نحتاج قائمة التعبئة (الوزن والأبعاد) لكل كرتون' }, createdAt: ago(3) },
     { type: 'quote.sent', payload: { ...o('SH-2611-1004'), total: '4850.00', currency: 'SAR' }, createdAt: ago(4) },
     ...(ticket ? [{ type: 'ticket.reply', payload: { ticketId: ticket.id, ticketNo: ticket.ticketNo, subject: ticket.subject, ...o('SH-2611-1003') }, createdAt: ago(2, 20) }] : []),
-    { type: 'shipment.stage', payload: { ...o('SH-2610-1006'), shipmentId: sh1006?.id, trackingNo: sh1006?.trackingNo ?? 'FXL-T-58077', stage: 'customs' }, createdAt: ago(1) },
+    { type: 'shipment.stage', payload: { ...o('SH-2610-1006'), shipmentId: sh1006?.id, trackingNo: sh1006?.trackingNo ?? 'FXL-T-58077', stage: 'in_transit' }, createdAt: ago(1) },
     { type: 'shipment.stage', payload: { ...o('SH-2610-1005'), shipmentId: sh1005?.id, trackingNo: sh1005?.trackingNo ?? 'FXL-T-58102', stage: 'in_transit' }, readAt: ago(5), createdAt: ago(6) },
     { type: 'order.status', payload: { ...o('SH-2610-1005'), status: 'processing' }, readAt: ago(17), createdAt: ago(18) },
     { type: 'payment.received', payload: { ...o('SH-2610-1005'), invoiceNo: 'INV-2610-0412', total: '12650.00', currency: 'SAR' }, readAt: ago(19), createdAt: ago(20) },

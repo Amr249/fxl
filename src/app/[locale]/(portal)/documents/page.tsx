@@ -1,15 +1,19 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import { fmtDate } from '@/lib/format';
 import { fill } from '@/lib/i18n';
+import { PAGE_SIZE, pageNo, pageSlice } from '@/lib/paging';
+import { searchQ } from '@/lib/search';
 import { requireCustomer } from '@/modules/auth/session';
 import { DocumentUploadForm } from '@/modules/documents/forms';
 import { dict } from '@/modules/documents/i18n';
 import { DOC_GROUP_KEYS, documentsRepo, groupOf, UPLOAD_KINDS, type DocGroup } from '@/modules/documents/repo';
-import { ButtonLink, Card, EmptyState, Icon, Input, PageHead, Select, Tag, TabLinks } from '@/ui';
+import { dict as staffDict } from '@/modules/staff/i18n';
+import { Pager } from '@/modules/staff/ui';
+import { ButtonLink, Card, EmptyState, Icon, PageHead, SearchInput, Select, Tag, TabLinks } from '@/ui';
 
 type Item = { key: string; group: DocGroup; name: string; href: string; download?: string; date: Date; orderId: string | null; orderNo: string | null; size?: number; image?: boolean; fxl: boolean };
 
-export default async function DocumentsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ kind?: string; order?: string; q?: string; upload?: string }> }) {
+export default async function DocumentsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ kind?: string; order?: string; q?: string; upload?: string; page?: string }> }) {
   const { locale } = await params;
   const sp = await searchParams;
   const t = dict(locale);
@@ -17,7 +21,8 @@ export default async function DocumentsPage({ params, searchParams }: { params: 
   const group = DOC_GROUP_KEYS.includes(sp.kind as DocGroup) ? (sp.kind as DocGroup) : undefined;
   const orders = await documentsRepo.orders(c.id);
   const orderId = orders.some((o) => o.id === sp.order) ? sp.order : undefined;
-  const q = sp.q?.trim().slice(0, 80) || undefined;
+  const q = searchQ(sp.q);
+  const sd = staffDict(locale);
 
   const [files, invoices] = await Promise.all([documentsRepo.files(c.id, { orderId, q }), documentsRepo.invoices(c.id, { orderId, q })]);
   const all: Item[] = [
@@ -28,18 +33,22 @@ export default async function DocumentsPage({ params, searchParams }: { params: 
     ...invoices.map((i) => ({ key: i.id, group: 'invoice' as const, name: i.invoiceNo, href: `/${locale}/invoices/${i.id}/print`, date: i.issuedAt, orderId: i.orderId, orderNo: i.orderNo, fxl: true })),
   ].sort((a, b) => b.date.getTime() - a.date.getTime());
   const counts = Object.fromEntries(DOC_GROUP_KEYS.map((g) => [g, all.filter((x) => x.group === g).length])) as Record<DocGroup, number>;
-  const shown = group ? all.filter((x) => x.group === group) : all;
-  const groups = (group ? [group] : DOC_GROUP_KEYS).filter((g) => shown.some((x) => x.group === g));
+  // The list is files and invoices merged and grouped by kind, so it is paged after the merge: 20 documents a page,
+  // in the order they are shown (kind by kind, newest first inside a kind). The counts are of the whole list.
+  const shown = (group ? all.filter((x) => x.group === group) : all).slice().sort((a, b) => DOC_GROUP_KEYS.indexOf(a.group) - DOC_GROUP_KEYS.indexOf(b.group));
+  const pg = pageSlice(shown, pageNo(sp.page));
+  const groups = (group ? [group] : DOC_GROUP_KEYS).filter((g) => pg.rows.some((x) => x.group === g));
 
   const qs = (p: Record<string, string | undefined>) => {
     const u = new URLSearchParams(Object.entries({ kind: group, order: orderId, q, ...p }).filter(([, v]) => v) as [string, string][]).toString();
     return `/${locale}/documents${u ? `?${u}` : ''}`;
   };
   const filtered = !!(orderId || q || group);
+  const up = sp.upload === '1' ? '1' : undefined;
 
   return (
     <>
-      <PageHead label={t.label} title={t.title} sub={t.sub}
+      <PageHead title={t.title}
         action={sp.upload === '1' ? undefined : <ButtonLink href={qs({ upload: '1' })} variant="accent" icon="upload">{t.upload}</ButtonLink>} />
 
       {sp.upload === '1' && (
@@ -59,12 +68,12 @@ export default async function DocumentsPage({ params, searchParams }: { params: 
       <Card>
         <form className="mb-6 flex flex-wrap items-center gap-2">
           {group && <input type="hidden" name="kind" value={group} />}
-          <Input name="q" defaultValue={q} placeholder={t.search} className="h-10 w-full text-sm sm:w-64" />
-          <Select name="order" defaultValue={orderId ?? ''} className="h-10 w-full text-sm sm:w-56">
+          <SearchInput q={q} placeholder={t.search} clearLabel={sd.search.clear} className="w-full sm:w-72" />
+          <Select name="order" defaultValue={orderId ?? ''} className="w-full text-sm sm:w-56">
             <option value="">{t.allOrders}</option>
             {orders.map((o) => <option key={o.id} value={o.id}>{o.orderNo}</option>)}
           </Select>
-          <button className="h-10 rounded-xs bg-bg px-4 text-sm text-primary hover:bg-tint">{t.filter}</button>
+          <button className="h-12 rounded-xs bg-bg px-4 text-sm text-primary hover:bg-tint">{t.filter}</button>
           {filtered && <Link href={`/${locale}/documents`} className="px-2 text-sm text-muted hover:text-primary">{t.clear}</Link>}
           <span className="ms-auto text-xs text-muted">{fill(t.shown, { n: shown.length })}</span>
         </form>
@@ -77,7 +86,7 @@ export default async function DocumentsPage({ params, searchParams }: { params: 
               <section key={g} className="flex flex-col gap-3">
                 <h2 className="flex items-center gap-3 text-base text-ink">{t.kinds[g]}<span className="text-xs text-muted">{counts[g]}</span><span className="h-px flex-1 bg-line" /></h2>
                 <ul className="flex flex-col gap-1.5">
-                  {shown.filter((x) => x.group === g).map((x) => (
+                  {pg.rows.filter((x) => x.group === g).map((x) => (
                     <li key={x.key} className="flex flex-wrap items-center gap-3 rounded-xs bg-bg px-3 py-2.5 sm:flex-nowrap">
                       <Icon name={g === 'invoice' ? 'invoice' : x.image ? 'eye' : 'document'} size={18} className="shrink-0 text-primary" />
                       <a href={x.href} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate text-sm text-ink hover:text-primary"><bdi>{x.name}</bdi></a>
@@ -96,6 +105,7 @@ export default async function DocumentsPage({ params, searchParams }: { params: 
             ))}
           </div>
         )}
+        <div className="-mx-5 mt-5 -mb-5 sm:-mx-6 sm:-mb-6"><Pager d={sd} page={pg.page} total={pg.total} size={PAGE_SIZE} href={(p) => qs({ upload: up, page: p > 1 ? String(p) : undefined })} /></div>
       </Card>
     </>
   );

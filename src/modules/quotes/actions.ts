@@ -1,5 +1,6 @@
 'use server';
 
+import { openShipmentIfReady } from '@/modules/shipments/auto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -8,7 +9,9 @@ import { currentCustomer } from '@/modules/auth/session';
 import { ORDER_STATUSES, type OrderStatus } from '@/modules/orders/machine';
 import { requireStaff } from '@/modules/staff/session';
 import { dict } from './i18n';
-import { acceptQuote, QUOTE_CURRENCIES, REJECT_REASONS, rejectQuote, requestInfo, respondToRequest, sendQuote, staffMove, submitDraft } from './service';
+import { BEHALF_CHANNELS } from './behalf';
+import { quotesRepo } from './repo';
+import { acceptQuote, approveQuote, decideCreditSale, ownerScope, QUOTE_CURRENCIES, REJECT_REASONS, rejectApproval, rejectQuote, requestCreditSale, requestInfo, respondToRequest, sendQuote, staffMove, submitDraft } from './service';
 
 export type FlowState = { ok?: string; error?: string; missing?: string[] } | null;
 
@@ -67,8 +70,7 @@ export async function acceptQuoteAction(_: FlowState, fd: FormData): Promise<Flo
   const r = await acceptQuote(c.id, qid.data);
   if (!r.ok) return { error: msg(t, r.code) };
   refresh(locale, oid.data);
-  revalidatePath(`/${locale}/invoices`);
-  return { ok: fill(t.accepted, { inv: r.value.invoiceNo }) };
+  return { ok: t.accepted };
 }
 
 const rejectSchema = z.object({
@@ -92,7 +94,66 @@ export async function rejectQuoteAction(_: FlowState, fd: FormData): Promise<Flo
 
 // ------------------------------------------------------------------ staff
 
-const STAFF_ROLES = ['ops'] as const;
+// Review and pricing belong to sales and customer service; operations can still move an order along.
+const SALES = ['support'] as const;
+const STAFF_ROLES = ['support', 'ops'] as const;
+
+// The customer's own steps, done by an employee on their behalf: same services and rules, recorded under the employee.
+/** The order when this employee may work on it (sales: only their own customers). */
+async function behalfOrder(st: { id: string; role: string }, id: unknown) {
+  const p = uuid.safeParse(id);
+  return p.success ? (await quotesRepo.staffDetail(p.data, ownerScope(st)))?.order ?? null : null;
+}
+
+export async function staffSubmitDraftAction(_: FlowState, fd: FormData): Promise<FlowState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, [...STAFF_ROLES]);
+  const t = dict(locale);
+  const o = await behalfOrder(st, fd.get('orderId'));
+  if (!o) return { error: t.errors.notFound };
+  const r = await submitDraft(o.customerId, o.id, fd.get('prohibitedAck') === 'on', { id: st.id, note: fill(t.behalf.sentBy, { name: st.name }) });
+  if (!r.ok) return { error: msg(t, r.code) };
+  if (r.value.missing.length) return { error: t.missingFields, missing: r.value.missing.map((k) => (t.missing as Record<string, string>)[k] ?? k) };
+  refresh(locale, o.id);
+  return { ok: t.submitted };
+}
+
+const answerSchema = z.object({
+  quoteId: z.coerce.number().int().positive(), answer: z.enum(['accept', 'reject']),
+  how: z.enum(BEHALF_CHANNELS, { message: 'how' }),
+  note: z.string().trim().max(500).optional().transform((v) => v || null),
+  reason: z.enum(REJECT_REASONS, { message: 'reason' }).optional(),
+}).superRefine((v, ctx) => {
+  if (v.answer === 'reject' && !v.reason) ctx.addIssue({ code: 'custom', path: ['reason'], message: 'reason' });
+  if (v.answer === 'reject' && v.reason === 'other' && !v.note) ctx.addIssue({ code: 'custom', path: ['note'], message: 'reasonText' });
+});
+
+/** The customer answered the quote outside the portal: how they told us is required. */
+export async function staffAnswerQuoteAction(_: FlowState, fd: FormData): Promise<FlowState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, [...SALES]);
+  const t = dict(locale);
+  const o = await behalfOrder(st, fd.get('orderId'));
+  if (!o) return { error: t.errors.notFound };
+  const p = answerSchema.safeParse({ quoteId: fd.get('quoteId'), answer: fd.get('answer'), how: fd.get('how') || undefined, note: fd.get('note') ?? undefined, reason: fd.get('reason') || undefined });
+  if (!p.success) {
+    const code = p.error.issues[0].message;
+    return { error: code === 'how' ? t.behalf.howMissing : code === 'reason' ? t.errors.reason : code === 'reasonText' ? t.errors.reasonText : t.errors.generic };
+  }
+  const v = p.data;
+  const line = fill(v.answer === 'accept' ? t.behalf.acceptedBy : t.behalf.rejectedBy, { name: st.name, how: t.behalf.channels[v.how] });
+  if (v.answer === 'accept') {
+    const r = await acceptQuote(o.customerId, v.quoteId, { id: st.id, how: v.how, note: [line, v.note].filter(Boolean).join(' — ') });
+    if (!r.ok) return { error: msg(t, r.code) };
+    refresh(locale, o.id);
+    revalidatePath(`/${locale}/staff/invoices`);
+    return { ok: fill(t.behalf.accepted, { inv: r.value.invoiceNo }) };
+  }
+  const r = await rejectQuote(o.customerId, v.quoteId, v.reason!, v.note, { id: st.id, how: v.how, note: line });
+  if (!r.ok) return { error: msg(t, r.code) };
+  refresh(locale, o.id);
+  return { ok: t.behalf.rejected };
+}
 
 export async function staffMoveAction(_: FlowState, fd: FormData): Promise<FlowState> {
   const locale = loc(fd);
@@ -103,7 +164,7 @@ export async function staffMoveAction(_: FlowState, fd: FormData): Promise<FlowS
     note: z.string().trim().max(2000).optional().transform((v) => v || null),
   }).safeParse({ orderId: fd.get('orderId'), to: fd.get('to'), note: fd.get('note') ?? undefined });
   if (!p.success) return { error: t.errors.target };
-  const r = await staffMove(st.id, p.data.orderId, p.data.to as OrderStatus, p.data.note);
+  const r = await staffMove(st, p.data.orderId, p.data.to as OrderStatus, p.data.note);
   if (!r.ok) return { error: msg(t, r.code) };
   refresh(locale, p.data.orderId);
   return { ok: p.data.to === 'completed' ? t.staff.completed : t.staff.moved };
@@ -111,11 +172,11 @@ export async function staffMoveAction(_: FlowState, fd: FormData): Promise<FlowS
 
 export async function requestInfoAction(_: FlowState, fd: FormData): Promise<FlowState> {
   const locale = loc(fd);
-  const st = await requireStaff(locale, [...STAFF_ROLES]);
+  const st = await requireStaff(locale, [...SALES]);
   const t = dict(locale);
   const p = z.object({ orderId: uuid, note: z.string().trim().min(5).max(2000) }).safeParse({ orderId: fd.get('orderId'), note: fd.get('note') ?? '' });
   if (!p.success) return { error: t.errors.note };
-  const r = await requestInfo(st.id, p.data.orderId, p.data.note);
+  const r = await requestInfo(st, p.data.orderId, p.data.note);
   if (!r.ok) return { error: msg(t, r.code) };
   refresh(locale, p.data.orderId);
   return { ok: t.staff.requested };
@@ -127,6 +188,7 @@ const quoteSchema = z.object({
   currency: z.enum(QUOTE_CURRENCIES),
   validUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   notes: z.string().trim().max(3000).optional().transform((v) => v || null),
+  discount: z.preprocess((v) => (v === '' || v == null ? 0 : v), money),
   lines: z.array(z.object({
     labelAr: z.string().trim().min(2).max(200), labelEn: z.string().trim().min(2).max(200),
     qty: z.coerce.number().finite().positive().max(1_000_000), unitPrice: money,
@@ -135,20 +197,90 @@ const quoteSchema = z.object({
 
 export async function sendQuoteAction(_: FlowState, fd: FormData): Promise<FlowState> {
   const locale = loc(fd);
-  const st = await requireStaff(locale, [...STAFF_ROLES]);
+  const st = await requireStaff(locale, [...SALES]);
   const t = dict(locale);
   let lines: unknown = [];
   try { lines = JSON.parse(String(fd.get('lines') || '[]')); } catch { /* validated below */ }
-  const p = quoteSchema.safeParse({ orderId: fd.get('orderId'), currency: fd.get('currency'), validUntil: fd.get('validUntil'), notes: fd.get('notes') ?? undefined, lines });
+  const p = quoteSchema.safeParse({ orderId: fd.get('orderId'), currency: fd.get('currency'), validUntil: fd.get('validUntil'), notes: fd.get('notes') ?? undefined, discount: fd.get('discount'), lines });
   if (!p.success) {
     const path = p.error.issues[0].path[0];
-    return { error: path === 'lines' ? (p.error.issues[0].path.length > 1 ? t.errors.line : t.errors.lines) : path === 'validUntil' ? t.errors.validUntil : t.errors.generic };
+    return { error: path === 'lines' ? (p.error.issues[0].path.length > 1 ? t.errors.line : t.errors.lines) : path === 'validUntil' ? t.errors.validUntil : path === 'discount' ? t.errors.discount : t.errors.generic };
   }
   // valid until the end of the chosen day (Riyadh time, UTC+3)
   const validUntil = new Date(`${p.data.validUntil}T23:59:59+03:00`);
   if (Number.isNaN(validUntil.getTime()) || validUntil.getTime() < Date.now()) return { error: t.errors.validUntil };
-  const r = await sendQuote(st.id, p.data.orderId, { currency: p.data.currency, validUntil, notes: p.data.notes, lines: p.data.lines });
+  const r = await sendQuote(st, p.data.orderId, { currency: p.data.currency, validUntil, notes: p.data.notes, discount: p.data.discount, lines: p.data.lines });
   if (!r.ok) return { error: msg(t, r.code) };
   refresh(locale, p.data.orderId);
-  return { ok: fill(t.staff.quoteSentOk, { v: r.value.version }) };
+  revalidatePath(`/${locale}/staff/approvals`);
+  return { ok: fill(!r.value.pending ? t.staff.quoteSentOk : r.value.price ? t.staff.pricePendingOk : t.staff.quotePendingOk, { v: r.value.version }) };
+}
+
+// ------------------------------------------------------------------ discount approval (management only)
+
+const approvalSchema = z.object({ quoteId: z.coerce.number().int().positive(), note: z.string().trim().max(1000).optional().transform((v) => v || null) });
+
+async function approval(fd: FormData, decide: typeof approveQuote | typeof rejectApproval, okKey: 'approvedOk' | 'rejectedOk'): Promise<FlowState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, []); // no role listed: only admin passes
+  const t = dict(locale);
+  const p = approvalSchema.safeParse({ quoteId: fd.get('quoteId'), note: fd.get('note') ?? undefined });
+  if (!p.success) return { error: t.errors.generic };
+  const r = await decide(st, p.data.quoteId, p.data.note);
+  if (!r.ok) return { error: msg(t, r.code) };
+  refresh(locale, r.value.orderId);
+  revalidatePath(`/${locale}/staff/approvals`);
+  return { ok: okKey === 'rejectedOk' && 'price' in r.value && r.value.price ? t.approvals.priceRejectedOk : t.approvals[okKey] };
+}
+
+export async function approveQuoteAction(_: FlowState, fd: FormData): Promise<FlowState> {
+  return approval(fd, approveQuote, 'approvedOk');
+}
+
+export async function rejectApprovalAction(_: FlowState, fd: FormData): Promise<FlowState> {
+  return approval(fd, rejectApproval, 'rejectedOk');
+}
+
+// ------------------------------------------------------------------ credit sale
+
+const creditSchema = z.object({ orderId: uuid, reason: z.string().trim().min(5).max(1000), days: z.coerce.number().int().min(1).max(365) });
+
+export async function requestCreditAction(_: FlowState, fd: FormData): Promise<FlowState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, [...SALES]);
+  const t = dict(locale);
+  const p = creditSchema.safeParse({ orderId: fd.get('orderId'), reason: fd.get('reason') ?? '', days: fd.get('days') });
+  if (!p.success) return { error: p.error.issues[0].path[0] === 'days' ? t.errors.creditDays : t.errors.note };
+  const r = await requestCreditSale(st, p.data.orderId, p.data.reason, p.data.days);
+  if (!r.ok) return { error: msg(t, r.code) };
+  if (r.value.approved) await openShipmentIfReady(p.data.orderId);
+  refresh(locale, p.data.orderId);
+  revalidatePath(`/${locale}/staff/approvals`);
+  revalidatePath(`/${locale}/staff`, 'layout'); // the approvals badge
+  return { ok: r.value.approved ? t.credit.approvedOk : t.credit.requestedOk };
+}
+
+const creditDecision = z.object({ id: uuid, note: z.string().trim().max(1000).optional().transform((v) => v || null) });
+
+async function creditDecide(fd: FormData, approve: boolean): Promise<FlowState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, []); // no role listed: only admin passes
+  const t = dict(locale);
+  const p = creditDecision.safeParse({ id: fd.get('id'), note: fd.get('note') ?? undefined });
+  if (!p.success) return { error: t.errors.generic };
+  const r = await decideCreditSale(st, p.data.id, approve, p.data.note);
+  if (!r.ok) return { error: msg(t, r.code) };
+  if (approve) await openShipmentIfReady(r.value.orderId);
+  refresh(locale, r.value.orderId);
+  revalidatePath(`/${locale}/staff/approvals`);
+  revalidatePath(`/${locale}/staff`, 'layout');
+  return { ok: approve ? t.credit.approvedOk : t.credit.rejectedOk };
+}
+
+export async function approveCreditAction(_: FlowState, fd: FormData): Promise<FlowState> {
+  return creditDecide(fd, true);
+}
+
+export async function rejectCreditAction(_: FlowState, fd: FormData): Promise<FlowState> {
+  return creditDecide(fd, false);
 }

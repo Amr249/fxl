@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Alert, Choice, Field, FormSection, Input, Select, Textarea } from '@/ui';
 import { SubmitButton, useFormAction } from '@/ui/client';
 import { addEventAction, createShipmentAction, type ShipmentFormState } from './actions';
@@ -11,14 +12,28 @@ function Feedback({ state }: { state: ShipmentFormState }) {
   return state.error ? <Alert tone="danger">{state.error}</Alert> : state.ok ? <Alert tone="success">{state.ok}</Alert> : null;
 }
 
-export function CreateShipmentForm({ locale, orderId, defaultMode }: { locale: string; orderId: string; defaultMode?: string | null }) {
+/** `stages`: the stage names the owner chose (statuses.ts stageLabels); the built-in names when left out. */
+export function CreateShipmentForm({ locale, orderId, defaultMode, stages }: { locale: string; orderId: string; defaultMode?: string | null; stages?: Record<string, string> }) {
   const t = dict(locale);
+  const names: Record<string, string> = stages ?? t.stages;
   const [state, onSubmit, pending] = useFormAction(createShipmentAction, null);
   if (state?.ok) return <Alert tone="success">{state.ok}</Alert>;
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="orderId" value={orderId} />
+      <ShipmentFields locale={locale} defaultMode={defaultMode} names={names} />
+      <Feedback state={state} />
+      <div><SubmitButton pending={pending} icon="plus">{t.staff.create}</SubmitButton></div>
+    </form>
+  );
+}
+
+/** The shipment's own fields (mode, carrier, numbers, dates, first status), shared with the staff "new shipment" flow. */
+export function ShipmentFields({ locale, defaultMode, names }: { locale: string; defaultMode?: string | null; names: Record<string, string> }) {
+  const t = dict(locale);
+  return (
+    <>
       <FormSection title={t.mode}>
         <Choice name="mode" cols={3} defaultValue={defaultMode ?? 'sea'} options={SHIPMENT_MODES.map((m) => ({ value: m, label: t.modes[m], icon: MODE_ICON[m] }))} />
       </FormSection>
@@ -36,33 +51,45 @@ export function CreateShipmentForm({ locale, orderId, defaultMode }: { locale: s
       <FormSection title={t.staff.firstStage}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t.staff.stage}>
-            <Select name="stage" defaultValue="picked_up">{SHIPMENT_STAGES.map((s) => <option key={s} value={s}>{t.stages[s]}</option>)}</Select>
+            <Select name="stage" defaultValue="awaiting">{SHIPMENT_STAGES.map((s) => <option key={s} value={s}>{names[s] ?? s}</option>)}</Select>
           </Field>
           <Field label={t.staff.firstLocation} hint={t.staff.locationHint} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="location" maxLength={160} /></Field>
         </div>
       </FormSection>
-      <Feedback state={state} />
-      <div><SubmitButton pending={pending} icon="plus">{t.staff.create}</SubmitButton></div>
-    </form>
+    </>
   );
 }
 
-export function AddEventForm({ locale, shipmentId, currentStage, now }: { locale: string; shipmentId: number; currentStage: string; now: string }) {
+/** `statuses`: the owner's active custom statuses; the ones under the chosen stage are offered as a finer label for the update. */
+export function AddEventForm({ locale, shipmentId, currentStage, now, stages, statuses = [] }: {
+  locale: string; shipmentId: number; currentStage: string; now: string; stages?: Record<string, string>; statuses?: { id: number; stage: string; label: string }[];
+}) {
   const t = dict(locale);
+  const names: Record<string, string> = stages ?? t.stages;
   const [state, onSubmit, pending] = useFormAction(addEventAction, null);
-  const next = SHIPMENT_STAGES[Math.min(stageIndex(currentStage) + 1, SHIPMENT_STAGES.length - 1)] ?? 'picked_up';
+  const next = SHIPMENT_STAGES[Math.min(stageIndex(currentStage) + 1, SHIPMENT_STAGES.length - 1)] ?? 'awaiting';
+  const [stage, setStage] = useState<string>(next);
+  const offered = statuses.filter((x) => x.stage === stage);
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="shipmentId" value={shipmentId} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <Field label={t.staff.stage}>
-          <Select name="stage" defaultValue={next} key={currentStage}>{SHIPMENT_STAGES.map((s) => <option key={s} value={s}>{t.stages[s]}</option>)}</Select>
+          <Select name="stage" value={stage} onChange={(e) => setStage(e.target.value)}>{SHIPMENT_STAGES.map((s) => <option key={s} value={s}>{names[s] ?? s}</option>)}</Select>
         </Field>
         <Field label={t.staff.time}>
           <Input type="datetime-local" name="occurredAt" defaultValue={now} max={now} required dir="ltr" />
         </Field>
       </div>
+      {offered.length > 0 && (
+        <Field label={t.staff.status} optional={locale === 'en' ? 'optional' : 'اختياري'}>
+          <Select name="statusId" defaultValue="" key={stage}>
+            <option value="">{t.staff.statusNone}</option>
+            {offered.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+          </Select>
+        </Field>
+      )}
       <Field label={t.staff.location} hint={t.staff.locationHint} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="location" maxLength={160} /></Field>
       <Field label={t.staff.note} optional={locale === 'en' ? 'optional' : 'اختياري'}><Textarea name="note" maxLength={1000} className="min-h-20" /></Field>
       <Feedback state={state} />

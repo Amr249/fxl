@@ -12,7 +12,9 @@ export const STAFF_TICKET_COOKIE = 'fxl_staff_otp';
 const HOURS = 12;
 const cookieBase = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/' };
 
-export type StaffRole = 'admin' | 'ops' | 'finance' | 'support';
+export type StaffRole = 'admin' | 'ops' | 'finance' | 'support' | 'pricing';
+/** The price updater's own dashboard, outside the console: the only place a `pricing` user reaches. */
+export const PRICING_DESK = 'staff/pricing-desk';
 export type Staff = typeof s.staffUsers.$inferSelect;
 
 export async function startStaffSession(staffId: string, ctx: { ip: string; userAgent: string | null }) {
@@ -39,10 +41,24 @@ export const currentStaff = cache(async (): Promise<Staff | null> => {
   return r.staff;
 });
 
-/** Use at the top of every staff page and action. Admin passes every role check. */
+/**
+ * For routes that authorise by hand instead of `requireStaff` (file download and upload, the assistant, the invoice print page):
+ * the signed-in staff user, except the price updater, who has no business outside the pricing desk and counts as signed out there.
+ */
+export const consoleStaff = async (): Promise<Staff | null> => {
+  const st = await currentStaff();
+  return st && st.role !== 'pricing' ? st : null;
+};
+
+/**
+ * Use at the top of every staff page and action. Admin passes every role check.
+ * The price updater (role `pricing`) is locked to the pricing desk here, centrally: whatever page or action is asked for,
+ * unless it names 'pricing' in `roles` (the desk and the price board's own actions), the answer is a move to the desk.
+ */
 export async function requireStaff(locale: string, roles?: StaffRole[]): Promise<Staff> {
   const st = await currentStaff();
   if (!st) redirect(`/api/auth/expired?as=staff&locale=${locale}`);
+  if (st.role === 'pricing' && !roles?.includes('pricing')) redirect(`/${locale}/${PRICING_DESK}`);
   if (roles && st.role !== 'admin' && !roles.includes(st.role as StaffRole)) redirect(`/${locale}/staff`);
   return st;
 }
@@ -57,7 +73,21 @@ export async function endStaffSession() {
   jar.delete(STAFF_COOKIE);
 }
 
-export const STAFF_ROLES: StaffRole[] = ['admin', 'ops', 'finance', 'support'];
+export const STAFF_ROLES: StaffRole[] = ['admin', 'ops', 'finance', 'support', 'pricing'];
+
+// The four panels. support = sales and customer service, ops = operations and shipping, finance = accountant, admin = management.
+// pricing = the price updater: no panel at all, only the pricing desk.
+export type StaffArea = 'orders' | 'shipments' | 'warehouse' | 'invoices' | 'payments' | 'tickets' | 'claims' | 'customers';
+const AREAS: Record<Exclude<StaffRole, 'admin'>, StaffArea[]> = {
+  support: ['orders', 'invoices', 'customers', 'tickets', 'claims'],
+  ops: ['orders', 'shipments', 'warehouse', 'invoices', 'claims'],
+  finance: ['invoices', 'payments', 'claims', 'shipments', 'warehouse'], // shipments, containers and the warehouse: view only
+  pricing: [],
+};
+/** What a role has in its menu and on its home page. Admin has everything. */
+export const canSee = (role: string, area: StaffArea) => role === 'admin' || (AREAS[role as keyof typeof AREAS] ?? []).includes(area);
+/** Who changes shipments, containers and warehouse goods: operations and management. The accountant only views them. */
+export const runsOps = (role: string) => role === 'admin' || role === 'ops';
 
 /** OTP ticket for the staff sign-in (separate cookie from the customer one). */
 export async function setStaffTicket(id: string) {

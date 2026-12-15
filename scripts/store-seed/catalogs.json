@@ -1,0 +1,3951 @@
+{
+ "categories": [
+  {
+   "slug": "doors-windows",
+   "sort": 30,
+   "name": {
+    "ar": "الأبواب والنوافذ",
+    "en": "Doors and windows",
+    "zh": "门窗"
+   }
+  },
+  {
+   "slug": "kitchens-wardrobes",
+   "sort": 40,
+   "name": {
+    "ar": "المطابخ والخزائن",
+    "en": "Kitchens and wardrobes",
+    "zh": "橱柜衣柜"
+   }
+  },
+  {
+   "slug": "flooring-stairs",
+   "sort": 50,
+   "name": {
+    "ar": "الأرضيات الخشبية والسلالم",
+    "en": "Wooden flooring and staircases",
+    "zh": "木地板与楼梯"
+   }
+  },
+  {
+   "slug": "lighting",
+   "sort": 60,
+   "name": {
+    "ar": "الإضاءة",
+    "en": "Lighting",
+    "zh": "灯饰照明"
+   }
+  },
+  {
+   "slug": "stone",
+   "sort": 70,
+   "name": {
+    "ar": "الرخام والحجر",
+    "en": "Stone",
+    "zh": "石材"
+   }
+  },
+  {
+   "slug": "furniture",
+   "sort": 80,
+   "name": {
+    "ar": "الأثاث",
+    "en": "Furniture",
+    "zh": "家具"
+   }
+  },
+  {
+   "slug": "ceramic-tiles",
+   "sort": 90,
+   "name": {
+    "ar": "السيراميك والبلاط",
+    "en": "Ceramic tiles",
+    "zh": "瓷砖"
+   }
+  },
+  {
+   "slug": "sanitary-ware",
+   "sort": 100,
+   "name": {
+    "ar": "الأدوات الصحية",
+    "en": "Sanitary ware",
+    "zh": "卫浴洁具"
+   }
+  },
+  {
+   "slug": "furnishings",
+   "sort": 110,
+   "name": {
+    "ar": "المفروشات والديكور",
+    "en": "Furnishings and decor",
+    "zh": "软装饰材"
+   }
+  },
+  {
+   "slug": "appliances",
+   "sort": 120,
+   "name": {
+    "ar": "الأجهزة والتجهيزات",
+    "en": "Appliances and equipment",
+    "zh": "电器与设备"
+   }
+  },
+  {
+   "slug": "metal-glass",
+   "sort": 130,
+   "name": {
+    "ar": "المعادن والزجاج",
+    "en": "Metal and glass",
+    "zh": "金属与玻璃"
+   }
+  }
+ ],
+ "products": [
+  {
+   "slug": "doors-windows-skylight",
+   "category": "doors-windows",
+   "name": {
+    "ar": "نوافذ سقفية (سكاي لايت)",
+    "en": "Roof skylight windows",
+    "zh": "屋顶天窗"
+   },
+   "summary": {
+    "ar": "نوافذ سقفية بإطارات ألمنيوم وخشب وألمنيوم، منها المحورية والعلوية الفتح والكهربائية.",
+    "en": "Roof skylights in aluminium-wood and aluminium alloy frames, including centre-pivot, top-hung and electric models."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-skylight.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 10,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Skylight catalog.pdf»\nhttps://drive.google.com/file/d/1-XgeRuo4DVavR7XEx25546Gb6iUuCKt9/view\nالغلاف: brand (header names a brand in Chinese (派斯特) above skylight models)"
+  },
+  {
+   "slug": "doors-windows-french-door",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب فرنسية",
+    "en": "French doors",
+    "zh": "法式门"
+   },
+   "summary": {
+    "ar": "أبواب فرنسية مزدوجة بحشوات وفتحات زجاجية.",
+    "en": "French-style double doors with panels and glazed lites."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-french-door.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 11,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «French door catalog-George.pdf»\nhttps://drive.google.com/file/d/1L5mgabW813N4lDUlkCHrJevATvF9llNT/view\nالغلاف: clean (photo of a double door only, no text)"
+  },
+  {
+   "slug": "doors-windows-iron-single-door",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب حديد مفردة",
+    "en": "Single iron doors",
+    "zh": "单开铁艺门"
+   },
+   "summary": {
+    "ar": "أبواب مداخل مفردة من الحديد المشغول مع زجاج، بتصاميم مستقيمة ومقوسة.",
+    "en": "Single wrought-iron entry doors with glass, in straight and arched designs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-iron-single-door.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 12,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «iron single door.pdf»\nhttps://drive.google.com/file/d/1Xe5h-jIDMu9WMH4xDiFAuLVjSakgVLjd/view\nالغلاف: clean (door photos with model codes only)"
+  },
+  {
+   "slug": "doors-windows-main-door",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب المداخل الرئيسية",
+    "en": "Main entrance doors",
+    "zh": "入户大门"
+   },
+   "summary": {
+    "ar": "أبواب مداخل رئيسية تشمل مجموعات فاخرة وعصرية وأبواب نحاسية مع الأقفال والإطارات.",
+    "en": "Main entrance doors covering luxury and modern series, copper-finish doors, plus locks and frames."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-main-door.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 13,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Main Door Catalog.pdf»\nhttps://drive.google.com/file/d/1WSxXGZcPM_PTl3nssy3DZAusWTY6fEl_/view\nالغلاف: clean (contents page with series names, no company or contacts)"
+  },
+  {
+   "slug": "doors-windows-wooden-metal-door",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب خشبية ومعدنية",
+    "en": "Wooden and metal doors",
+    "zh": "木门与金属门"
+   },
+   "summary": {
+    "ar": "تشكيلة أبواب خشبية ومعدنية للاستخدام السكني.",
+    "en": "A range of wooden and metal doors for residential use."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-wooden-metal-door.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 14,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «wooden&Metal door catalog.pdf»\nhttps://drive.google.com/file/d/1SPVuLkJR1iwwFlTBHIZHcJDJ08u5O18T/view\nالغلاف: clean (interior photo of glazed doors and windows, no text)"
+  },
+  {
+   "slug": "doors-windows-carbon-crystal-door-3-meter",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب كربون كريستال (ارتفاع 3 أمتار)",
+    "en": "Carbon crystal doors (3-metre height)",
+    "zh": "碳晶门（3米高）"
+   },
+   "summary": {
+    "ar": "أبواب داخلية من ألواح الكربون كريستال بارتفاع يصل إلى 3 أمتار وبألوان متعددة.",
+    "en": "Interior carbon crystal panel doors in tall 3-metre format, in several colours."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-carbon-crystal-door-3-meter.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 15,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Carbon Crystal Door Catalog(3 meter).pdf»\nhttps://drive.google.com/file/d/1PvAyKLd_C2sMq2_t-cKcHFKo_GinQpAS/view\nالغلاف: clean (door models with codes and colour names only)"
+  },
+  {
+   "slug": "doors-windows-pivot-doors",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب محورية",
+    "en": "Pivot doors",
+    "zh": "偏轴门"
+   },
+   "summary": {
+    "ar": "أبواب مداخل تفتح على محور دوران.",
+    "en": "Entrance doors that open on a pivot hinge."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 16,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Pivot Doors.pdf»\nhttps://drive.google.com/file/d/1FIEJ8-YIJRYmv_wCXDP4ZUPkxv4PqgUX/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "doors-windows-wooden-door",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب خشبية",
+    "en": "Wooden doors",
+    "zh": "木门"
+   },
+   "summary": {
+    "ar": "تشكيلة أبواب خشبية.",
+    "en": "A range of wooden doors."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 17,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Wooden door catalog.pdf»\nhttps://drive.google.com/file/d/1gOb6MuCOLl7a59PxBugKngGIT-H_SFrb/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "doors-windows-iron-gate",
+   "category": "doors-windows",
+   "name": {
+    "ar": "بوابات حديد",
+    "en": "Iron gates",
+    "zh": "铁艺大门"
+   },
+   "summary": {
+    "ar": "بوابات خارجية من الحديد المشغول للفلل والأسوار.",
+    "en": "Wrought-iron exterior gates for villas and boundary walls."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-iron-gate.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 18,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Iron gate.pdf»\nhttps://drive.google.com/file/d/1b10NicmSOfJWAeRDrEqBjiKbxPk3XZEs/view\nالغلاف: brand (George Door logo top-right)"
+  },
+  {
+   "slug": "doors-windows-aluminum-security-door",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب أمان ألمنيوم",
+    "en": "Aluminium security doors",
+    "zh": "铝制防盗门"
+   },
+   "summary": {
+    "ar": "أبواب أمان للمداخل بتصاميم عصرية بسيطة وألوان حسب الطلب.",
+    "en": "Security entrance doors in modern minimalist designs with customisable colours."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-aluminum-security-door.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 19,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Aluminum Security Door Catalog.pdf»\nhttps://drive.google.com/file/d/1ywxTAhixkcwR52E07sNhtgpkY3_0RBBW/view\nالغلاف: clean (door model page with code and specs, no company name)"
+  },
+  {
+   "slug": "doors-windows-carbon-crystal-door",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب كربون كريستال",
+    "en": "Carbon crystal doors",
+    "zh": "碳晶门"
+   },
+   "summary": {
+    "ar": "أبواب داخلية بتصميم عصري بسيط من ألواح الكربون.",
+    "en": "Interior doors in a modern minimalist style made with carbon panels."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-carbon-crystal-door.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 20,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Carbon Crystal Door Catalog.pdf»\nhttps://drive.google.com/file/d/1LSfWilz4OGM50TSNKye-FdvlNafjBykm/view\nالغلاف: brand (cover title carries series/brand name (新视界 New Vision))"
+  },
+  {
+   "slug": "doors-windows-aluminum-window-and-door",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب ونوافذ ألمنيوم",
+    "en": "Aluminium windows and doors",
+    "zh": "铝合金门窗"
+   },
+   "summary": {
+    "ar": "تشكيلة أبواب ونوافذ من الألمنيوم.",
+    "en": "A range of aluminium windows and doors."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 21,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Aluminum window and door catalog.pdf»\nhttps://drive.google.com/file/d/1oPOnyh4u20s8_wbG1YgO8eH8sBOC3nZH/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "doors-windows-aluminum-gate",
+   "category": "doors-windows",
+   "name": {
+    "ar": "بوابات ألمنيوم",
+    "en": "Aluminium gates",
+    "zh": "铝艺大门"
+   },
+   "summary": {
+    "ar": "بوابات فناء وفلل من الألمنيوم بتصاميم كلاسيكية وعصرية.",
+    "en": "Aluminium courtyard and villa gates in classic and modern designs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 22,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George Aluminum Gate Catalog.pdf»\nhttps://drive.google.com/file/d/1ey4YmnWMcFImFoiCz-zonwZs9BQhTBvS/view\nالغلاف: sensitive (price list with factory name and address, price per model)"
+  },
+  {
+   "slug": "doors-windows-pvc-upvc-windows",
+   "category": "doors-windows",
+   "name": {
+    "ar": "نوافذ PVC / UPVC",
+    "en": "PVC / UPVC windows",
+    "zh": "PVC/UPVC塑钢窗"
+   },
+   "summary": {
+    "ar": "نوافذ PVC و UPVC منها نماذج بتقسيمات شبكية داخل الزجاج.",
+    "en": "PVC and UPVC windows, including models with grille designs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-pvc-upvc-windows.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 23,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «pvc UPVC windows catalog.pdf»\nhttps://drive.google.com/file/d/1LiNSirNJWzD0k2vdzLja4Hh-FOYkHtUd/view\nالغلاف: clean (factory photos of windows, caption only)"
+  },
+  {
+   "slug": "doors-windows-curtain-wall",
+   "category": "doors-windows",
+   "name": {
+    "ar": "واجهات زجاجية (كرتن وول)",
+    "en": "Curtain wall systems",
+    "zh": "幕墙系统"
+   },
+   "summary": {
+    "ar": "أنظمة واجهات زجاجية بقطاعات ألمنيوم للمباني.",
+    "en": "Glass curtain wall systems with aluminium profiles for building facades."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-curtain-wall.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 24,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Curtain Wall Catalog.pdf»\nhttps://drive.google.com/file/d/187ZcOB6QINzdtx4eylx3mwJq8DPl2zcB/view\nالغلاف: brand (spec table names a third-party hardware brand (KIN LONG); no supplier name or contacts)"
+  },
+  {
+   "slug": "doors-windows-wpc",
+   "category": "doors-windows",
+   "name": {
+    "ar": "أبواب WPC",
+    "en": "WPC doors",
+    "zh": "木塑门"
+   },
+   "summary": {
+    "ar": "أبواب من مركب الخشب والبلاستيك (WPC) بضلفة واحدة وضلفتين.",
+    "en": "Wood-plastic composite (WPC) doors in single and double leaf designs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/doors-windows-wpc.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 25,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «WPC CATALOG.pdf»\nhttps://drive.google.com/file/d/12C3OgG4OaZ0fIfHoHpeS61cYzf9pmdfZ/view\nالغلاف: brand (brand name header (HANSHENG ZUNMEN) above door models)"
+  },
+  {
+   "slug": "kitchens-wardrobes-office",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "أثاث وخزائن مكتبية",
+    "en": "Office furniture and cabinets",
+    "zh": "办公家具与柜体"
+   },
+   "summary": {
+    "ar": "تشكيلة أثاث وخزائن للمكاتب.",
+    "en": "A range of furniture and cabinetry for offices."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 26,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Office Catalog.pdf»\nhttps://drive.google.com/file/d/1T74G_v3cJKLgcB0-PfOmyCuIdqbkSTuj/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "kitchens-wardrobes-modern-wardrobe",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "خزائن ملابس مودرن",
+    "en": "Modern wardrobes",
+    "zh": "现代衣柜"
+   },
+   "summary": {
+    "ar": "خزائن ملابس وغرف ملابس بتصميم عصري، منها بأبواب زجاجية وإضاءة داخلية.",
+    "en": "Modern wardrobes and walk-in closets, including glass-door units with interior lighting."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/kitchens-wardrobes-modern-wardrobe.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 27,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Catalog-Modern wardrobe.pdf»\nhttps://drive.google.com/file/d/123W1s4Red0QyfWSXRS1cYEl5VQtgZGoj/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "kitchens-wardrobes-tv-cabinet",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "خزائن ووحدات تلفزيون",
+    "en": "TV cabinets",
+    "zh": "电视柜"
+   },
+   "summary": {
+    "ar": "وحدات وخزائن تلفزيون لغرف المعيشة.",
+    "en": "TV cabinets and wall units for living rooms."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 28,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George TV Cabinet Catalog.pdf»\nhttps://drive.google.com/file/d/1mnsNVc3Z623rD-q6V6vNMhk84gCqQhHB/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "kitchens-wardrobes-pantry",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "خزائن مؤن (بانتري)",
+    "en": "Pantry cabinets",
+    "zh": "食品储藏柜"
+   },
+   "summary": {
+    "ar": "خزائن تخزين للمؤن والمطابخ.",
+    "en": "Pantry storage cabinets for kitchens."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 29,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Pantry.pdf»\nhttps://drive.google.com/file/d/1DFoOrP0DHHokB7X3mGItE8JwJVXQpAir/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "kitchens-wardrobes-modern-kitchen-2",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "مطابخ مودرن (المجموعة 2)",
+    "en": "Modern kitchens (collection 2)",
+    "zh": "现代橱柜（系列二）"
+   },
+   "summary": {
+    "ar": "مجموعة ثانية من خزائن المطابخ بتصميم عصري.",
+    "en": "A second collection of modern-style kitchen cabinets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 30,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Catalog-Modern kitchen-2.pdf»\nhttps://drive.google.com/file/d/1qt5Mu-aEAts3UbaIyMC_4SXcV1ZO5Ss5/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "kitchens-wardrobes-modern-kitchen",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "مطابخ مودرن (المجموعة 1)",
+    "en": "Modern kitchens (collection 1)",
+    "zh": "现代橱柜（系列一）"
+   },
+   "summary": {
+    "ar": "خزائن مطابخ بتصميم عصري.",
+    "en": "Modern-style kitchen cabinets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 31,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Catalog-Modern kitchen.pdf»\nhttps://drive.google.com/file/d/1CzUX__0XAGmg7LtSVvtWy8Pfl3lV2UJl/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "kitchens-wardrobes-classcial-kitchen",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "مطابخ كلاسيك",
+    "en": "Classic kitchens",
+    "zh": "古典橱柜"
+   },
+   "summary": {
+    "ar": "خزائن مطابخ بتصميم كلاسيكي.",
+    "en": "Classic-style kitchen cabinets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 32,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Classcial Kitchen Catalog.pdf»\nhttps://drive.google.com/file/d/1kosRRlSL2nZWVCUeXqqL1gZ774S7sKRG/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "kitchens-wardrobes-laundry",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "خزائن غرف الغسيل",
+    "en": "Laundry room cabinets",
+    "zh": "洗衣房柜"
+   },
+   "summary": {
+    "ar": "خزائن لغرف الغسيل مع أماكن مدمجة للغسالات.",
+    "en": "Laundry room cabinetry with built-in space for washing machines."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/kitchens-wardrobes-laundry.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 33,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Laundry Catalog.pdf»\nhttps://drive.google.com/file/d/1b8aWpTmpXCvvp00pMDzS749_E7YsC4XU/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "kitchens-wardrobes-entrance-cabinet",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "خزائن المداخل",
+    "en": "Entrance cabinets",
+    "zh": "玄关柜"
+   },
+   "summary": {
+    "ar": "خزائن ووحدات تخزين لمداخل المنازل.",
+    "en": "Cabinets and storage units for home entrances."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/kitchens-wardrobes-entrance-cabinet.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 34,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Entrance Cabinet Catalog.pdf»\nhttps://drive.google.com/file/d/1g8r1QVoh090s95etarToJj41m_nbVFZx/view\nالغلاف: brand (George logo top-left)"
+  },
+  {
+   "slug": "kitchens-wardrobes-outdoor-kitchen",
+   "category": "kitchens-wardrobes",
+   "name": {
+    "ar": "مطابخ خارجية",
+    "en": "Outdoor kitchens",
+    "zh": "户外厨房"
+   },
+   "summary": {
+    "ar": "مطابخ خارجية بخزائن وحوض ومكان للشواية.",
+    "en": "Outdoor kitchens with cabinets, sink and space for a grill."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/kitchens-wardrobes-outdoor-kitchen.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 35,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Outdoor Kitchen Catalog.pdf»\nhttps://drive.google.com/file/d/1Nl1U4eOLJLzF8QblGOrsk3Lr0NMV2hqU/view\nالغلاف: brand (George logo top-left)"
+  },
+  {
+   "slug": "flooring-stairs-rubber-flooring",
+   "category": "flooring-stairs",
+   "name": {
+    "ar": "أرضيات مطاطية",
+    "en": "Rubber flooring",
+    "zh": "橡胶地板"
+   },
+   "summary": {
+    "ar": "تشكيلة أرضيات مطاطية.",
+    "en": "A range of rubber flooring."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 36,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George Rubber Flooring.pdf»\nhttps://drive.google.com/file/d/1fQDWFhh6mfmuxS-qK3c0JuqYsMYJ2SYL/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "flooring-stairs-lvt-flooring",
+   "category": "flooring-stairs",
+   "name": {
+    "ar": "أرضيات فينيل LVT",
+    "en": "LVT vinyl flooring",
+    "zh": "LVT地板"
+   },
+   "summary": {
+    "ar": "تشكيلة أرضيات فينيل فاخرة (LVT).",
+    "en": "A range of luxury vinyl tile (LVT) flooring."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 37,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 lvt flooring.pdf»\nhttps://drive.google.com/file/d/1AkPwFE0O2mk4iYN_Z7ECKoW0o4GH3Bpr/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "flooring-stairs-engineered-wood-flooring",
+   "category": "flooring-stairs",
+   "name": {
+    "ar": "أرضيات خشب هندسي",
+    "en": "Engineered wood flooring",
+    "zh": "实木复合地板"
+   },
+   "summary": {
+    "ar": "أرضيات من الخشب الهندسي، منها نمط عظم السمكة.",
+    "en": "Engineered wood flooring, including herringbone layouts."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/flooring-stairs-engineered-wood-flooring.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 38,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George engineered wood flooring catalog.pdf»\nhttps://drive.google.com/file/d/1Add9-fB5gSuU6hz8LeVaP_xVVYc3I6Ww/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "flooring-stairs-staircase",
+   "category": "flooring-stairs",
+   "name": {
+    "ar": "سلالم ودرج",
+    "en": "Staircases",
+    "zh": "楼梯"
+   },
+   "summary": {
+    "ar": "سلالم داخلية بتصاميم عصرية مع درابزين.",
+    "en": "Interior staircases in modern designs with railings."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 39,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «staircase catalogue 2026.pdf»\nhttps://drive.google.com/file/d/1U7rmjKb3cGreLqK1sOKqllkGVyTuNdW1/view\nالغلاف: sensitive (George Group logo with website and address on back cover)"
+  },
+  {
+   "slug": "flooring-stairs-glass-balustrade",
+   "category": "flooring-stairs",
+   "name": {
+    "ar": "درابزين زجاجي",
+    "en": "Glass balustrades",
+    "zh": "玻璃栏杆"
+   },
+   "summary": {
+    "ar": "درابزين زجاجي للشرفات والتراسات والسلالم.",
+    "en": "Glass balustrades for balconies, terraces and stairs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 40,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George glass balustrade.pdf»\nhttps://drive.google.com/file/d/1ADWbjYmlaRxDtz8dHMt1Qi7ntj0Y2bWs/view\nالغلاف: sensitive (George Group logo with website and address on back cover)"
+  },
+  {
+   "slug": "flooring-stairs-solid-wood-flooring",
+   "category": "flooring-stairs",
+   "name": {
+    "ar": "أرضيات خشب طبيعي",
+    "en": "Solid wood flooring",
+    "zh": "实木地板"
+   },
+   "summary": {
+    "ar": "أرضيات من الخشب الطبيعي الصلب.",
+    "en": "Solid wood flooring."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/flooring-stairs-solid-wood-flooring.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 41,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George Solid Wood Flooring.pdf»\nhttps://drive.google.com/file/d/15rO20aAVcqtV7OnfyIGSohjgpYEnPQHl/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "flooring-stairs-aluminum-fence",
+   "category": "flooring-stairs",
+   "name": {
+    "ar": "أسوار ألمنيوم",
+    "en": "Aluminium fences",
+    "zh": "铝艺围栏"
+   },
+   "summary": {
+    "ar": "أسوار وسياج من الألمنيوم للفلل والحدائق بتصاميم متعددة.",
+    "en": "Aluminium fencing for villas and gardens in a variety of designs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/flooring-stairs-aluminum-fence.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 42,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George aluminum fence.pdf»\nhttps://drive.google.com/file/d/11WPrlbylP2Kug0IYFZgVj3An0y1f9_lJ/view\nالغلاف: clean (fence models with codes only)"
+  },
+  {
+   "slug": "flooring-stairs-spc-flooring",
+   "category": "flooring-stairs",
+   "name": {
+    "ar": "أرضيات SPC",
+    "en": "SPC flooring",
+    "zh": "SPC石塑地板"
+   },
+   "summary": {
+    "ar": "أرضيات SPC بمظهر الخشب.",
+    "en": "SPC flooring with a wood-look finish."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/flooring-stairs-spc-flooring.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 43,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George SPC Flooring.pdf»\nhttps://drive.google.com/file/d/14jT0W0Sj030JG0uRJWoHJ5j9K2XGxEl3/view\nالغلاف: brand (large George logo at bottom)"
+  },
+  {
+   "slug": "lighting-lighting",
+   "category": "lighting",
+   "name": {
+    "ar": "الإضاءة – التشكيلة الكاملة",
+    "en": "Lighting – full range",
+    "zh": "灯饰全系列"
+   },
+   "summary": {
+    "ar": "التشكيلة العامة لمنتجات الإضاءة الداخلية والخارجية.",
+    "en": "The general range of indoor and outdoor lighting products."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-lighting.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 5,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Lighting catalog（灯饰总图册）.pdf»\nhttps://drive.google.com/file/d/1JEnx8Q_8ds3LV_N5Of6b8DXksScbDpR6/view\nالغلاف: clean (title and generic slogan with small emblem, no company name or contacts)"
+  },
+  {
+   "slug": "lighting-fan-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "مراوح سقف بإضاءة",
+    "en": "Ceiling fan lights",
+    "zh": "风扇灯"
+   },
+   "summary": {
+    "ar": "مراوح سقف مزودة بإضاءة.",
+    "en": "Ceiling fans with integrated lights."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 45,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Fan lamp catalog（风扇灯）.pdf»\nhttps://drive.google.com/file/d/1WjnAjf_a6NdUV4eNtPSBG1Q8CdeXWRVI/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand (does not show fan lamps))"
+  },
+  {
+   "slug": "lighting-children-s-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة غرف الأطفال",
+    "en": "Children's room lights",
+    "zh": "儿童灯具"
+   },
+   "summary": {
+    "ar": "وحدات إضاءة لغرف الأطفال.",
+    "en": "Light fittings for children's rooms."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 46,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Children's lamp catalog（儿童灯具）.pdf»\nhttps://drive.google.com/file/d/1l3l7Xt-eKDIpvyOnA1ss8uqit9xvHlBx/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand (does not show children's lamps))"
+  },
+  {
+   "slug": "lighting-mirror-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة المرايا",
+    "en": "Mirror lights",
+    "zh": "镜前灯"
+   },
+   "summary": {
+    "ar": "وحدات إضاءة تركب فوق المرايا.",
+    "en": "Light fittings for mounting at mirrors."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 47,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Mirror lamp catalog(镜灯）.pdf»\nhttps://drive.google.com/file/d/1k_3cdsnQJx54-jKxCVJ4D7RZR4WNC9N7/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand (does not show mirror lamps))"
+  },
+  {
+   "slug": "lighting-table-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "أباجورات طاولة",
+    "en": "Table lamps",
+    "zh": "台灯"
+   },
+   "summary": {
+    "ar": "تشكيلة أباجورات ومصابيح طاولة.",
+    "en": "A range of table lamps."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 48,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Table lamp catalog（台灯）.pdf»\nhttps://drive.google.com/file/d/1z5JlxPdpwgy29Ot_QKZ4gUa-7VgiepJk/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand (does not show table lamps))"
+  },
+  {
+   "slug": "lighting-floor-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "مصابيح أرضية (المجموعة 1)",
+    "en": "Floor lamps (collection 1)",
+    "zh": "落地灯（系列一）"
+   },
+   "summary": {
+    "ar": "تشكيلة مصابيح أرضية قائمة.",
+    "en": "A range of standing floor lamps."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 49,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Floor lamp catalog（地板灯）.pdf»\nhttps://drive.google.com/file/d/1_FcG0v69pJJOLQ0oeNd8yaGN0TWBMDxi/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand (does not show floor lamps))"
+  },
+  {
+   "slug": "lighting-modern-style-wall-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة جدارية مودرن",
+    "en": "Modern wall lamps",
+    "zh": "现代风格壁灯"
+   },
+   "summary": {
+    "ar": "مصابيح جدارية بتصميم عصري.",
+    "en": "Wall lamps in a modern style."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 50,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Modern style wall lamp catalog（现代风格壁灯）.pdf»\nhttps://drive.google.com/file/d/1gs12ML0m7nC8NIO68TdpaISQ90CJpCW8/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand (does not show wall lamps))"
+  },
+  {
+   "slug": "lighting-luxury-style-wall-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة جدارية فاخرة",
+    "en": "Luxury wall lamps",
+    "zh": "豪华风格壁灯"
+   },
+   "summary": {
+    "ar": "مصابيح جدارية فاخرة بتصاميم كريستال وذهبي.",
+    "en": "Luxury wall lamps in crystal and gold-tone designs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-luxury-style-wall-lamp.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 51,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Luxury style wall lamp catalog(豪华风格壁灯).pdf»\nhttps://drive.google.com/file/d/1BkOMjXNt4sJos-1EOsesSa72JzODMD4L/view\nالغلاف: clean (product grid with model codes only)"
+  },
+  {
+   "slug": "lighting-luxury-style-ceiling-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة سقف فاخرة",
+    "en": "Luxury ceiling lamps",
+    "zh": "豪华风格吸顶灯"
+   },
+   "summary": {
+    "ar": "مصابيح سقف ملاصقة بطابع فاخر.",
+    "en": "Flush ceiling lamps in a luxury style."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 52,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Luxury style ceiling lamp catalog(豪华风格吸顶灯).pdf»\nhttps://drive.google.com/file/d/16nsUD3lx0Ec_CFx7WDFwHX5S4iGH9K3b/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand (does not show ceiling lamps))"
+  },
+  {
+   "slug": "lighting-modern-style-ceiling-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة سقف مودرن",
+    "en": "Modern ceiling lamps",
+    "zh": "现代风格吸顶灯"
+   },
+   "summary": {
+    "ar": "مصابيح سقف ملاصقة بتصميم عصري.",
+    "en": "Flush ceiling lamps in a modern style."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 53,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Modern style ceiling lamp catalog（现代风格吸顶灯）.pdf»\nhttps://drive.google.com/file/d/11idcCEbBNpcR-gKD1BveAtKE0qGC3ByH/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand (does not show ceiling lamps))"
+  },
+  {
+   "slug": "lighting-european-style-chandelier",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات أوروبية",
+    "en": "European-style chandeliers",
+    "zh": "欧式吊灯"
+   },
+   "summary": {
+    "ar": "ثريات بالطراز الأوروبي.",
+    "en": "Chandeliers in the European style."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 54,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «European style Chandelier catalog（欧式吊灯）.pdf»\nhttps://drive.google.com/file/d/1nWzxtKMz9k_tCx4qxJbf0GLCVxOzP6V5/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand)"
+  },
+  {
+   "slug": "lighting-aluminum-groove",
+   "category": "lighting",
+   "name": {
+    "ar": "قطاعات ألمنيوم لإضاءة الخزائن",
+    "en": "Aluminium LED profiles for cabinets",
+    "zh": "衣柜橱柜灯铝槽"
+   },
+   "summary": {
+    "ar": "قطاعات ألمنيوم لشرائط الإضاءة في خزائن الملابس والمطابخ بمقاسات وألوان متعددة.",
+    "en": "Aluminium channels for LED strips in wardrobes and kitchen cabinets, in many sizes and colours."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-aluminum-groove.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 55,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Aluminum groove catalog（铝槽）.pdf»\nhttps://drive.google.com/file/d/1YmQW0ToKdxp15xyk1UaEXzyaTLWaYwgI/view\nالغلاف: clean (profile models with codes and sizes, generic sales tagline, no company or prices)"
+  },
+  {
+   "slug": "lighting-light-aluminum-groove",
+   "category": "lighting",
+   "name": {
+    "ar": "قطاعات ألمنيوم للإضاءة الخطية",
+    "en": "Aluminium profiles for linear lighting",
+    "zh": "线性照明铝槽"
+   },
+   "summary": {
+    "ar": "قطاعات ألمنيوم للإضاءة الخطية في الجدران والأسقف.",
+    "en": "Aluminium channels for linear lighting in walls and ceilings."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-light-aluminum-groove.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 56,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Light-Aluminum groove catalog（照明铝槽）.pdf»\nhttps://drive.google.com/file/d/1A3hM5b2F_p5kLdBxcUUCroQdcZCcXG78/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "lighting-emergency-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة الطوارئ",
+    "en": "Emergency lights",
+    "zh": "应急灯"
+   },
+   "summary": {
+    "ar": "كشافات طوارئ LED مزدوجة الرأس ولوحات مخارج مضيئة.",
+    "en": "LED double-head emergency lights and illuminated exit signs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-emergency-lamp.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 57,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Emergency lamp catalog（应急灯）.pdf»\nhttps://drive.google.com/file/d/1x2t8P2TTGBK1gR9DWuegsfYtRzL-XT4y/view\nالغلاف: clean (product spread with model codes and specs, certification icons only)"
+  },
+  {
+   "slug": "lighting-floor-lamp-2",
+   "category": "lighting",
+   "name": {
+    "ar": "مصابيح أرضية (المجموعة 2)",
+    "en": "Floor lamps (collection 2)",
+    "zh": "落地灯（系列二）"
+   },
+   "summary": {
+    "ar": "مجموعة ثانية من المصابيح الأرضية القائمة.",
+    "en": "A second collection of standing floor lamps."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-floor-lamp-2.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 58,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2023.floor lamp（落地灯）.pdf»\nhttps://drive.google.com/file/d/1QDqdFdTOyYRQzzNZrY8CLRkqcThXkQur/view\nالغلاف: brand (title line reads like a supplier name with year ('2022 Lighting Tribal ... album'))"
+  },
+  {
+   "slug": "lighting-s-the-latest-art-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات فنية مودرن فاخرة",
+    "en": "High-end modern art chandeliers",
+    "zh": "高端现代艺术吊灯"
+   },
+   "summary": {
+    "ar": "ثريات ومعلقات فنية عصرية راقية.",
+    "en": "High-end modern art pendants and chandeliers."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-s-the-latest-art-lamp.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 59,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «(S)the latest catalog-Art lamp-2026（高端现代吊灯）.pdf» (Chandelier Atlas catalog（吊灯图册）)\nhttps://drive.google.com/file/d/1ajekZ5JmvEPf9Hzwbb--KzA3sSi928EZ/view\nالغلاف: clean (product photos only, no text)"
+  },
+  {
+   "slug": "lighting-alabarster-product",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات مرمر (ألباستر)",
+    "en": "Alabaster chandeliers",
+    "zh": "云石吊灯"
+   },
+   "summary": {
+    "ar": "ثريات ومعلقات من حجر المرمر (ألباستر).",
+    "en": "Chandeliers and pendants made with alabaster stone."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 60,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 Alabarster product catalog（云石吊灯）.pdf» (Chandelier Atlas catalog（吊灯图册）)\nhttps://drive.google.com/file/d/1v4T6-V5MrdPviog0rVKII-l_0PUu1WMm/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "lighting-glass-lighting",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات ومعلقات زجاجية",
+    "en": "Glass pendant lights",
+    "zh": "玻璃吊灯"
+   },
+   "summary": {
+    "ar": "معلقات إضاءة من المعدن والزجاج بألوان وأشكال متعددة.",
+    "en": "Metal-and-glass pendant lights in many shapes and colours."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-glass-lighting.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 61,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Glass lighting catalog（玻璃吊灯）.pdf» (Chandelier Atlas catalog（吊灯图册）)\nhttps://drive.google.com/file/d/13_bYwxysjURHUdVjWmE4nkTk_kg8vNby/view\nالغلاف: clean (model table with codes, sizes, materials and colours; no prices or company)"
+  },
+  {
+   "slug": "lighting-stair-chandelier",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات السلالم",
+    "en": "Staircase chandeliers",
+    "zh": "楼梯吊灯"
+   },
+   "summary": {
+    "ar": "ثريات طويلة لفراغات السلالم والأسقف العالية.",
+    "en": "Long chandeliers for stairwells and high ceilings."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-stair-chandelier.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 62,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Stair Chandelier catalog（楼梯吊灯）.pdf» (Chandelier Atlas catalog（吊灯图册）)\nhttps://drive.google.com/file/d/1J-_N36zLe-56cxAABPhTZNMffbLFMEO9/view\nالغلاف: clean (product grid with model codes only)"
+  },
+  {
+   "slug": "lighting-small-scale-chandelier",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات صغيرة",
+    "en": "Small chandeliers",
+    "zh": "小型吊灯"
+   },
+   "summary": {
+    "ar": "ثريات بأحجام صغيرة.",
+    "en": "Chandeliers in small sizes."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 63,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Small-scale chandelier catalog(小型吊灯）.pdf» (Chandelier Atlas catalog（吊灯图册）)\nhttps://drive.google.com/file/d/1GU3whrC0A1qqqaTNTEv2ZP_ClaxdM9DC/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand)"
+  },
+  {
+   "slug": "lighting-modern-style-chandelier",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات مودرن",
+    "en": "Modern chandeliers",
+    "zh": "现代风格吊灯"
+   },
+   "summary": {
+    "ar": "ثريات بتصميم عصري.",
+    "en": "Chandeliers in a modern style."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 64,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Modern style chandelier catalog(现代风格吊灯).pdf» (Chandelier Atlas catalog（吊灯图册）)\nhttps://drive.google.com/file/d/1wcnc2bzV_QMH56tjGGpFwi43zgVnTLlK/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand)"
+  },
+  {
+   "slug": "lighting-luxury-style-chandelier",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات فاخرة",
+    "en": "Luxury chandeliers",
+    "zh": "豪华风格吊灯"
+   },
+   "summary": {
+    "ar": "ثريات بطابع فاخر.",
+    "en": "Chandeliers in a luxury style."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 65,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Luxury style chandelier catalog(豪华风格吊灯).pdf» (Chandelier Atlas catalog（吊灯图册）)\nhttps://drive.google.com/file/d/1wx7-1fnlWrsNxlSNul2RfXzoxuD7GTrP/view\nالغلاف: clean (generic 'CHANDELIER' cover photo, no brand)"
+  },
+  {
+   "slug": "lighting-irregular-copper-chandelier",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات نحاسية بأشكال غير منتظمة",
+    "en": "Irregular-shaped copper chandeliers",
+    "zh": "不规则铜吊灯"
+   },
+   "summary": {
+    "ar": "ثريات نحاسية بتصاميم وأشكال غير تقليدية.",
+    "en": "Copper chandeliers in irregular, non-standard shapes."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 66,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Irregular copper chandelier(不规则铜吊灯).pdf» (Chandelier Atlas catalog（吊灯图册）/Copper special-shaped chandelier(铜的异型吊灯))\nhttps://drive.google.com/file/d/1kJTtO52yprDvYOtv84svE67PJO2hJXrU/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "lighting-copper-hd-ah",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات نحاسية",
+    "en": "Copper chandeliers",
+    "zh": "铜材吊灯"
+   },
+   "summary": {
+    "ar": "مجموعة ثريات مصنوعة من النحاس.",
+    "en": "A range of chandeliers made in copper."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 67,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Copper - HD（AH目录 铜材-高清）.pdf» (Chandelier Atlas catalog（吊灯图册）/Copper special-shaped chandelier(铜的异型吊灯))\nhttps://drive.google.com/file/d/12ZCwxoXAyX2YfqiluetLmVX75UeDBBwq/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "lighting-hd-ah",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات نحاسية (مجموعة اللؤلؤة)",
+    "en": "Copper chandeliers (Pearl collection)",
+    "zh": "灯上明珠系列吊灯"
+   },
+   "summary": {
+    "ar": "مجموعة ثريات بأشكال مميزة ضمن فئة الثريات النحاسية.",
+    "en": "A collection of special-shaped chandeliers from the copper chandelier range."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 68,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «HD（AH目录 灯上明珠-高清）.pdf» (Chandelier Atlas catalog（吊灯图册）/Copper special-shaped chandelier(铜的异型吊灯))\nhttps://drive.google.com/file/d/1mVbRX_Pls4HlXvwdQf2T4Vz2IUOqAPhj/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "lighting-light-luxury-hd-ah",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات فاخرة بطابع عصري",
+    "en": "Light-luxury chandeliers",
+    "zh": "轻奢吊灯"
+   },
+   "summary": {
+    "ar": "ثريات بطابع الفخامة الخفيفة العصري ضمن فئة الثريات النحاسية.",
+    "en": "Chandeliers in the light-luxury style from the copper chandelier range."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 69,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Light luxury-HD（AH目录 轻奢-高清）.pdf» (Chandelier Atlas catalog（吊灯图册）/Copper special-shaped chandelier(铜的异型吊灯))\nhttps://drive.google.com/file/d/1sLGhGxcRpdQLFRMcCN_7oilkskDpq9_h/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "lighting-high-end-customized-lighting-fixtures-1",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة فاخرة حسب الطلب (المجموعة 1)",
+    "en": "High-end custom lighting (Collection 1)",
+    "zh": "高端定制照明灯具（一）"
+   },
+   "summary": {
+    "ar": "وحدات إضاءة فاخرة تُصنع حسب الطلب، الجزء الأول.",
+    "en": "High-end made-to-order lighting fixtures, part one."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 70,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «High-end customized lighting fixtures catalog-1（高端定制照明灯具）.pdf» (Chandelier Atlas catalog（吊灯图册）/Customized Light（定制灯图册）)\nhttps://drive.google.com/file/d/1Dweo9soZFSQUVeeSfb8GPo49IEelA4xW/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "lighting-high-end-customized-lighting-fixtures-2",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة فاخرة حسب الطلب (المجموعة 2)",
+    "en": "High-end custom lighting (Collection 2)",
+    "zh": "高端定制照明灯具（二）"
+   },
+   "summary": {
+    "ar": "وحدات إضاءة فاخرة تُصنع حسب الطلب، الجزء الثاني.",
+    "en": "High-end made-to-order lighting fixtures, part two."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 71,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «High-end customized lighting fixtures catalog-2（高端定制照明灯具）.pdf» (Chandelier Atlas catalog（吊灯图册）/Customized Light（定制灯图册）)\nhttps://drive.google.com/file/d/1aA0G2GUbzipB6edlqWcc3cpVx2H97PCc/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "lighting-high-end-custom-lighting",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة فاخرة حسب الطلب (المجموعة 3)",
+    "en": "High-end custom lighting (Collection 3)",
+    "zh": "高端定制灯（三）"
+   },
+   "summary": {
+    "ar": "إضاءة فاخرة حسب الطلب تشمل ثريات كريستال كبيرة ومصابيح أرضية.",
+    "en": "High-end custom lighting, including large crystal chandeliers and floor lamps."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-high-end-custom-lighting.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 72,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «High end custom Lighting catalog（高端定制灯）.pdf» (Chandelier Atlas catalog（吊灯图册）/Customized Light（定制灯图册）)\nhttps://drive.google.com/file/d/1lqEMdNz-GItiZlVQN-mVkM7IltiBLNYx/view\nالغلاف: clean (room scene with crystal chandelier, title text only)"
+  },
+  {
+   "slug": "lighting-customized-light",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة فنية للمشاريع حسب الطلب",
+    "en": "Custom art lighting for projects",
+    "zh": "工程定制艺术灯"
+   },
+   "summary": {
+    "ar": "تركيبات إضاءة فنية معلّقة تُصمَّم حسب الطلب للصالات والمشاريع.",
+    "en": "Made-to-order decorative hanging light installations for halls and projects."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-customized-light.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 73,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Customized Light Catalog（定制灯）.pdf» (Chandelier Atlas catalog（吊灯图册）/Customized Light（定制灯图册）)\nhttps://drive.google.com/file/d/1hypwKOAqZhfxdGzDLZdINi0NyBMuQyuR/view\nالغلاف: brand (George Light logo top-right)"
+  },
+  {
+   "slug": "lighting-crystal-chandelier",
+   "category": "lighting",
+   "name": {
+    "ar": "ثريات كريستال",
+    "en": "Crystal chandeliers",
+    "zh": "水晶吊灯"
+   },
+   "summary": {
+    "ar": "ثريات كريستال متعددة الطبقات للصالات والمداخل.",
+    "en": "Multi-tier crystal chandeliers for halls and reception spaces."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-crystal-chandelier.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 74,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Crystal chandelier catalog(水晶吊灯).pdf» (Chandelier Atlas catalog（吊灯图册）/Wooden lamp （美尔家木艺灯图册）)\nhttps://drive.google.com/file/d/1-SNTDnrQs6L3_x_-V5-JxNx6XHmqKZWS/view\nالغلاف: clean (crystal chandelier photo with 'CHANDELIER' title only)"
+  },
+  {
+   "slug": "lighting-wooden-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "مصابيح خشبية معلّقة (المجموعة 1)",
+    "en": "Wooden pendant lamps (Collection 1)",
+    "zh": "木艺灯（一）"
+   },
+   "summary": {
+    "ar": "مصابيح معلّقة من الخشب بتصاميم منسوجة للمطاعم والمنازل.",
+    "en": "Wooden pendant lamps with woven-style shades for restaurants and homes."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-wooden-lamp.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 75,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Wooden lamp catalog（木灯）.pdf» (Chandelier Atlas catalog（吊灯图册）/Wooden lamp （美尔家木艺灯图册）)\nhttps://drive.google.com/file/d/1ueuCfnivSvW6tPhfStt0_gNTFCJxNvnA/view\nالغلاف: clean (restaurant scene with woven pendant lamps, no text)"
+  },
+  {
+   "slug": "lighting-light-wooden-lamp",
+   "category": "lighting",
+   "name": {
+    "ar": "مصابيح خشبية معلّقة (المجموعة 2)",
+    "en": "Wooden pendant lamps (Collection 2)",
+    "zh": "木艺灯（二）"
+   },
+   "summary": {
+    "ar": "مجموعة ثانية من المصابيح الخشبية المعلّقة بتصاميم منسوجة.",
+    "en": "A second collection of wooden pendant lamps with woven-style shades."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-light-wooden-lamp.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 76,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Light-Wooden lamp catalog（木灯）.pdf» (Chandelier Atlas catalog（吊灯图册）/Wooden lamp （美尔家木艺灯图册）)\nhttps://drive.google.com/file/d/1vKGKmJWkqDGjnsbaR3n9kVRPtxRP09JS/view\nالغلاف: brand (George building materials logo top-right)"
+  },
+  {
+   "slug": "lighting-panel-lamp-lamp-tube-bulb",
+   "category": "lighting",
+   "name": {
+    "ar": "لمبات LED وأنابيب وألواح إضاءة",
+    "en": "LED bulbs, tubes and panel lights",
+    "zh": "面板灯、灯管、灯泡"
+   },
+   "summary": {
+    "ar": "لمبات LED وأنابيب إضاءة وألواح إضاءة بقدرات متعددة.",
+    "en": "LED bulbs, lamp tubes and panel lights in a range of wattages."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-panel-lamp-lamp-tube-bulb.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 77,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Panel lamp-lamp tube-bulb catalog（面板灯-灯管-灯泡）.pdf» (commercial lighting catalog（商照图册）)\nhttps://drive.google.com/file/d/1ZTXkxlySPbUn_fSCRq_0s0MEVAR4Nw1k/view\nالغلاف: clean (LED bulb spec tables, no brand, contacts or prices)"
+  },
+  {
+   "slug": "lighting-commercial-lighting",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة تجارية وسبوت لايت",
+    "en": "Commercial lighting and spotlights",
+    "zh": "商业照明射灯"
+   },
+   "summary": {
+    "ar": "إضاءة تجارية من الفئة المتوسطة تشمل كشافات السبوت للمعارض والمحلات والمكاتب.",
+    "en": "Mid-range commercial lighting, including spotlights for showrooms, shops and offices."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-commercial-lighting.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 78,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Commercial lighting catalog（商业照明）.pdf» (commercial lighting catalog（商照图册）/Mid-range commercial lighting（1962商照中端）)\nhttps://drive.google.com/file/d/11ogS6LuA0EBqBt6Va-ii4Ez5NkCP2cPD/view\nالغلاف: clean (interior photo with 'Spotlights Series' text, no brand)"
+  },
+  {
+   "slug": "lighting-outdoor-light-2",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة خارجية (المجموعة 2)",
+    "en": "Outdoor lights (Collection 2)",
+    "zh": "户外灯（二）"
+   },
+   "summary": {
+    "ar": "إضاءة خارجية من الفئة المتوسطة للجدران والحدائق والممرات.",
+    "en": "Mid-range outdoor lights for walls, gardens and pathways."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-outdoor-light-2.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 79,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Outdoor light catalog（户外灯-中端）-2.pdf» (Outdoor light catalog)\nhttps://drive.google.com/file/d/1paxyx2jqJ8so1LDPWfUCDSDElfDY0pLq/view\nالغلاف: clean (villa exterior with outdoor lights, no text)"
+  },
+  {
+   "slug": "lighting-outdoor-light",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة خارجية (المجموعة 1)",
+    "en": "Outdoor lights (Collection 1)",
+    "zh": "户外灯（一）"
+   },
+   "summary": {
+    "ar": "إضاءة خارجية من الفئة المتوسطة تشمل مصابيح جدارية LED.",
+    "en": "Mid-range outdoor lights, including LED wall lamps."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-outdoor-light.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 80,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Outdoor light catalog （户外灯-中端）.pdf» (Outdoor light catalog)\nhttps://drive.google.com/file/d/1NG9lWzWuaaJ7wu8bOebQL-SPP92oyllt/view\nالغلاف: clean (outdoor wall lamps with model codes and sizes, no brand or prices)"
+  },
+  {
+   "slug": "lighting-outdoor-light-3",
+   "category": "lighting",
+   "name": {
+    "ar": "إضاءة خارجية فاخرة",
+    "en": "Premium outdoor lights",
+    "zh": "高端户外灯"
+   },
+   "summary": {
+    "ar": "مجموعة جديدة من الإضاءة الخارجية من الفئة الأعلى.",
+    "en": "A new, higher-end collection of outdoor lights."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/lighting-outdoor-light-3.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 81,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «New Outdoor Light Catalog（偏高端）-2026.pdf» (Outdoor light catalog)\nhttps://drive.google.com/file/d/1HWKOgpDf3r_EK9Nn2aD515Ue_7f8Lc-D/view\nالغلاف: clean (black page of lamp silhouettes with 'CATALOGUE' text only)"
+  },
+  {
+   "slug": "stone-stone",
+   "category": "stone",
+   "name": {
+    "ar": "الأحجار الطبيعية — التشكيلة الكاملة",
+    "en": "Natural stone — full range",
+    "zh": "石材全系列"
+   },
+   "summary": {
+    "ar": "نظرة شاملة على جميع أنواع الأحجار المتوفرة.",
+    "en": "A general overview of the whole stone range."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 5,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Group Stone Catalog-2026.pdf»\nhttps://drive.google.com/file/d/1TbucCpbmQlh2R0WDC7QWVW3Wi6aKaGtu/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "stone-onyx",
+   "category": "stone",
+   "name": {
+    "ar": "حجر الأونيكس",
+    "en": "Onyx stone",
+    "zh": "玉石"
+   },
+   "summary": {
+    "ar": "ألواح حجر الأونيكس للجدران والديكورات الداخلية.",
+    "en": "Onyx stone slabs for feature walls and interior decoration."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/stone-onyx.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 83,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Onyx catalogue（玉石图册）.pdf»\nhttps://drive.google.com/file/d/1i01qr2vaGXyvZNsxykRze15S6A3rYNPb/view\nالغلاف: brand (George logo top-right, 'one-stop supplier' footer)"
+  },
+  {
+   "slug": "stone-marble",
+   "category": "stone",
+   "name": {
+    "ar": "رخام",
+    "en": "Marble",
+    "zh": "大理石"
+   },
+   "summary": {
+    "ar": "تشكيلة الرخام للأرضيات والجدران والتكسيات الداخلية.",
+    "en": "Marble range for floors, walls and interior finishes."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/stone-marble.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 84,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Marble catalogue（大理石）.pdf»\nhttps://drive.google.com/file/d/1OFVQ77xlmq4n4n6CYVq_yrmXrXQMMvnf/view\nالغلاف: brand (George logo top-right, 'one-stop supplier' footer)"
+  },
+  {
+   "slug": "stone-luxury-stone",
+   "category": "stone",
+   "name": {
+    "ar": "أحجار فاخرة",
+    "en": "Luxury stone",
+    "zh": "奢石"
+   },
+   "summary": {
+    "ar": "أحجار فاخرة بعروق مميزة للجدران الديكورية.",
+    "en": "Luxury stone with striking veining for feature walls."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/stone-luxury-stone.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 85,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Luxury stone catalogue（奢石图册）.pdf»\nhttps://drive.google.com/file/d/1RsxBiFdgOFus0GBnZFO5T5GoSBeMYYuu/view\nالغلاف: brand (George logo top-right, 'one-stop supplier' footer)"
+  },
+  {
+   "slug": "stone-limestone-external-wall-stone",
+   "category": "stone",
+   "name": {
+    "ar": "حجر جيري وأحجار الواجهات الخارجية",
+    "en": "Limestone and exterior wall stone",
+    "zh": "莱姆石与外墙石"
+   },
+   "summary": {
+    "ar": "الحجر الجيري وأحجار تكسية الجدران والواجهات الخارجية.",
+    "en": "Limestone and stone cladding for exterior walls and facades."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/stone-limestone-external-wall-stone.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 86,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Limestone &External Wall Stone（莱姆石&外墙石图册）.pdf»\nhttps://drive.google.com/file/d/1JVI24PgkByzq5_utbSInd3odzdpsy8Xg/view\nالغلاف: brand (George logo top-right; cover titled 'Exterior wall tiles')"
+  },
+  {
+   "slug": "stone-granite",
+   "category": "stone",
+   "name": {
+    "ar": "جرانيت",
+    "en": "Granite",
+    "zh": "花岗岩"
+   },
+   "summary": {
+    "ar": "تشكيلة الجرانيت، ومنها أسطح المطابخ.",
+    "en": "Granite range, including kitchen countertops."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/stone-granite.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 87,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «granite catalogue（花岗岩图册）.pdf»\nhttps://drive.google.com/file/d/1xe6_XBvfiVvWxPUBBfttVMtp5eGF_pFm/view\nالغلاف: brand (George logo top-right, 'one-stop supplier' footer)"
+  },
+  {
+   "slug": "stone-gb-mosaic-stone",
+   "category": "stone",
+   "name": {
+    "ar": "موزاييك حجري",
+    "en": "Stone mosaic",
+    "zh": "石材马赛克"
+   },
+   "summary": {
+    "ar": "منتجات الموزاييك الحجري.",
+    "en": "Stone mosaic products."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 88,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «GB mosaic stone（马赛克产品图册）.pdf»\nhttps://drive.google.com/file/d/1aT9fllujcu8w3CnIQTicCxXhSzHzFMqa/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "furniture-furniture-product",
+   "category": "furniture",
+   "name": {
+    "ar": "الأثاث الداخلي — التشكيلة الكاملة",
+    "en": "Indoor furniture — full range",
+    "zh": "室内家具全系列"
+   },
+   "summary": {
+    "ar": "نظرة شاملة على تشكيلة الأثاث الداخلي الأساسية.",
+    "en": "A general overview of the standard indoor furniture range."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 5,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George furniture product catalog 常规总图册[2026](1).pdf» (Indoor Furniture)\nhttps://drive.google.com/file/d/18BYEikTXSmHRB-xAaEy6ZF6bNNpPnSCO/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "furniture-furniture-tbg",
+   "category": "furniture",
+   "name": {
+    "ar": "أثاث بطراز منتصف القرن والوابي سابي",
+    "en": "Mid-century and wabi-sabi style furniture",
+    "zh": "中古风与侘寂风家具"
+   },
+   "summary": {
+    "ar": "أثاث داخلي بطراز منتصف القرن وطراز الوابي سابي الهادئ.",
+    "en": "Indoor furniture in mid-century and wabi-sabi styles."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 90,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George furniture catalog TBG (中古&侘寂风).pdf» (Indoor Furniture)\nhttps://drive.google.com/file/d/1Kv5USvxeOimvKUb7_mp-JgI2yrvc06xg/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "furniture-classic-style-furniture-atb",
+   "category": "furniture",
+   "name": {
+    "ar": "أثاث كلاسيكي (المجموعة 1)",
+    "en": "Classic style furniture (Collection 1)",
+    "zh": "经典风格家具（一）"
+   },
+   "summary": {
+    "ar": "أثاث بطراز كلاسيكي يشمل كنبات جلدية وطاولات قهوة.",
+    "en": "Classic style furniture, including leather sofas and coffee tables."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furniture-classic-style-furniture-atb.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 91,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Classic style furniture --George ATB.pdf» (Indoor Furniture)\nhttps://drive.google.com/file/d/1qUEWAl7dTmM-TJX_FgmR14UBhUmSAEbj/view\nالغلاف: clean (leather sofa photo with model code and size only)"
+  },
+  {
+   "slug": "furniture-classic-furniture",
+   "category": "furniture",
+   "name": {
+    "ar": "أثاث كلاسيكي (المجموعة 2)",
+    "en": "Classic style furniture (Collection 2)",
+    "zh": "经典风格家具（二）"
+   },
+   "summary": {
+    "ar": "أثاث كلاسيكي يشمل خزائن أدراج ومرايا وأسرّة.",
+    "en": "Classic furniture, including dressers, mirrors and beds."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furniture-classic-furniture.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 92,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Classic furniture George.pdf» (Indoor Furniture)\nhttps://drive.google.com/file/d/1HudMGIZ2xZFK1yKcKWpSslkE773kT0iR/view\nالغلاف: clean (dresser and bed photo with model codes and sizes only)"
+  },
+  {
+   "slug": "furniture-furniture-jm",
+   "category": "furniture",
+   "name": {
+    "ar": "أثاث منزلي عصري",
+    "en": "Modern home furniture",
+    "zh": "现代家居家具"
+   },
+   "summary": {
+    "ar": "أثاث منزلي عصري، ومنه أسرّة غرف النوم.",
+    "en": "Modern home furniture, including bedroom beds."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 93,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Furniture catalog-George JM.pdf» (Indoor Furniture)\nhttps://drive.google.com/file/d/1jYvtgJoWB34ITkgRKuyDbw6_KiJzIgbC/view\nالغلاف: sensitive (George logos plus website and factory address bottom-left)"
+  },
+  {
+   "slug": "furniture-italian-style-fruniture-cx",
+   "category": "furniture",
+   "name": {
+    "ar": "أثاث بطراز إيطالي",
+    "en": "Italian style furniture",
+    "zh": "意式家具"
+   },
+   "summary": {
+    "ar": "أثاث بطراز إيطالي عصري يشمل كنبات وكراسي وطاولات.",
+    "en": "Italian style furniture, including sofas, armchairs and tables."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furniture-italian-style-fruniture-cx.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 94,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George Italian style fruniture catalog-cx.pdf» (Indoor Furniture)\nhttps://drive.google.com/file/d/1x3iI3CvqNkyevc6CpayI6TF4_tDhdaZP/view\nالغلاف: brand (George furniture logo top-right)"
+  },
+  {
+   "slug": "furniture-french-style-furniture",
+   "category": "furniture",
+   "name": {
+    "ar": "أثاث بطراز فرنسي",
+    "en": "French style furniture",
+    "zh": "法式家具"
+   },
+   "summary": {
+    "ar": "أثاث بطراز فرنسي كلاسيكي، ومنه كنبات بزخارف مذهّبة.",
+    "en": "French style furniture, including sofas with gilded carved details."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furniture-french-style-furniture.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 95,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «French style furniture.pdf» (Indoor Furniture)\nhttps://drive.google.com/file/d/1TAjMfaecO_VPSXaAs_aVIksH4fBUiBa3/view\nالغلاف: clean (sofa photo only, no text)"
+  },
+  {
+   "slug": "furniture-outdoor-bar-chair",
+   "category": "furniture",
+   "name": {
+    "ar": "كراسي بار خارجية",
+    "en": "Outdoor bar chairs",
+    "zh": "户外吧椅"
+   },
+   "summary": {
+    "ar": "كراسي بار للاستخدام الخارجي في المطاعم والتراسات.",
+    "en": "Bar chairs for outdoor use in restaurants and terraces."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 96,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «outdoor bar chair-George.pdf» (Outdoor Furniture)\nhttps://drive.google.com/file/d/18CKsaZbKOAxn3tZqKN1IUkLO2azoRHJZ/view\nالغلاف: sensitive (George logos plus address bottom-left)"
+  },
+  {
+   "slug": "furniture-outdoor-furniture-td",
+   "category": "furniture",
+   "name": {
+    "ar": "أثاث خارجي من خشب التيك",
+    "en": "Teak outdoor furniture",
+    "zh": "柚木户外家具"
+   },
+   "summary": {
+    "ar": "أثاث خارجي مصنوع من خشب التيك.",
+    "en": "Outdoor furniture made of teak wood."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 97,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «（柚木）George Outdoor Furniture-TD.pdf» (Outdoor Furniture)\nhttps://drive.google.com/file/d/1LOAx3Dpx84JYZR2yfjX1s2id4J4AZGPg/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "furniture-modern-outdoor-sofa-chair-gffl",
+   "category": "furniture",
+   "name": {
+    "ar": "كنبات وكراسي خارجية من الألمنيوم",
+    "en": "Aluminium outdoor sofas and chairs",
+    "zh": "铝合金户外沙发椅"
+   },
+   "summary": {
+    "ar": "كنبات وكراسي خارجية عصرية بهيكل من الألمنيوم.",
+    "en": "Modern outdoor sofas and chairs with aluminium frames."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furniture-modern-outdoor-sofa-chair-gffl.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 98,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «（铝合金）george Modern outdoor sofa+chair-gffl.pdf» (Outdoor Furniture)\nhttps://drive.google.com/file/d/1FwRWfs-1yYaLVxn-2wHInR_wNVeOI0oC/view\nالغلاف: brand (George furniture logo top-right)"
+  },
+  {
+   "slug": "ceramic-tiles-ceramic",
+   "category": "ceramic-tiles",
+   "name": {
+    "ar": "البلاط والسيراميك — التشكيلة الكاملة",
+    "en": "Tiles — full range",
+    "zh": "瓷砖全系列"
+   },
+   "summary": {
+    "ar": "نظرة شاملة على تشكيلة البلاط للمشاريع السكنية والتجارية.",
+    "en": "A general overview of the tile range for residential and commercial projects."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/ceramic-tiles-ceramic.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 5,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Ceramic CATALOG 总.pdf»\nhttps://drive.google.com/file/d/191EML282wKVEqzsEIAh0UhIk5ogOsZWI/view\nالغلاف: brand (George Ceramic logo and large GEORGE wordmark)"
+  },
+  {
+   "slug": "ceramic-tiles-stintered-stone",
+   "category": "ceramic-tiles",
+   "name": {
+    "ar": "ألواح الحجر الملبّد",
+    "en": "Sintered stone slabs",
+    "zh": "岩板"
+   },
+   "summary": {
+    "ar": "ألواح الحجر الملبّد (السنترد ستون).",
+    "en": "Sintered stone slabs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 100,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Stintered Stone catalog.pdf»\nhttps://drive.google.com/file/d/1i7tzUTC04Qd_0xfMd6nv2SCKEZGEnfll/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "ceramic-tiles-ceramic-tile",
+   "category": "ceramic-tiles",
+   "name": {
+    "ar": "بلاط سيراميك",
+    "en": "Ceramic tiles",
+    "zh": "瓷砖"
+   },
+   "summary": {
+    "ar": "تشكيلة بلاط السيراميك.",
+    "en": "The ceramic tile range."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 101,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Ceramic Tile catalog.pdf»\nhttps://drive.google.com/file/d/1UVWlvaboPXuRDuA3Vw23rUdfQZOcGe04/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "ceramic-tiles-mosaic",
+   "category": "ceramic-tiles",
+   "name": {
+    "ar": "بلاط موزاييك",
+    "en": "Mosaic tiles",
+    "zh": "马赛克砖"
+   },
+   "summary": {
+    "ar": "تشكيلة بلاط الموزاييك.",
+    "en": "The mosaic tile range."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 102,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Mosaic catalog.pdf»\nhttps://drive.google.com/file/d/1MzSdb36QlDqOln_L4-GPws7W7SO-ytxF/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "ceramic-tiles-wood-look-tile",
+   "category": "ceramic-tiles",
+   "name": {
+    "ar": "بلاط بشكل الخشب",
+    "en": "Wood-look tiles",
+    "zh": "木纹砖"
+   },
+   "summary": {
+    "ar": "بلاط بنقشة عروق الخشب للأرضيات.",
+    "en": "Wood-grain effect tiles for floors."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/ceramic-tiles-wood-look-tile.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 103,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Wood Look Tile catalog.pdf»\nhttps://drive.google.com/file/d/1zlsUPeUv1p-M_HYRjSDNl2ciA6KiznTL/view\nالغلاف: brand (George Ceramic logo top-right (also year 2026))"
+  },
+  {
+   "slug": "ceramic-tiles-antique-tile",
+   "category": "ceramic-tiles",
+   "name": {
+    "ar": "بلاط ريفي (أنتيك)",
+    "en": "Rustic antique tiles",
+    "zh": "仿古砖"
+   },
+   "summary": {
+    "ar": "بلاط بورسلان بطابع ريفي عتيق.",
+    "en": "Porcelain tiles with a rustic, antique look."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 104,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Antique Tile catalog.pdf»\nhttps://drive.google.com/file/d/1pibku-8iU6cUryUlyRoCbAiyqCp9h1Uu/view\nالغلاف: sensitive (George Ceramic logo plus address and website bottom-left)"
+  },
+  {
+   "slug": "ceramic-tiles-paving-stone-tile",
+   "category": "ceramic-tiles",
+   "name": {
+    "ar": "بلاط أرضيات خارجية",
+    "en": "Exterior paving tiles",
+    "zh": "户外地铺石砖"
+   },
+   "summary": {
+    "ar": "بلاط بورسلان لرصف الساحات والممرات الخارجية.",
+    "en": "Porcelain paving tiles for outdoor floors and walkways."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 105,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Paving Stone Tile catalog.pdf»\nhttps://drive.google.com/file/d/14BU5iL0ithqRbAElNoNEwV2VpT1X3yq8/view\nالغلاف: sensitive (George Ceramic logo plus address and website bottom-left)"
+  },
+  {
+   "slug": "ceramic-tiles-artistic-tile",
+   "category": "ceramic-tiles",
+   "name": {
+    "ar": "بلاط فني ديكوري",
+    "en": "Artistic ceramic tiles",
+    "zh": "艺术砖"
+   },
+   "summary": {
+    "ar": "بلاط سيراميك فني مزجّج بألوان متعددة للجدران الديكورية.",
+    "en": "Glazed artistic ceramic tiles in multiple colours for decorative walls."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 106,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Artistic Tile catalog.pdf»\nhttps://drive.google.com/file/d/11Ekn2MfTnNDThWQBshpUhGlYwZfQGeW9/view\nالغلاف: sensitive (George Ceramic logo plus address and website bottom-left)"
+  },
+  {
+   "slug": "sanitary-ware-wholeline-sanitary-40m",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "الأدوات الصحية — التشكيلة الكاملة",
+    "en": "Sanitary ware — full range",
+    "zh": "卫浴全系列"
+   },
+   "summary": {
+    "ar": "نظرة شاملة على تشكيلة الأدوات الصحية كاملة.",
+    "en": "A general overview of the whole sanitary ware range."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-wholeline-sanitary-40m.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 5,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026  George wholeline sanitary catalog（40m）.pdf»\nhttps://drive.google.com/file/d/1TrO9HjUdewH_bfiYUTkM0Q2EgjYLu-WK/view\nالغلاف: brand (George building materials logo, no contacts)"
+  },
+  {
+   "slug": "sanitary-ware-watermark-toilet-basin-ovs",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "مراحيض وأحواض (شهادة WaterMark)",
+    "en": "Toilets and basins (WaterMark certified)",
+    "zh": "马桶和盆（WaterMark认证）"
+   },
+   "summary": {
+    "ar": "مراحيض أرضية ومعلّقة وأحواض غسيل بشهادة WaterMark.",
+    "en": "Floor-standing and wall-hung toilets and basins with WaterMark certification."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 108,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 Watermark Toilet & Basin Catalog OVS（马桶和盆）.pdf»\nhttps://drive.google.com/file/d/1mb7CObUkv5fHiURyjyNaruGckrMAkUrt/view\nالغلاف: sensitive (company name, address, email and website bottom-left)"
+  },
+  {
+   "slug": "sanitary-ware-cupc-toilet-sink-ovs",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "مراحيض وأحواض (شهادة cUPC)",
+    "en": "Toilets and sinks (cUPC certified)",
+    "zh": "马桶水槽（cUPC认证）"
+   },
+   "summary": {
+    "ar": "مراحيض وأحواض بشهادة cUPC، ومنها مراحيض ذكية.",
+    "en": "Toilets and sinks with cUPC certification, including smart toilets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-cupc-toilet-sink-ovs.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 109,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 CUPC Toilet Sink Catalog -OVS(马桶水槽）.pdf»\nhttps://drive.google.com/file/d/1d1vwtgVZAJc0miqY5LPGvb7NBZfXdWA1/view\nالغلاف: clean (smart toilet photo only, no text)"
+  },
+  {
+   "slug": "sanitary-ware-cupc-shower-faucet",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "دشات وخلاطات (شهادة cUPC)",
+    "en": "Showers and faucets (cUPC certified)",
+    "zh": "花洒和水龙头（cUPC认证）"
+   },
+   "summary": {
+    "ar": "دشات وخلاطات مياه بشهادة cUPC، ومنها خلاطات مطبخ برأس قابل للسحب.",
+    "en": "Showers and faucets with cUPC certification, including pull-out kitchen faucets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-cupc-shower-faucet.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 110,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «CUPC shower&faucet catalog（ 花洒&水龙头）.pdf»\nhttps://drive.google.com/file/d/1V3YfmseeflU5hWixDqKZpSICsrv6ZeQ0/view\nالغلاف: clean (pull-out faucet feature page with model code, no brand name or prices)"
+  },
+  {
+   "slug": "sanitary-ware-led-mirror-dij-led",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "مرايا LED",
+    "en": "LED mirrors",
+    "zh": "LED镜子"
+   },
+   "summary": {
+    "ar": "مرايا حمّام مزوّدة بإضاءة LED.",
+    "en": "Bathroom mirrors with built-in LED lighting."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 111,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George LED mirror  catalog DiJ （LED镜子）.pdf»\nhttps://drive.google.com/file/d/17kfdhnBWKkFq4WD-8b23Qnf9CHbSnqsJ/view\nالغلاف: sensitive (George logos plus website, address, phone and email bottom-left)"
+  },
+  {
+   "slug": "sanitary-ware-watermark-shower-faucet",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "دشات وخلاطات (شهادة WaterMark)",
+    "en": "Showers and faucets (WaterMark certified)",
+    "zh": "淋浴和水龙头（WaterMark认证）"
+   },
+   "summary": {
+    "ar": "دشات وخلاطات مياه بشهادة WaterMark.",
+    "en": "Showers and faucets with WaterMark certification."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 112,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 WaterMark shower&faucet Catalog（淋浴&水龙头）.pdf»\nhttps://drive.google.com/file/d/1qMYY2f4lOhH682pb1E4RO_it11t-un29/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "sanitary-ware-bathroom-cabinet-ms",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "خزائن حمّام (المجموعة 1)",
+    "en": "Bathroom cabinets (Collection 1)",
+    "zh": "浴室柜（一）"
+   },
+   "summary": {
+    "ar": "خزائن ووحدات حمّام بتصاميم عصرية.",
+    "en": "Bathroom cabinets and vanity units in modern designs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-bathroom-cabinet-ms.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 113,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 george bathroom cabinet MS.pdf» (Bathroom Cabinet)\nhttps://drive.google.com/file/d/11LC4lYu87qomcKpth5EZCx06XRO0EEpD/view\nالغلاف: brand (George building materials logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-bathroom-cabinet-nw",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "خزائن حمّام (المجموعة 2)",
+    "en": "Bathroom cabinets (Collection 2)",
+    "zh": "浴室柜（二）"
+   },
+   "summary": {
+    "ar": "خزائن حمّام معلّقة مع مرايا وأحواض مزدوجة.",
+    "en": "Wall-hung bathroom cabinets with mirrors and double basins."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-bathroom-cabinet-nw.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 114,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George bathroom cabinet NW.pdf» (Bathroom Cabinet)\nhttps://drive.google.com/file/d/1VY3931LOQSX08fN-fejAPaLj9jPlKiEa/view\nالغلاف: brand (George building materials logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-bathroom-cabinet-am",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "خزائن حمّام (المجموعة 3)",
+    "en": "Bathroom cabinets (Collection 3)",
+    "zh": "浴室柜（三）"
+   },
+   "summary": {
+    "ar": "خزائن حمّام معلّقة مع مرايا مضيئة وأحواض سطحية.",
+    "en": "Wall-hung bathroom cabinets with lit mirrors and countertop basins."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-bathroom-cabinet-am.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 115,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George bathroom cabinet  AM.pdf» (Bathroom Cabinet)\nhttps://drive.google.com/file/d/1r6ut1g8Hp4JJJv7xQx9Fk3WOT1-F_0K_/view\nالغلاف: brand (George building materials logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-jacuzzi-omq",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أحواض جاكوزي (مساج)",
+    "en": "Whirlpool massage bathtubs",
+    "zh": "按摩浴缸"
+   },
+   "summary": {
+    "ar": "أحواض استحمام بخاصية المساج (جاكوزي).",
+    "en": "Massage (jacuzzi) bathtubs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 116,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George Jacuzzi catalog OMQ（按摩浴缸）.pdf» (Bathtub)\nhttps://drive.google.com/file/d/1MRdLb1SWgOxJXLr0_jl_9Om3i-fJ6FJ6/view\nالغلاف: sensitive (George Group logos plus website, address, phone and email bottom-left)"
+  },
+  {
+   "slug": "sanitary-ware-bathtub-xw",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أحواض استحمام — موديلات جديدة",
+    "en": "Bathtubs — new models",
+    "zh": "新款浴缸"
+   },
+   "summary": {
+    "ar": "موديلات جديدة من أحواض الاستحمام.",
+    "en": "New bathtub models."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-bathtub-xw.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 117,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George new bathtub catalog XW（新浴缸）.pdf» (Bathtub)\nhttps://drive.google.com/file/d/1aNOtB3pvEn1uJ1TLVqXoZbtZm1SrgsuX/view\nالغلاف: brand (George Group logo top-right; small print-colour disclaimer only)"
+  },
+  {
+   "slug": "sanitary-ware-free-standing-bathtub-alk",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أحواض استحمام قائمة بذاتها",
+    "en": "Freestanding bathtubs",
+    "zh": "独立浴缸"
+   },
+   "summary": {
+    "ar": "أحواض استحمام مستقلة توضع في أي مكان بالحمّام.",
+    "en": "Freestanding bathtubs that stand independently in the bathroom."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 118,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George free standing bathtub catalog ALK （独立浴缸）.pdf» (Bathtub)\nhttps://drive.google.com/file/d/1yt4x4nJXEI1BLUOzfTJFZKl-_G8S6RhP/view\nالغلاف: sensitive (George logos plus website and address bottom-left)"
+  },
+  {
+   "slug": "sanitary-ware-artificial-stone-bathtub-basin-db",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أحواض استحمام ومغاسل من الحجر الصناعي",
+    "en": "Artificial stone bathtubs and basins",
+    "zh": "人造石浴缸和盆"
+   },
+   "summary": {
+    "ar": "أحواض استحمام ومغاسل مصنوعة من الحجر الصناعي.",
+    "en": "Bathtubs and basins made of artificial stone."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 119,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George artificial stone bathtub&basin catalog DB（人造石浴缸盆）.pdf» (Bathtub)\nhttps://drive.google.com/file/d/1T44zz7mlbLQB0ETU3dT9k-DvVNNv5I2x/view\nالغلاف: sensitive (George logos plus website, address, phone and email bottom-left)"
+  },
+  {
+   "slug": "sanitary-ware-shower-screen-twd",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أعمدة دش (شاور بانل)",
+    "en": "Shower panels",
+    "zh": "淋浴屏"
+   },
+   "summary": {
+    "ar": "أعمدة دش جدارية متعددة الوظائف.",
+    "en": "Wall-mounted multi-function shower panels."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 120,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George Shower screen catalog TWD （淋浴屏）.pdf» (Faucet Shower)\nhttps://drive.google.com/file/d/1B5cAOrh-kqdEry3XQU-rP1GfuRcr6qX5/view\nالغلاف: sensitive (George logos plus website and address bottom-left)"
+  },
+  {
+   "slug": "sanitary-ware-shower-faucet-high-level-ksh",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "خلاطات ودشات فاخرة",
+    "en": "Premium faucets and showers",
+    "zh": "高端龙头花洒"
+   },
+   "summary": {
+    "ar": "تشكيلة راقية من خلاطات المياه وأطقم الدش للحمامات.",
+    "en": "A high-end range of bathroom faucets and shower sets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-shower-faucet-high-level-ksh.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 121,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George shower&faucet high level  catalog KSH（高端龙头花洒）.pdf» (Faucet Shower)\nhttps://drive.google.com/file/d/1oeluO3EMBPae70G7MT3wnafrKBxxn6aW/view\nالغلاف: brand (George logo top-right; title text contains 'George' and a year)"
+  },
+  {
+   "slug": "sanitary-ware-shower-faucet",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "خلاطات ودشات",
+    "en": "Faucets and showers",
+    "zh": "龙头花洒"
+   },
+   "summary": {
+    "ar": "تشكيلة خلاطات المياه وأطقم الدش للحمامات.",
+    "en": "A range of bathroom faucets and shower sets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 122,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George shower&faucet catalog  （龙头花洒）.pdf» (Faucet Shower)\nhttps://drive.google.com/file/d/1ERbRMiHt3LaINvf3YGpOmnurA1gSPN5e/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "sanitary-ware-shower-glass-door-high-end-ylds",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أبواب دش زجاجية فاخرة",
+    "en": "Premium shower glass doors",
+    "zh": "高端淋浴玻璃门"
+   },
+   "summary": {
+    "ar": "أبواب وقواطع زجاجية راقية بإطارات معدنية للحمامات.",
+    "en": "High-end framed glass doors and enclosures for showers."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 123,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George shower glass door high-end  YLDS（淋浴玻璃门）.pdf» (Glass Door)\nhttps://drive.google.com/file/d/1NgXS-zk0y8PtaOJj2EN29TmMEmMPiCfY/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-shower-glass-door-ylds",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أبواب دش زجاجية (المجموعة 1)",
+    "en": "Shower glass doors (Collection 1)",
+    "zh": "淋浴玻璃门（系列一）"
+   },
+   "summary": {
+    "ar": "أبواب وكبائن دش زجاجية للحمامات.",
+    "en": "Glass shower doors and enclosures for bathrooms."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-shower-glass-door-ylds.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 124,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George shower glass door YLDS （淋浴玻璃门）.pdf» (Glass Door)\nhttps://drive.google.com/file/d/1_LUh2i13Ps6lAG4Aw4L5cYVLHkkygCl5/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-shower-glass-door-sg",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أبواب دش زجاجية (المجموعة 2)",
+    "en": "Shower glass doors (Collection 2)",
+    "zh": "淋浴玻璃门（系列二）"
+   },
+   "summary": {
+    "ar": "أبواب دش زجاجية منزلقة بإطارات نحيفة.",
+    "en": "Sliding glass shower doors with slim frames."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-shower-glass-door-sg.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 125,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George shower glass door SG （淋浴玻璃门）.pdf» (Glass Door)\nhttps://drive.google.com/file/d/10CtS9-622BJJFuZEWhqMv600z78CIGWK/view\nالغلاف: clean (product photo with model code only)"
+  },
+  {
+   "slug": "sanitary-ware-towel-heater-ymt",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "مناشف كهربائية (سخانات مناشف)",
+    "en": "Electric towel warmers",
+    "zh": "电热毛巾架"
+   },
+   "summary": {
+    "ar": "حوامل مناشف كهربائية مُدفّأة تُثبت على جدار الحمام.",
+    "en": "Wall-mounted electric heated towel rails for bathrooms."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-towel-heater-ymt.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 126,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026-George towel heater YMT （电热毛巾架）.pdf» (Pendant)\nhttps://drive.google.com/file/d/17g4q-FHQVKRWS2DVHk5mOZVwPIUl-oUo/view\nالغلاف: brand (George Group logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-bathroom-accessories-jsj",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "إكسسوارات الحمام المعدنية",
+    "en": "Bathroom hardware accessories",
+    "zh": "卫浴五金挂件"
+   },
+   "summary": {
+    "ar": "أرفف وحوامل مناشف وعلّاقات معدنية اقتصادية للحمامات.",
+    "en": "Value-range towel racks, shelves and hooks for bathrooms."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 127,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George bathroom accessories catalog JSJ （性价比旧款 卫浴配件）.pdf» (Pendant)\nhttps://drive.google.com/file/d/1lg9oDisCYNf3vZ0fPJZmymlPNbNBYGwi/view\nالغلاف: sensitive (George logo plus address, phone, email and website on back cover)"
+  },
+  {
+   "slug": "sanitary-ware-mexda-swimmimg-pool",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "مسابح سبا خارجية",
+    "en": "Outdoor swim spa pools",
+    "zh": "户外泳池浴缸"
+   },
+   "summary": {
+    "ar": "أحواض سباحة وسبا خارجية جاهزة مع نظام تدريب على السباحة.",
+    "en": "Outdoor swim spa tubs with a swim training system."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-mexda-swimmimg-pool.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 128,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «MEXDA-SWIMMIMG POOL（户外大浴缸）.pdf» (Relaxing Bathroom)\nhttps://drive.google.com/file/d/19Pzr9ZYzlJRHWewuOEMWKP6KpWk6_p7B/view\nالغلاف: brand (George Group logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-steam-room",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "غرف البخار",
+    "en": "Steam rooms",
+    "zh": "蒸汽房"
+   },
+   "summary": {
+    "ar": "كبائن بخار للحمامات مع وظائف الدش والتدليك.",
+    "en": "Steam shower cabins with shower and massage functions."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-steam-room.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 129,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George steam room catalog（蒸汽房）.pdf» (Relaxing Bathroom)\nhttps://drive.google.com/file/d/1hPd5joh5l1rli52D5yNCe0AKOy1EtBAK/view\nالغلاف: clean (product spec page, model numbers only)"
+  },
+  {
+   "slug": "sanitary-ware-sauna-room",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "غرف الساونا",
+    "en": "Sauna rooms",
+    "zh": "桑拿房"
+   },
+   "summary": {
+    "ar": "غرف ساونا خشبية بمقاسات مختلفة مع ملحقاتها.",
+    "en": "Wooden sauna rooms in various layouts, with accessories."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-sauna-room.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 130,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George sauna room catalog（桑拿房）.pdf» (Relaxing Bathroom)\nhttps://drive.google.com/file/d/1LvoKBI6J7dqiykAGtvb9oIU6v9DTKfEC/view\nالغلاف: clean (product pages, model numbers only)"
+  },
+  {
+   "slug": "sanitary-ware-whole-toilet-basin",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "مراحيض وأحواض (التشكيلة الكاملة)",
+    "en": "Toilets and basins (full range)",
+    "zh": "马桶与面盆（全系列）"
+   },
+   "summary": {
+    "ar": "التشكيلة الكاملة من المراحيض الأرضية والمعلقة والذكية والمباول والأحواض.",
+    "en": "The full range of floor, wall-hung and smart toilets, urinals and basins."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-whole-toilet-basin.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 5,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George whole toilet&basin catalog （马桶+盆总图册）.pdf» (Toilets, Hanging toilets, Basins)\nhttps://drive.google.com/file/d/1hU4VthmCqoYU-93w3SsTaGs58jVnVhES/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-wall-hung-toilet",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "مراحيض معلقة",
+    "en": "Wall-hung toilets",
+    "zh": "挂墙马桶"
+   },
+   "summary": {
+    "ar": "مراحيض وبيديهات معلقة على الجدار.",
+    "en": "Wall-mounted toilets and bidets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-wall-hung-toilet.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 132,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George wall hung toilet catalog（ 挂墙马桶）.pdf» (Toilets, Hanging toilets, Basins)\nhttps://drive.google.com/file/d/1z-X3WR0_C5XG15JvOP7u1usNSKV5vlC3/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "sanitary-ware-ceramic-basin-sb",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أحواض سيراميك",
+    "en": "Ceramic basins",
+    "zh": "陶瓷面盆"
+   },
+   "summary": {
+    "ar": "أحواض غسيل من السيراميك، منها أحواض عمودية قائمة.",
+    "en": "Ceramic wash basins, including freestanding pedestal models."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 133,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George ceramic basin catalog SB （陶瓷盆）.pdf» (Toilets, Hanging toilets, Basins)\nhttps://drive.google.com/file/d/1bY49roo9-8HHRLWVOwi2hi6ffI7-igKI/view\nالغلاف: sensitive (George logo plus address, phone, email and website on back cover)"
+  },
+  {
+   "slug": "sanitary-ware-sus-sanitary-zg",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "أحواض ومراحيض ستانلس ستيل",
+    "en": "Stainless steel basins and toilets",
+    "zh": "不锈钢面盆与马桶"
+   },
+   "summary": {
+    "ar": "أدوات صحية من الستانلس ستيل تشمل أحواضاً عمودية ومراحيض.",
+    "en": "Stainless steel sanitary ware including pedestal basins and toilets."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-sus-sanitary-zg.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 134,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George SUS sanitary catalog ZG （不锈钢盆马桶）.pdf» (Toilets, Hanging toilets, Basins)\nhttps://drive.google.com/file/d/1CokTf7QXgqCLJwG8G99bjM7P3eTYHr8k/view\nالغلاف: clean (product photo only)"
+  },
+  {
+   "slug": "sanitary-ware-smart-toilet",
+   "category": "sanitary-ware",
+   "name": {
+    "ar": "مراحيض ذكية",
+    "en": "Smart toilets",
+    "zh": "智能马桶"
+   },
+   "summary": {
+    "ar": "مراحيض ذكية إلكترونية بتصاميم حديثة.",
+    "en": "Electronic smart toilets in modern designs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/sanitary-ware-smart-toilet.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 135,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 GEORGE Smart toilet（ 智能马桶）.pdf» (Toilets, Hanging toilets, Basins)\nhttps://drive.google.com/file/d/1DHPkF-HsJq6yukM62VZfWkcpMRkuNc3E/view\nالغلاف: clean (product and model code with certification marks only)"
+  },
+  {
+   "slug": "furnishings-ceiling-introduction",
+   "category": "furnishings",
+   "name": {
+    "ar": "أسقف معلقة وديكورية",
+    "en": "Suspended and decorative ceilings",
+    "zh": "吊顶造型"
+   },
+   "summary": {
+    "ar": "خيارات أشكال الأسقف المعلقة للمنازل والفلل والفنادق والشقق.",
+    "en": "Ceiling shape options for homes, villas, hotels and apartments."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-ceiling-introduction.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 136,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «ceiling introduction.pdf»\nhttps://drive.google.com/file/d/1so3M4_MeGpLWw4n5zO8gzsT61T0fxcFT/view\nالغلاف: clean (ceiling options slide, no branding)"
+  },
+  {
+   "slug": "furnishings-pergola",
+   "category": "furnishings",
+   "name": {
+    "ar": "برجولات خارجية",
+    "en": "Outdoor pergolas",
+    "zh": "户外凉亭"
+   },
+   "summary": {
+    "ar": "برجولات للحدائق والتراسات بأسقف من شرائح متحركة.",
+    "en": "Garden and terrace pergolas with louvred roofs."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-pergola.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 137,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Pergola.pdf»\nhttps://drive.google.com/file/d/15HRPar9On1IeeRdOLlS5GRtCX4tOYFBH/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "furnishings-pu-decoration",
+   "category": "furnishings",
+   "name": {
+    "ar": "ديكورات البولي يوريثان (PU)",
+    "en": "PU decorative mouldings",
+    "zh": "PU装饰线条"
+   },
+   "summary": {
+    "ar": "عناصر ديكور من البولي يوريثان للتشطيبات الداخلية.",
+    "en": "Polyurethane decorative elements for interior finishing."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 138,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George PU Decoration new.pdf»\nhttps://drive.google.com/file/d/19V6nwVLAJAh0uopNDiOCpuB4umMmq1nZ/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "furnishings-catalogue",
+   "category": "furnishings",
+   "name": {
+    "ar": "سجاد بتفصيل سريع",
+    "en": "Quick-custom carpets",
+    "zh": "快速定制地毯"
+   },
+   "summary": {
+    "ar": "سجاد يُصنع حسب الطلب بمدة تنفيذ قصيرة.",
+    "en": "Made-to-order carpets with a short lead time."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 139,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026快速定制图册.pdf» (Carpets)\nhttps://drive.google.com/file/d/1ARdaCjn1aggFe9_XT-8grF3XWG2VTD91/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "furnishings-rugs-jrseries",
+   "category": "furnishings",
+   "name": {
+    "ar": "سجاد غرف بتصاميم عصرية",
+    "en": "Modern area rugs",
+    "zh": "现代块毯"
+   },
+   "summary": {
+    "ar": "بُسط وسجاد غرف بنقوش هندسية هادئة وألوان فاتحة.",
+    "en": "Area rugs with soft geometric patterns in light tones."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-rugs-jrseries.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 140,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Rugs-catalogue-jrseries.pdf» (Carpets)\nhttps://drive.google.com/file/d/1CaIoi97-3srDnI3TbCeW2y2jWVazVTch/view\nالغلاف: clean (rug designs with pattern names only)"
+  },
+  {
+   "slug": "furnishings-handmade-premium-carpet",
+   "category": "furnishings",
+   "name": {
+    "ar": "سجاد يدوي فاخر",
+    "en": "Premium handmade carpets",
+    "zh": "高端手工地毯"
+   },
+   "summary": {
+    "ar": "سجاد فاخر مصنوع يدوياً.",
+    "en": "Premium carpets made by hand."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 141,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Handmade premium carpet.pdf» (Carpets)\nhttps://drive.google.com/file/d/1Kbfs_vfi2FZ_2rdjqKI9d5s7VGNspDDD/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "furnishings-tile-carpet",
+   "category": "furnishings",
+   "name": {
+    "ar": "بلاطات سجاد (موكيت مربعات)",
+    "en": "Carpet tiles",
+    "zh": "方块地毯"
+   },
+   "summary": {
+    "ar": "تشكيلة موكيت على شكل بلاطات مربعة للمكاتب والمشاريع.",
+    "en": "A selection of modular carpet tiles for offices and projects."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-tile-carpet.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 142,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Tile carpet.pdf» (Carpets)\nhttps://drive.google.com/file/d/1ec_chWwgysMWL1Sd8mBf7jSjf215aTRD/view\nالغلاف: brand (large George logo on title page)"
+  },
+  {
+   "slug": "furnishings-wall-to-wall-carpet-1",
+   "category": "furnishings",
+   "name": {
+    "ar": "موكيت من الجدار إلى الجدار",
+    "en": "Wall-to-wall carpet",
+    "zh": "满铺地毯"
+   },
+   "summary": {
+    "ar": "موكيت عريض بنقوش متنوعة للفنادق والصالات.",
+    "en": "Broadloom carpet in varied patterns for hotels and halls."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-wall-to-wall-carpet-1.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 143,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «wall to wall carpet-1.pdf» (Carpets)\nhttps://drive.google.com/file/d/186by7su_wLI9M2s6M_WTrTiCpZ0olyeD/view\nالغلاف: clean (pattern sheet with design code only)"
+  },
+  {
+   "slug": "furnishings-roller-bilnd",
+   "category": "furnishings",
+   "name": {
+    "ar": "ستائر رول",
+    "en": "Roller blinds",
+    "zh": "卷帘"
+   },
+   "summary": {
+    "ar": "ستائر رول بسيطة وعملية للنوافذ.",
+    "en": "Simple, practical roller blinds for windows."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-roller-bilnd.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 144,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Roller bilnd.pdf» (Roller blinds and shutters)\nhttps://drive.google.com/file/d/1e6L9e1DUnWbAsNwvJsJiA07eX3IdPTZM/view\nالغلاف: clean (title page only, no branding)"
+  },
+  {
+   "slug": "furnishings-ventilation-holes",
+   "category": "furnishings",
+   "name": {
+    "ar": "شترات النوافذ",
+    "en": "Window shutters",
+    "zh": "百叶窗"
+   },
+   "summary": {
+    "ar": "شترات للنوافذ مع أنواعها وإطاراتها وملحقاتها وطرق القياس والتركيب.",
+    "en": "Window shutters with styles, frames, fittings, and measuring and installation guides."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-ventilation-holes.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 145,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Ventilation Holes Catalog.pdf» (Roller blinds and shutters)\nhttps://drive.google.com/file/d/1SCxL_XCmO8hpQCtnj5vde7L7_1vnMKAM/view\nالغلاف: brand (George logo bottom-right on contents page)"
+  },
+  {
+   "slug": "furnishings-aluminum-shutter",
+   "category": "furnishings",
+   "name": {
+    "ar": "ستائر ألمنيوم معدنية",
+    "en": "Aluminium blinds",
+    "zh": "铝百叶帘"
+   },
+   "summary": {
+    "ar": "ستائر شرائح أفقية من الألمنيوم للنوافذ.",
+    "en": "Horizontal aluminium slat blinds for windows."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-aluminum-shutter.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 146,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Aluminum shutter.pdf» (Roller blinds and shutters)\nhttps://drive.google.com/file/d/1yZx_8ZxQCPDKGSWVzJsXaGT9Bl5MICfN/view\nالغلاف: clean (title and room photo, no branding)"
+  },
+  {
+   "slug": "furnishings-zebra-blind",
+   "category": "furnishings",
+   "name": {
+    "ar": "ستائر زيبرا",
+    "en": "Zebra blinds",
+    "zh": "柔纱帘"
+   },
+   "summary": {
+    "ar": "ستائر زيبرا بسيطة وعملية للنوافذ.",
+    "en": "Simple, practical zebra blinds for windows."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-zebra-blind.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 147,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Zebra Blind.pdf» (Roller blinds and shutters)\nhttps://drive.google.com/file/d/1uSHMPj76sQqq0iZ8_C3Tb-xf6Uj_B_XP/view\nالغلاف: brand (George logo on title page)"
+  },
+  {
+   "slug": "furnishings-wpc-wall-panel",
+   "category": "furnishings",
+   "name": {
+    "ar": "ألواح جدران WPC",
+    "en": "WPC wall panels",
+    "zh": "木塑墙板"
+   },
+   "summary": {
+    "ar": "ألواح جدران داخلية WPC بمظهر الخشب والحجر، قابلة للتخصيص وسهلة التركيب.",
+    "en": "Interior WPC wall panels in wood and stone looks, customisable and easy to install."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-wpc-wall-panel.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 148,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 WPC Wall Panel Catalog.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1x2IByb_Oqssg_NaWBknRRA3Z5vY-n9u4/view\nالغلاف: clean (title and interior photos, no branding)"
+  },
+  {
+   "slug": "furnishings-soundproof-customized-panels",
+   "category": "furnishings",
+   "name": {
+    "ar": "ألواح عازلة للصوت حسب الطلب",
+    "en": "Custom soundproof panels",
+    "zh": "定制隔音板"
+   },
+   "summary": {
+    "ar": "ألواح عازلة للصوت تُصنع حسب الطلب بنقوش محفورة متنوعة.",
+    "en": "Made-to-order soundproof panels in a variety of slotted patterns."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-soundproof-customized-panels.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 149,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Soundproof customized panels-catalog.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1SJpWKpuDTcModiCNBFeNGlcMGW4iUgHK/view\nالغلاف: clean (pattern drawings only)"
+  },
+  {
+   "slug": "furnishings-resin-boards",
+   "category": "furnishings",
+   "name": {
+    "ar": "ألواح الريزن للجدران",
+    "en": "Resin wall boards",
+    "zh": "树脂板"
+   },
+   "summary": {
+    "ar": "ألواح ريزن ديكورية لتكسية الجدران الداخلية.",
+    "en": "Decorative resin boards for interior wall cladding."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-resin-boards.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 150,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George-Resin boards-catalog.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1UXhpOzfWsIoOiRqml2QEUeXv_CWx06Cg/view\nالغلاف: brand (George Group logo top-right)"
+  },
+  {
+   "slug": "furnishings-gilt-plate",
+   "category": "furnishings",
+   "name": {
+    "ar": "ألواح مذهّبة ديكورية",
+    "en": "Gilt decorative panels",
+    "zh": "鎏金板"
+   },
+   "summary": {
+    "ar": "ألواح ديكورية بلمسات مذهّبة لتكسية الجدران والأسطح الداخلية.",
+    "en": "Decorative panels with gilt effects for interior walls and surfaces."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-gilt-plate.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 151,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George-Gilt plate-catalog.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1GPG6WT2vg6XPfvS1cv_gdtdfaddwXpQX/view\nالغلاف: brand (George Group logo top-right)"
+  },
+  {
+   "slug": "furnishings-solid-wood-decorationa-wall",
+   "category": "furnishings",
+   "name": {
+    "ar": "جدران ديكورية من الخشب الطبيعي",
+    "en": "Solid wood decorative walls",
+    "zh": "实木装饰墙"
+   },
+   "summary": {
+    "ar": "تكسيات جدارية ديكورية من الخشب الطبيعي بتشكيلات بارزة.",
+    "en": "Decorative solid wood wall cladding with textured relief patterns."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-solid-wood-decorationa-wall.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 152,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Solid wood-decorationa wall.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1rUlvdurHlNoD5EheWeY0ai61A4cMnbVn/view\nالغلاف: brand (George Group logo top-left)"
+  },
+  {
+   "slug": "furnishings-translucent-stone",
+   "category": "furnishings",
+   "name": {
+    "ar": "حجر شفاف مضيء",
+    "en": "Translucent stone",
+    "zh": "透光石"
+   },
+   "summary": {
+    "ar": "ألواح حجر شفاف تسمح بمرور الضوء للجدران والكاونترات.",
+    "en": "Light-transmitting stone panels for walls and counters."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-translucent-stone.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 153,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Translucent stone.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1tZKhXhQ1xIBljGgy6PnKFdliKo4Rylqm/view\nالغلاف: brand (George Group logo top-right)"
+  },
+  {
+   "slug": "furnishings-flexible-stone",
+   "category": "furnishings",
+   "name": {
+    "ar": "حجر مرن",
+    "en": "Flexible stone",
+    "zh": "软石"
+   },
+   "summary": {
+    "ar": "ألواح حجر مرن بملامس متعددة مثل الترافرتين والجرانيت الخشن والأردواز.",
+    "en": "Flexible stone sheets in textures such as travertine, rough granite and slate."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-flexible-stone.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 154,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George Flexible stone 2026.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1L-iTqzgVHLe7ZSNigb2s5m2H35tZXLlZ/view\nالغلاف: clean (contents page listing textures only)"
+  },
+  {
+   "slug": "furnishings-sl-exterior-wall-cladding-pdf",
+   "category": "furnishings",
+   "name": {
+    "ar": "تكسيات الواجهات الخارجية",
+    "en": "Exterior wall cladding",
+    "zh": "外墙挂板"
+   },
+   "summary": {
+    "ar": "ألواح تكسية للواجهات الخارجية للمباني.",
+    "en": "Cladding panels for building exteriors."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-sl-exterior-wall-cladding-pdf.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 155,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «SL-exterior wall cladding catalogue pdf.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/15t1HMwbKCfBNrl3GkKT7R-QDGd8TzjFu/view\nالغلاف: brand ('George Panel' logo top-right)"
+  },
+  {
+   "slug": "furnishings-wallpaper",
+   "category": "furnishings",
+   "name": {
+    "ar": "ورق جدران",
+    "en": "Wallpaper",
+    "zh": "墙纸"
+   },
+   "summary": {
+    "ar": "ورق جدران PVC بملمس طبيعي.",
+    "en": "PVC wallpaper with natural textures."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-wallpaper.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 156,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George-wallpaper catalog.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1ovBWW-tpa2ub-Brpl-k2mzmr4p3oVDCY/view\nالغلاف: brand ('AMAN COLORS' collection brand name on cover)"
+  },
+  {
+   "slug": "furnishings-pu-stone-30mm",
+   "category": "furnishings",
+   "name": {
+    "ar": "ألواح الحجر الصناعي PU",
+    "en": "PU stone panels",
+    "zh": "PU石皮"
+   },
+   "summary": {
+    "ar": "ألواح حجر PU خفيفة لتكسية الجدران والفواصل الديكورية.",
+    "en": "Lightweight PU stone panels for wall cladding and decorative screens."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 157,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «2026 George PU Stone Catalog-30MM.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1jTZwKwWH5OD2askfHX4rOnh-IpyZKern/view\nالغلاف: sensitive (George logo plus address, phone, email and website on back cover)"
+  },
+  {
+   "slug": "furnishings-soft-and-hard-background",
+   "category": "furnishings",
+   "name": {
+    "ar": "خلفيات جدارية منجّدة (ناعمة وصلبة)",
+    "en": "Soft and hard upholstered wall panels",
+    "zh": "软硬包背景墙"
+   },
+   "summary": {
+    "ar": "خلفيات جدارية منجّدة ناعمة وصلبة لغرف المعيشة والنوم.",
+    "en": "Soft and hard upholstered feature walls for living rooms and bedrooms."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/furnishings-soft-and-hard-background.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 158,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «soft and hard background.pdf» (Wall Panel)\nhttps://drive.google.com/file/d/1X1nlybkA3kNy0RHdJ7nU5l9sURlFoJCJ/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "appliances-asenware-fire-alarm-system-fire-suppress",
+   "category": "appliances",
+   "name": {
+    "ar": "أنظمة إنذار وإطفاء الحريق",
+    "en": "Fire alarm and fire suppression systems",
+    "zh": "火灾报警与灭火系统"
+   },
+   "summary": {
+    "ar": "أنظمة إنذار الحريق والإطفاء ومكافحة الحرائق وإنارة الطوارئ.",
+    "en": "Fire alarm, suppression and firefighting systems, plus emergency lighting."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 159,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Asenware Fire Alarm System & Fire Suppression And Fire Fighting System Catalogue(george).pdf»\nhttps://drive.google.com/file/d/1j6PqxKaTl4rDCj7YGYkT9UVRrarXhHmD/view\nالغلاف: sensitive (Asenware company names and addresses under 'Contact us'; George Appliance logo)"
+  },
+  {
+   "slug": "appliances-central-air-conditioning",
+   "category": "appliances",
+   "name": {
+    "ar": "تكييف مركزي",
+    "en": "Central air conditioning",
+    "zh": "中央空调"
+   },
+   "summary": {
+    "ar": "أنظمة التكييف المركزي للمباني.",
+    "en": "Central air conditioning systems for buildings."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 160,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George central air conditioning(george).pdf»\nhttps://drive.google.com/file/d/1d8oZcNRthFDDnqpGvilWehqc41QENHMt/view\nالغلاف: brand (large George logo; generic 'Appliance' cover)"
+  },
+  {
+   "slug": "appliances-air-conditioner",
+   "category": "appliances",
+   "name": {
+    "ar": "مكيفات هواء",
+    "en": "Air conditioners",
+    "zh": "空调"
+   },
+   "summary": {
+    "ar": "مكيفات هواء للمنازل والمساحات الداخلية.",
+    "en": "Air conditioners for homes and interior spaces."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/appliances-air-conditioner.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 161,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «air conditioner(george).pdf»\nhttps://drive.google.com/file/d/15aONx7AuMS9a8Cstq31aRcBklWm3Yt8J/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "appliances-refrigerators-and-freezers",
+   "category": "appliances",
+   "name": {
+    "ar": "ثلاجات وفريزرات",
+    "en": "Refrigerators and freezers",
+    "zh": "冰箱与冷柜"
+   },
+   "summary": {
+    "ar": "ثلاجات وفريزرات للمطابخ.",
+    "en": "Refrigerators and freezers for kitchens."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/appliances-refrigerators-and-freezers.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 162,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Refrigerators and Freezers catalog(george).pdf»\nhttps://drive.google.com/file/d/1kweYLE8QSh3ai5cYIS5JT5KbPYNBdY0f/view\nالغلاف: brand (George logo top-centre)"
+  },
+  {
+   "slug": "appliances-led",
+   "category": "appliances",
+   "name": {
+    "ar": "شاشات عرض LED",
+    "en": "LED display screens",
+    "zh": "LED显示屏"
+   },
+   "summary": {
+    "ar": "شاشات LED، منها شاشات إعلانية خارجية كبيرة.",
+    "en": "LED screens, including large outdoor advertising displays."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/appliances-led.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 163,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «LED Catalog.pdf»\nhttps://drive.google.com/file/d/151BpAy9jVDOwy4IoNEGIFIgj5hlxmxoI/view\nالغلاف: brand ('George Appliance' logo top-right)"
+  },
+  {
+   "slug": "appliances-industrial-washing-and-drying-machine",
+   "category": "appliances",
+   "name": {
+    "ar": "غسالات ومجففات صناعية",
+    "en": "Industrial washers and dryers",
+    "zh": "工业洗衣机与烘干机"
+   },
+   "summary": {
+    "ar": "معدات مغاسل صناعية تشمل الغسالات والمجففات والمكاوي وآلات الطي.",
+    "en": "Industrial laundry equipment including washers, dryers, ironers and folding machines."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/appliances-industrial-washing-and-drying-machine.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 164,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Industrial washing and drying machine catalog (george).pdf»\nhttps://drive.google.com/file/d/1Kryh351RL8505uaJRt7n2V62QyH4_dS-/view\nالغلاف: brand ('George Appliance' logo on contents page)"
+  },
+  {
+   "slug": "appliances-fireplace",
+   "category": "appliances",
+   "name": {
+    "ar": "مدافئ",
+    "en": "Fireplaces",
+    "zh": "壁炉"
+   },
+   "summary": {
+    "ar": "تشكيلة مدافئ للمنازل.",
+    "en": "A range of fireplaces for the home."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 165,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Fireplace catalog (george).pdf»\nhttps://drive.google.com/file/d/1VJQcC51PfUK1V5DY4f0teP1n2Rz1fRzc/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "appliances-swimming-equipment",
+   "category": "appliances",
+   "name": {
+    "ar": "معدات المسابح",
+    "en": "Swimming pool equipment",
+    "zh": "泳池设备"
+   },
+   "summary": {
+    "ar": "معدات وتجهيزات لأحواض السباحة.",
+    "en": "Equipment and fittings for swimming pools."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/appliances-swimming-equipment.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 166,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Swimming equipment-catalog(George）.pdf»\nhttps://drive.google.com/file/d/1AfIv3nrobTWAmYtjOc_8S2wPpNnExVY1/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "appliances-washing-machine",
+   "category": "appliances",
+   "name": {
+    "ar": "غسالات ملابس",
+    "en": "Washing machines",
+    "zh": "洗衣机"
+   },
+   "summary": {
+    "ar": "غسالات ملابس منزلية.",
+    "en": "Household washing machines."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/appliances-washing-machine.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 167,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «washing machine catalog (george).pdf»\nhttps://drive.google.com/file/d/1DC2VqH0Owu8CmpAgCaP9KPEaQ4kclSOD/view\nالغلاف: brand (George logo top-right)"
+  },
+  {
+   "slug": "appliances-solar-panel",
+   "category": "appliances",
+   "name": {
+    "ar": "ألواح ومجمّعات الطاقة الشمسية",
+    "en": "Solar panels and collectors",
+    "zh": "太阳能板与集热器"
+   },
+   "summary": {
+    "ar": "ألواح ومجمّعات شمسية تُركّب على الأسطح.",
+    "en": "Roof-mounted solar panels and collectors."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 168,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George solar panel(george).pdf»\nhttps://drive.google.com/file/d/1QPUWtYqsw_kedaPZ_uoSc6msUHWznp85/view\nالغلاف: sensitive (George Group logo plus website, phone, email and address on back cover)"
+  },
+  {
+   "slug": "appliances-home-appliances",
+   "category": "appliances",
+   "name": {
+    "ar": "أجهزة منزلية",
+    "en": "Home appliances",
+    "zh": "家用电器"
+   },
+   "summary": {
+    "ar": "تشكيلة عامة من الأجهزة الكهربائية المنزلية.",
+    "en": "A general range of household electrical appliances."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 5,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Home appliances(george).pdf»\nhttps://drive.google.com/file/d/1xTcQbxd35dgfvs4dpKi-P4KPisYjo5Dn/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "appliances-safe-product-brochure",
+   "category": "appliances",
+   "name": {
+    "ar": "خزائن حديدية (خزن)",
+    "en": "Safes",
+    "zh": "保险箱"
+   },
+   "summary": {
+    "ar": "خزن بأحجام متعددة بأقفال إلكترونية وميكانيكية، إضافة إلى أبواب الخزائن المحصّنة.",
+    "en": "Safes in many sizes with electronic and mechanical locks, plus vault doors."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/appliances-safe-product-brochure.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 170,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Safe product brochure（George）.pdf»\nhttps://drive.google.com/file/d/1MEln-ojg_N9Y6ZcadwHLXHUxE_nfsP6e/view\nالغلاف: brand ('George Appliance' logo below product photo)"
+  },
+  {
+   "slug": "appliances-foshan-mars-solar",
+   "category": "appliances",
+   "name": {
+    "ar": "أنظمة الطاقة الشمسية الكهروضوئية",
+    "en": "Photovoltaic solar power systems",
+    "zh": "光伏发电系统"
+   },
+   "summary": {
+    "ar": "ألواح وأنظمة توليد الكهرباء بالطاقة الشمسية.",
+    "en": "Solar panels and systems for photovoltaic power generation."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 171,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Foshan Mars Solar Catalogue 2026(george).pdf»\nhttps://drive.google.com/file/d/1GQeS7AzaujEb2QbWnNMmFvs3_1YRv0bn/view\nالغلاف: sensitive (phone number and website on back cover; George Appliance logo)"
+  },
+  {
+   "slug": "appliances-elevator-album-collection-goerge",
+   "category": "appliances",
+   "name": {
+    "ar": "مصاعد",
+    "en": "Elevators",
+    "zh": "电梯"
+   },
+   "summary": {
+    "ar": "تشكيلة مصاعد مع بياناتها الفنية.",
+    "en": "A range of elevators with technical details."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 172,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Elevator-Album Collection（产品技术版）(goerge).pdf»\nhttps://drive.google.com/file/d/1rGA6cyxKJFMHedOqG02kxLEEwZsD4p5j/view\nالغلاف: none (no image)"
+  },
+  {
+   "slug": "appliances-tv",
+   "category": "appliances",
+   "name": {
+    "ar": "شاشات تلفزيون",
+    "en": "Televisions",
+    "zh": "电视机"
+   },
+   "summary": {
+    "ar": "شاشات تلفزيون مسطحة.",
+    "en": "Flat-screen televisions."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [],
+   "catalogUrl": null,
+   "sort": 173,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George TV Catalog(george).pdf»\nhttps://drive.google.com/file/d/1f0HkVppVMkcM4rdZ-MexTvrcWbAr7xdS/view\nالغلاف: sensitive (George Group logo plus website, phone, email and address on back cover)"
+  },
+  {
+   "slug": "appliances-water-heater",
+   "category": "appliances",
+   "name": {
+    "ar": "سخانات مياه",
+    "en": "Water heaters",
+    "zh": "热水器"
+   },
+   "summary": {
+    "ar": "سخانات مياه كهربائية تُثبت على الجدار.",
+    "en": "Wall-mounted electric water heaters."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/appliances-water-heater.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 174,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «George water heater-catalog.pdf»\nhttps://drive.google.com/file/d/1IjSHuRfYQVQ4ZX0Gk55BRJBnvcW8zKAF/view\nالغلاف: brand (George logo top-right; brand mark on the heater)"
+  },
+  {
+   "slug": "metal-glass-metal-and-glass-products",
+   "category": "metal-glass",
+   "name": {
+    "ar": "منتجات المعادن والزجاج",
+    "en": "Metal and glass products",
+    "zh": "金属与玻璃制品"
+   },
+   "summary": {
+    "ar": "التشكيلة العامة لمنتجات المعادن والزجاج، ومنها القباب الزجاجية الملوّنة.",
+    "en": "The general range of metal and glass products, including stained-glass domes."
+   },
+   "brand": null,
+   "model": null,
+   "features": null,
+   "specs": null,
+   "images": [
+    "/brand/store/cat/metal-glass-metal-and-glass-products.jpg"
+   ],
+   "catalogUrl": null,
+   "sort": 5,
+   "hidden": false,
+   "internalNote": "المصدر: كتالوج المورد «Metal and Glass Products Catalog-金属总图册.pdf»\nhttps://drive.google.com/file/d/1_UgCZOA0L-5xf_er0edlF03ch_iPJC9W/view\nالغلاف: brand (large George logo on cover)"
+  }
+ ]
+}

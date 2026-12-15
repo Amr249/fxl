@@ -2,10 +2,17 @@ import 'server-only';
 import type { ReactNode } from 'react';
 import { fill, getDict } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
+import { MONEY_FILE_KINDS, seesMoney, staffVisibleFiles } from '@/modules/files/access';
 import { filesForOrder } from '@/modules/files/service';
+import { STAFF_DOC_KINDS } from '@/modules/documents/repo';
+import { StaffDocumentForm } from '@/modules/documents/staff-form';
 import { ButtonLink, Card, Frame, InfoGrid, Money, Stat, Table } from '@/ui';
 import { FileList } from '@/ui/upload';
+import { dict as payDict } from '@/modules/services/supplier-payment/i18n';
+import { supplierPayOf } from '@/modules/services/supplier-payment/payee';
+import { PayeeView } from '@/modules/services/supplier-payment/payee-view';
 import { dict as warehouseDict } from '@/modules/warehouse/i18n';
+import { OrderGoodsMatch } from '@/modules/warehouse/ops-views';
 import { warehouseRepo } from '@/modules/warehouse/repo';
 import { ReceiptCard, receiptsSummary } from '@/modules/warehouse/views';
 import { dict } from './i18n';
@@ -23,14 +30,18 @@ const addonsOf = (details: unknown): ('madeInChinaLabel' | 'reinforcedPacking')[
 
 /**
  * Type-specific details of an order (shipping / customs / purchase / transport), the packing list summary
- * and the attached files. Rendered by the customer order page (staff = false) and the staff order page (staff = true).
- * The caller must have checked access to the order.
+ * and the attached files. Rendered by the customer order page (staff = false) and the staff order page (staff = true,
+ * viewer = the employee). Operations see no prices, budgets or goods values, and no money or ACD files they do not handle
+ * (modules/files/access.ts); without a viewer the staff view hides them too. The caller must have checked access to the order.
  */
-export async function OrderTypeDetails({ orderId, type, locale, staff = false }: { orderId: string; type: string; locale: string; staff?: boolean }) {
-  const [d, packing, files, receipts] = await Promise.all([
+export async function OrderTypeDetails({ orderId, type, locale, staff = false, viewer }: { orderId: string; type: string; locale: string; staff?: boolean; viewer?: { id: string; role: string } }) {
+  const me = viewer ?? { id: '', role: 'ops' };
+  const money = !staff || seesMoney(me.role);
+  const [d, packing, allFiles, receipts] = await Promise.all([
     ordersRepo.typeDetails(orderId), ordersRepo.packing(orderId), filesForOrder(orderId, { customerView: !staff }),
     type === 'shipping' ? warehouseRepo.forOrder(orderId) : Promise.resolve([]),
   ]);
+  const files = staff ? await staffVisibleFiles(me, allFiles) : allFiles;
   const receiptPhotos = await warehouseRepo.photos(receipts.map((r) => r.id), { customerView: !staff });
   if (!d) return null;
   const t = getDict(locale);
@@ -43,6 +54,7 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false }:
   const arrow = locale === 'en' ? '→' : '←';
   const o = d.order;
   const addr = d.address ? <>{d.address.label || d.address.recipientName} · {L(d.address.cityAr, d.address.cityEn)}{d.address.street ? ` · ${d.address.street}` : d.address.addressText ? ` · ${d.address.addressText}` : ''}</> : null;
+  const supplierPay = d.kind === 'shipping' ? supplierPayOf(o.details) : null;
   let items: Item[] = [];
   let extra: ReactNode = null;
 
@@ -75,7 +87,7 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false }:
       { label: cu.port, value: L(d.customs.portAr, d.customs.portEn) },
       { label: cu.blNo, value: c.blNo && <Ltr>{c.blNo}</Ltr> },
       { label: cu.arrivalDate, value: fmtDate(c.arrivalDate, locale) },
-      { label: cu.goodsValue, value: c.goodsValue ? <Money amount={c.goodsValue} currency={c.currency} /> : null },
+      ...(money ? [{ label: cu.goodsValue, value: c.goodsValue ? <Money amount={c.goodsValue} currency={c.currency} /> : null }] : []),
       { label: cu.needsDelivery, value: c.needsDelivery ? (addr ?? x.yes) : x.no },
       { label: cu.goodsDescription, value: c.goodsDescription },
     ];
@@ -84,7 +96,7 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false }:
     const pu = m.purchase;
     items = [
       { label: pu.destCity, value: `${L(d.purchase.destAr, d.purchase.destEn)} · ${country(p.destCountry)}` },
-      { label: pu.budgetLabel, value: p.budget ? <Money amount={p.budget} currency={p.currency} /> : null },
+      ...(money ? [{ label: pu.budgetLabel, value: p.budget ? <Money amount={p.budget} currency={p.currency} /> : null }] : []),
       { label: pu.needShipping, value: yesNo(p.needShipping) },
       { label: pu.inspection, value: yesNo(p.inspection) },
     ];
@@ -92,7 +104,7 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false }:
       extra = (
         <div className="mt-6 flex flex-col gap-3">
           <p className="text-sm text-ink">{x.items}</p>
-          <Table head={[pu.name, x.qty, x.price, x.link]}>
+          <Table head={[pu.name, x.qty, ...(money ? [x.price] : []), x.link]}>
             {d.items.map((it) => (
               <tr key={it.id}>
                 <td className="min-w-48">
@@ -108,7 +120,7 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false }:
                   </div>
                 </td>
                 <td className="tabular-nums" dir="ltr">{it.qty.toLocaleString('en-US')}</td>
-                <td>{it.targetPrice ? <Money amount={it.targetPrice} currency={p.currency} /> : '—'}</td>
+                {money && <td>{it.targetPrice ? <Money amount={it.targetPrice} currency={p.currency} /> : '—'}</td>}
                 <td>{it.productUrl ? <a href={it.productUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-primary underline hover:text-accent-text">{x.openLink}</a> : '—'}</td>
               </tr>
             ))}
@@ -136,7 +148,7 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false }:
   if (o.notes) items.push({ label: x.notes, value: o.notes });
 
   const method = d.kind === 'shipping' ? d.shipping?.d.packingMethod : null;
-  const showPacking = !!packing || method === 'manual' || method === 'template';
+  const showPacking = !!packing || method === 'manual' || method === 'template' || (d.kind === 'shipping' && PACKING_EDITABLE.includes(o.status));
   const editable = PACKING_EDITABLE.includes(o.status);
   const packingHref = `/${locale}/orders/${orderId}/packing`;
 
@@ -156,6 +168,12 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false }:
           </ul>
         </Card>
       )}
+
+      {supplierPay && (
+        <Card title={payDict(locale).requestTitle}><PayeeView d={supplierPay} locale={locale} money={money} /></Card>
+      )}
+
+      {staff && <OrderGoodsMatch orderId={orderId} locale={locale} />}
 
       {showPacking && (
         <Card label={m.packing.title} title={m.packing.summary}
@@ -197,6 +215,10 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false }:
       <Card title={x.files}>
         <FileList locale={locale} empty={x.noFiles}
           files={files.map((f) => ({ id: f.id, name: f.name, size: f.size, mime: f.mime, createdAt: f.createdAt, kindLabel: m.kinds[f.kind] ?? f.kind }))} />
+        {staff && viewer && (
+          <StaffDocumentForm locale={locale} orderId={orderId}
+            kinds={STAFF_DOC_KINDS.filter((k) => money || !MONEY_FILE_KINDS.includes(k)).map((k) => [k, m.kinds[k] ?? k])} />
+        )}
       </Card>
     </div>
   );

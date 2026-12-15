@@ -23,9 +23,10 @@ const n3 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 3 }
  * for the order's mode (air: sides ≤ 120 cm, ≥ 45 kg chargeable; sea LCL: ≥ 1 CBM; one customs category per CBM, warned only).
  * The same rules are enforced on save (schema.packingProblem).
  */
-export function PackingEditor({ orderId, locale, header, initial, editable, rules }: { orderId: string; locale: string; header: PackingHeader; initial: PackingCartonRow[]; editable: boolean; rules: PackingRules }) {
+/** `action`: the staff console passes its own save action (an order entered by staff); the portal's is the default. */
+export function PackingEditor({ orderId, locale, header, initial, editable, rules, action }: { orderId: string; locale: string; header: PackingHeader; initial: PackingCartonRow[]; editable: boolean; rules: PackingRules; action?: typeof savePackingAction }) {
   const t = dict(locale).packing;
-  const [state, onSubmit, pending] = useFormAction<FormState>(savePackingAction, null);
+  const [state, onSubmit, pending] = useFormAction<FormState>(action ?? savePackingAction, null);
   const [rows, setRows] = useState<PackingCartonRow[]>(() => (initial.length ? initial : [newCarton()]));
   const err = (f: string) => state?.fields?.[f];
 

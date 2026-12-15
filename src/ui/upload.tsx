@@ -2,10 +2,11 @@
 
 import { useRef, useState } from 'react';
 import { cx, Icon } from './index';
+import { toast } from './toast';
 
 const TXT = {
-  ar: { pick: 'اختر ملفات أو اسحبها هنا', hint: 'PDF، صور، Excel أو Word — حتى 15 ميجابايت للملف', uploading: 'جارٍ الرفع…', remove: 'حذف', size: 'الملف أكبر من 15 ميجابايت', type: 'نوع الملف غير مدعوم', save: 'تعذّر رفع الملف، حاول مرة أخرى', auth: 'انتهت الجلسة، سجّل الدخول من جديد' },
-  en: { pick: 'Choose files or drop them here', hint: 'PDF, images, Excel or Word — up to 15 MB each', uploading: 'Uploading…', remove: 'Remove', size: 'The file is larger than 15 MB', type: 'This file type is not supported', save: 'Upload failed, try again', auth: 'Your session ended, sign in again' },
+  ar: { pick: 'اختر ملفات أو اسحبها هنا', hint: 'PDF، صور، Excel أو Word — حتى 15 ميجابايت للملف', uploading: 'جارٍ الرفع…', remove: 'حذف', size: 'الملف أكبر من 15 ميجابايت', type: 'نوع الملف غير مدعوم', save: 'تعذّر رفع الملف، حاول مرة أخرى', auth: 'انتهت الجلسة، سجّل الدخول من جديد', uploaded: 'تم رفع الملف.' },
+  en: { pick: 'Choose files or drop them here', hint: 'PDF, images, Excel or Word — up to 15 MB each', uploading: 'Uploading…', remove: 'Remove', size: 'The file is larger than 15 MB', type: 'This file type is not supported', save: 'Upload failed, try again', auth: 'Your session ended, sign in again', uploaded: 'File uploaded.' },
 };
 
 export type Uploaded = { id: string; name: string; size: number; mime: string };
@@ -30,10 +31,12 @@ export function FileUpload({ name, kind = 'other', orderId, customerId, internal
   async function upload(list: FileList | null) {
     if (!list?.length) return;
     setError(null);
+    const fail = (m: string) => { setError(m); toast('error', m); };
     const chosen = multiple ? [...list] : [list[0]];
     let next = multiple ? [...files] : [];
+    let added = 0;
     for (const f of chosen) {
-      if (f.size > 15 * 1024 * 1024) { setError(t.size); continue; }
+      if (f.size > 15 * 1024 * 1024) { fail(t.size); continue; }
       setBusy((b) => b + 1);
       const fd = new FormData();
       fd.append('file', f);
@@ -44,11 +47,12 @@ export function FileUpload({ name, kind = 'other', orderId, customerId, internal
       try {
         const r = await fetch('/api/files', { method: 'POST', body: fd });
         const j = await r.json();
-        if (!r.ok) setError(t[(j.error as keyof typeof t) ?? 'save'] ?? t.save);
-        else next = [...next, j as Uploaded];
-      } catch { setError(t.save); }
+        if (!r.ok) fail(t[(j.error as keyof typeof t) ?? 'save'] ?? t.save);
+        else { next = [...next, j as Uploaded]; added++; }
+      } catch { fail(t.save); }
       setBusy((b) => b - 1);
     }
+    if (added) toast('success', t.uploaded);
     update(next);
     if (input.current) input.current.value = '';
   }

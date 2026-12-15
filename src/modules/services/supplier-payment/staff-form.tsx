@@ -39,7 +39,7 @@ function RecordForm({ locale, orderId, today, defaultAmount, defaultCurrency, on
             <Input name="amount" type="number" min={0} step="0.01" defaultValue={defaultAmount} aria-invalid={!!err('amount')} />
           </Field>
           <Field label={t.currency} error={err('currency')}>
-            <Select name="currency" defaultValue={defaultCurrency ?? 'CNY'} dir="ltr">{PAY_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</Select>
+            <Select name="currency" defaultValue={defaultCurrency ?? 'USD'} dir="ltr">{PAY_CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}</Select>
           </Field>
         </div>
         <Field label={t.rate} hint={t.rateHint} optional={t.optional} error={err('rate')}>

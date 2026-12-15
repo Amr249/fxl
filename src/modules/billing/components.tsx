@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
 import type { ReactNode } from 'react';
 import { fill } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
@@ -8,12 +8,17 @@ import type { BillingDict } from './i18n';
 
 export type InvoiceRow = {
   id: string; invoiceNo: string; orderId: string; orderNo: string; currency: string; total: string; amountPaid: string;
-  status: string; dueDate: Date | null; issuedAt: Date; customerName?: string; companyName?: string | null; accountCode?: string;
+  status: string; kind?: string; dueDate: Date | null; issuedAt: Date; customerName?: string; companyName?: string | null; accountCode?: string;
 };
 
 export const isOverdue = (r: { status: string; dueDate: Date | null }, now = new Date()) =>
   (r.status === 'unpaid' || r.status === 'partially_paid') && !!r.dueDate && r.dueDate.getTime() < now.getTime();
 export const balanceOf = (r: { total: string; amountPaid: string }) => Math.max(0, Number(r.total) - Number(r.amountPaid));
+
+/** Status badge for staff: an invoice nobody approved yet is something that waits, not a grey draft. */
+export const invoiceBadge = (status: string, t: BillingDict) =>
+  status === 'draft' ? <Badge tone="warning">{t.status.draft}</Badge> : <StatusBadge status={status} label={t.status[status] ?? status} />;
+const unsent = (status: string) => status === 'draft' || status === 'approved';
 
 /** Invoices list: table from md up, cards on phones. Overdue rows are highlighted. */
 export function InvoicesTable({ rows, t, locale, hrefBase, staff, empty }: { rows: InvoiceRow[]; t: BillingDict; locale: string; hrefBase: string; staff?: boolean; empty: ReactNode }) {
@@ -21,22 +26,23 @@ export function InvoicesTable({ rows, t, locale, hrefBase, staff, empty }: { row
   const now = new Date();
   const status = (r: InvoiceRow) => (
     <span className="flex flex-wrap items-center gap-1.5">
-      <StatusBadge status={r.status} label={t.status[r.status] ?? r.status} />
+      {invoiceBadge(r.status, t)}
       {isOverdue(r, now) && <Badge tone="accent">{t.overdue}</Badge>}
     </span>
   );
   return (
     <>
-      <Table className="hidden md:block" head={[t.col.invoice, ...(staff ? [t.col.customer] : []), t.col.order, t.col.issued, t.col.due, t.col.total, t.col.balance, t.col.status, '']}>
+      <Table className="hidden md:block" head={[t.col.invoice, ...(staff ? [t.col.customer, t.fin.kind] : []), t.col.order, t.col.issued, t.col.due, t.col.total, t.col.balance, t.col.status, '']}>
         {rows.map((r) => (
           <tr key={r.id} className={cx(isOverdue(r, now) && 'bg-danger-tint/40')}>
             <td className="whitespace-nowrap"><Link href={`${hrefBase}/${r.id}`} className="text-ink hover:text-primary"><bdi dir="ltr">{r.invoiceNo}</bdi></Link></td>
             {staff && <td className="text-body"><span className="block text-ink">{r.companyName || r.customerName}</span><bdi dir="ltr" className="text-xs text-muted">{r.accountCode}</bdi></td>}
+            {staff && <td className="whitespace-nowrap text-body">{t.kind[r.kind ?? 'other'] ?? r.kind}</td>}
             <td className="whitespace-nowrap text-body"><bdi dir="ltr">{r.orderNo}</bdi></td>
-            <td className="whitespace-nowrap text-body">{fmtDate(r.issuedAt, locale)}</td>
+            <td className="whitespace-nowrap text-body">{unsent(r.status) ? '—' : fmtDate(r.issuedAt, locale)}</td>
             <td className={cx('whitespace-nowrap', isOverdue(r, now) ? 'text-accent-text' : 'text-body')}>{fmtDate(r.dueDate, locale)}</td>
             <td className="text-ink"><Money amount={r.total} currency={r.currency} /></td>
-            <td className="text-body">{r.status === 'void' ? '—' : <Money amount={balanceOf(r)} currency={r.currency} />}</td>
+            <td className="text-body">{r.status === 'void' || unsent(r.status) ? '—' : <Money amount={balanceOf(r)} currency={r.currency} />}</td>
             <td>{status(r)}</td>
             <td className="text-end"><Link href={`${hrefBase}/${r.id}`} className="text-sm text-primary hover:underline">{t.view}</Link></td>
           </tr>
@@ -49,7 +55,7 @@ export function InvoicesTable({ rows, t, locale, hrefBase, staff, empty }: { row
               <span className="flex items-center justify-between gap-2"><bdi dir="ltr" className="text-ink">{r.invoiceNo}</bdi>{status(r)}</span>
               {staff && <span className="text-sm text-ink">{r.companyName || r.customerName}</span>}
               <span className="flex items-center justify-between gap-2 text-sm text-body">
-                <span><bdi dir="ltr">{r.orderNo}</bdi> · {fill(t.dueOn, { d: fmtDate(r.dueDate, locale) })}</span>
+                <span><bdi dir="ltr">{r.orderNo}</bdi> · {unsent(r.status) ? t.fin.notIssued : fill(t.dueOn, { d: fmtDate(r.dueDate, locale) })}{staff && r.kind ? ` · ${t.kind[r.kind] ?? r.kind}` : ''}</span>
                 <Money amount={r.total} currency={r.currency} className="text-ink" />
               </span>
             </Link>
@@ -99,7 +105,8 @@ export function LinesTable({ lines, currency, t, locale }: { lines: { id: number
 
 type PaymentItem = { payment: { id: string; method: string; status: string; amount: string; currency: string; paidAt: Date | null; createdAt: Date; reviewNote: string | null; receiptFileId: string | null }; receiptName: string | null };
 
-export function PaymentsList({ items, t, locale }: { items: PaymentItem[]; t: BillingDict; locale: string }) {
+/** `receipts={false}`: for staff who may not open payment receipts (operations, modules/files/access.ts). */
+export function PaymentsList({ items, t, locale, receipts = true }: { items: PaymentItem[]; t: BillingDict; locale: string; receipts?: boolean }) {
   const shown = items.filter((i) => i.payment.status !== 'failed');
   if (!shown.length) return <EmptyState icon="cash" title={t.noPayments} />;
   return (
@@ -110,7 +117,7 @@ export function PaymentsList({ items, t, locale }: { items: PaymentItem[]; t: Bi
             <span className="text-sm text-ink">{t.method[p.method] ?? p.method} · <span className="text-body">{fmtDate(p.paidAt ?? p.createdAt, locale)}</span></span>
             <span className="flex items-center gap-3"><Money amount={p.amount} currency={p.currency} className="text-ink" /><StatusBadge status={p.status === 'rejected' ? 'failed' : p.status} label={t.payStatus[p.status] ?? p.status} /></span>
           </div>
-          {p.receiptFileId && <a href={`/api/files/${p.receiptFileId}`} target="_blank" rel="noopener" className="w-fit text-xs text-primary hover:underline"><bdi>{receiptName ?? t.col.receipt}</bdi></a>}
+          {receipts && p.receiptFileId && <a href={`/api/files/${p.receiptFileId}`} target="_blank" rel="noopener" className="w-fit text-xs text-primary hover:underline"><bdi>{receiptName ?? t.col.receipt}</bdi></a>}
           {p.reviewNote && <p className="text-xs leading-relaxed text-body">{p.reviewNote}</p>}
         </li>
       ))}

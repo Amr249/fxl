@@ -1,16 +1,20 @@
-import Link from 'next/link';
+import Link from '@/ui/link';
+import { redirect } from 'next/navigation';
 import { fmtDate } from '@/lib/format';
 import { fill } from '@/lib/i18n';
+import { lastPage, PAGE_SIZE, pageHref, pageNo } from '@/lib/paging';
+import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff } from '@/modules/staff/session';
+import { Pager } from '@/modules/staff/ui';
 import { TicketStatus, categoryLabel, waitedFor } from '@/modules/support/components';
 import { dict } from '@/modules/support/i18n';
-import { supportRepo } from '@/modules/support/repo';
+import { supportRepo, ticketOwnerScope } from '@/modules/support/repo';
 import { TICKET_CATEGORIES, TICKET_STATUSES } from '@/modules/support/schema';
-import { Card, EmptyState, Input, PageHead, Select, TabLinks, Table, cx } from '@/ui';
+import { ButtonLink, Card, EmptyState, Input, PageHead, Select, TabLinks, Table, cx } from '@/ui';
 
 type SP = { q?: string; status?: string; category?: string; assigned?: string };
 
-export default async function StaffTicketsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP> }) {
+export default async function StaffTicketsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP & { page?: string }> }) {
   const { locale } = await params;
   const sp = await searchParams;
   const st = await requireStaff(locale, ['support', 'ops']);
@@ -21,7 +25,8 @@ export default async function StaffTicketsPage({ params, searchParams }: { param
   const category = (TICKET_CATEGORIES as readonly string[]).includes(sp.category ?? '') ? sp.category : undefined;
   const assigned = sp.assigned === 'me' || sp.assigned === 'none' ? sp.assigned : undefined;
   const q = sp.q?.trim().slice(0, 80) || undefined;
-  const rows = await supportRepo.queue({ status: status === 'all' ? undefined : status || 'active', category, q, assigned, staffId: st.id });
+  const page = pageNo(sp.page);
+  const { rows, total } = await supportRepo.queue({ status: status === 'all' ? undefined : status || 'active', category, q, assigned, staffId: st.id, owner: ticketOwnerScope(st), page, size: PAGE_SIZE });
 
   const base = `/${locale}/staff/tickets`;
   const href = (p: SP) => {
@@ -30,10 +35,14 @@ export default async function StaffTicketsPage({ params, searchParams }: { param
     return qs ? `${base}?${qs}` : base;
   };
   const open = (id: string) => `${base}/${id}`;
+  // tabs and the filter form leave the page number out, so a new filter starts at page 1
+  const pageLink = pageHref(base, { q, status, category, assigned });
+  // a page past the end (the list shrank, or a typed number) goes to the last page
+  if (!rows.length && total > 0 && page > 1) redirect(pageLink(lastPage(total)));
 
   return (
     <>
-      <PageHead label={s.label} title={s.title} sub={s.sub} />
+      <PageHead title={s.title} action={<ButtonLink href={`/${locale}/staff/tickets/new`} variant="accent" icon="plus">{t.newTicket}</ButtonLink>} />
       <div className="mb-4">
         <TabLinks tabs={[
           { href: href({ assigned: '' }), label: s.everyone, active: !assigned },
@@ -100,7 +109,9 @@ export default async function StaffTicketsPage({ params, searchParams }: { param
             </ul>
           </>
         )}
-        <p className="mt-4 text-xs text-muted">{fill(s.count, { n: rows.length })}</p>
+        {total > PAGE_SIZE
+          ? <div className="-mx-5 mt-4 -mb-5 sm:-mx-6 sm:-mb-6"><Pager d={staffDict(locale)} page={page} total={total} size={PAGE_SIZE} href={pageLink} /></div>
+          : <p className="mt-4 text-xs text-muted">{fill(s.count, { n: total })}</p>}
       </Card>
     </>
   );

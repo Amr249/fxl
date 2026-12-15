@@ -1,10 +1,10 @@
 const ar = {
-  label: 'بوابة العملاء',
+  label: '',
   signUpLabel: 'حساب جديد',
   verifyLabel: 'التحقق',
   panelLabel: 'فليكس للخدمات اللوجستية',
   panel: 'من الصين إلى السعودية والسودان: شحن وتخليص وشراء وتتبّع، كله من حسابك.',
-  noPassword: 'لا كلمات مرور: رمز لمرة واحدة صالح 5 دقائق.',
+  noPassword: 'الرمز للتحقق عند إنشاء الحساب فقط، وبعدها تدخل بكلمة المرور.',
   staff: 'دخول الموظفين',
   signInTitle: 'تسجيل الدخول',
   signUpTitle: 'إنشاء حساب',
@@ -13,12 +13,12 @@ const ar = {
   home: 'فليكس للشحن، الصفحة الرئيسية',
 };
 const en: typeof ar = {
-  label: 'Client portal',
+  label: '',
   signUpLabel: 'New account',
   verifyLabel: 'Verification',
   panelLabel: 'FXL logistics',
   panel: 'China to Saudi Arabia and Sudan: shipping, clearance, buying and tracking, all from your account.',
-  noPassword: 'No passwords: a one-time code valid for 5 minutes.',
+  noPassword: 'The code only checks a new account; after that you sign in with your password.',
   staff: 'Staff sign-in',
   signInTitle: 'Sign in',
   signUpTitle: 'Create an account',
