@@ -28,6 +28,7 @@ import { MissingDocs } from '@/modules/orders/missing-docs';
 import { orderDocsView, RequiredDocsCard } from '@/modules/orders/required-docs-card';
 import { entryDict } from '@/modules/staff-entry/i18n';
 import { requireStaff, runsOps } from '@/modules/staff/session';
+import { agentStaffDict } from '@/modules/agent/staff-i18n';
 import { Badge, ButtonLink, Card, InfoGrid, Money, PageHead, StatusBadge, TextLink } from '@/ui';
 import { LabelsCard } from '@/modules/labels/card';
 import { labelsOf } from '@/modules/labels/saved';
@@ -60,6 +61,8 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ loc
   const in14 = riyadhDateIn(14);
   // the quote waiting for the customer's answer: sales and management may record an answer given outside the portal
   const waiting = o.status === 'quote_ready' && (me.role === 'admin' || me.role === 'support') ? quotes.find((x) => quoteState(x) === 'sent') : undefined;
+  const via = (o.details ?? {}) as { via?: unknown; agentChatId?: unknown };
+  const agentChat = via.via === 'agent' && typeof via.agentChatId === 'string' ? via.agentChatId : null;
   let shipMode: string | null = null;
   if (o.type === 'shipping') {
     const parts = await quotesRepo.draftParts(o.id);
@@ -78,6 +81,8 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ loc
             {o.submittedAt && o.createdByStaffId && ' · '}
             {/* entered by FXL staff on the customer's behalf, not from the portal */}
             {o.createdByStaffId && fill(e.addedBy, { name: names[o.createdByStaffId] ?? '—' })}
+            {/* prepared with the customer by the portal's AI assistant: the conversation shows what was agreed */}
+            {agentChat && <> · <Link href={`/${locale}/staff/agent-chats/${agentChat}`} className="text-primary hover:underline">{agentStaffDict(locale).via}</Link></>}
           </span>
         ) : undefined}
         action={<>

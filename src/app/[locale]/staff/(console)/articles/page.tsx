@@ -41,7 +41,7 @@ export default async function ArticlesPage({ params, searchParams }: { params: P
             {rows.map((x) => (
               <tr key={x.id} className="relative cursor-pointer">
                 <td className="relative z-10 w-10"><RowCheck id={x.id} label={x.title} /></td>
-                <td><Link href={`${base}/${x.id}`} className="text-[15px] text-ink after:absolute after:inset-0 hover:text-primary">{x.title}</Link></td>
+                <td><Link href={`${base}/${x.id}`} className="text-[15px] text-ink after:absolute after:inset-0 hover:text-primary">{x.title}</Link>{x.audience === 'both' && <span className="ms-2 rounded-full bg-tint px-2 py-0.5 text-xs text-primary">{t.forCustomers}</span>}</td>
                 <td className="relative z-10"><InlineSelect action={articleBulkAction} id={x.id} name="active" value={x.active ? 'on' : 'off'} locale={locale} label={t.active}
                   options={onOff} tones={{ on: 'good', off: 'warn' }} /></td>
                 <td className="whitespace-nowrap text-muted">{fmtDate(x.updatedAt, locale)}</td>

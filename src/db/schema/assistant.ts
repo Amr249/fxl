@@ -27,6 +27,8 @@ export const assistantArticles = pgTable('assistant_articles', {
   title: text('title').notNull(),
   body: text('body').notNull(),
   active: boolean('active').notNull().default(true), // off = the assistant does not read it
+  /** Who reads it: staff = the staff assistant only | both = also the customer agent in the portal. */
+  audience: text('audience').notNull().default('staff'),
   updatedBy: uuid('updated_by').references(() => staffUsers.id), // empty = came with the system
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

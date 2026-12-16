@@ -1,0 +1,42 @@
+import 'server-only';
+import Anthropic from '@anthropic-ai/sdk';
+import type { BetaMessage, BetaMessageParam, BetaTool } from '@anthropic-ai/sdk/resources/beta/messages/messages';
+
+// The model behind the customer agent. One round = one call: the model writes text (streamed to `onText`) and may ask for
+// tools; the loop (./loop.ts) runs them and calls again. Everything about the provider lives in this file, so another
+// provider (OpenRouter) can be added here later without touching the tools, the prompt or the chat window.
+
+/** Claude Sonnet 5.5 unless AGENT_MODEL says otherwise. */
+export const AGENT_MODEL = () => process.env.AGENT_MODEL || 'claude-sonnet-5-5';
+export const agentConfigured = () => !!process.env.ANTHROPIC_API_KEY;
+
+/** Sonnet 5.5 per million tokens (USD): input, output, cache read, cache write (5 minutes). */
+const PRICE = { in: 2, out: 10, cacheRead: 0.1, cacheWrite: 2.5 };
+export const costUsd = (u: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number }) =>
+  (u.inputTokens * PRICE.in + u.outputTokens * PRICE.out + u.cacheReadTokens * PRICE.cacheRead + u.cacheWriteTokens * PRICE.cacheWrite) / 1e6;
+
+let client: Anthropic | null = null;
+const anthropic = () => (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 90_000 }));
+
+export type Round = { message: BetaMessage };
+
+/**
+ * One streamed call. The system prompt and the tools never change inside a conversation and the history is only ever
+ * appended to, so the start of each call is read from the cache and earlier thinking stays valid.
+ */
+export async function claudeRound(o: { system: string; messages: BetaMessageParam[]; tools: BetaTool[]; onText: (t: string) => void; signal: AbortSignal }): Promise<Round> {
+  const stream = anthropic().beta.messages.stream({
+    model: AGENT_MODEL(),
+    max_tokens: 16000,
+    system: o.system,
+    messages: o.messages,
+    tools: o.tools,
+    output_config: { effort: 'medium' },
+    cache_control: { type: 'ephemeral' },
+    // a request a safety check declines is answered by the next suitable model inside the same call
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+  }, { signal: o.signal });
+  stream.on('text', (t) => o.onText(t));
+  return { message: await stream.finalMessage() };
+}

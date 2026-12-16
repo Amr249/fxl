@@ -4,12 +4,12 @@ import { getDb, schema as s } from '@/db';
 import { audit } from '@/modules/notify';
 
 const { assistantArticles: a, staffUsers: u } = s;
-export type ArticleValues = { title: string; body: string; active: boolean };
+export type ArticleValues = { title: string; body: string; active: boolean; audience?: 'staff' | 'both' };
 
 /** Every article, by title. There are a few dozen at most. */
 export async function listArticles() {
   const db = await getDb();
-  return db.select({ id: a.id, title: a.title, body: a.body, active: a.active, updatedAt: a.updatedAt, updatedBy: u.name }).from(a).leftJoin(u, eq(u.id, a.updatedBy)).orderBy(asc(a.title)).limit(500);
+  return db.select({ id: a.id, title: a.title, body: a.body, active: a.active, audience: a.audience, updatedAt: a.updatedAt, updatedBy: u.name }).from(a).leftJoin(u, eq(u.id, a.updatedBy)).orderBy(asc(a.title)).limit(500);
 }
 export async function getArticle(id: string) {
   const db = await getDb();

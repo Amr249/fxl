@@ -27,7 +27,7 @@ export async function articleSaveAction(_: ArticleState, fd: FormData): Promise<
   if (body.length > ARTICLE_MAX) return { error: t.errors.long.replace('{n}', String(ARTICLE_MAX)), field: 'body' };
   let saved: string | null = null;
   try {
-    saved = await saveArticle(me, id || null, { title, body, active: fd.get('active') === 'on' });
+    saved = await saveArticle(me, id || null, { title, body, active: fd.get('active') === 'on', audience: fd.get('customers') === 'on' ? 'both' : 'staff' });
   } catch (e) {
     console.error('[articles]', e);
     return { error: t.errors.generic };

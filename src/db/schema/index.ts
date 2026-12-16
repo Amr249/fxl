@@ -16,3 +16,4 @@ export * from './admin-approvals';
 export * from './performance-ai';
 export * from './pricing';
 export * from './store';
+export * from './agent';

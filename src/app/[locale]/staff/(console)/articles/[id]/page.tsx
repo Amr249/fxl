@@ -14,7 +14,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ locale
   return (
     <>
       <PageHead title={x.title} back={{ href: `/${locale}/staff/articles`, label: t.title }} action={<ArticleDelete t={t} locale={locale} id={x.id} />} />
-      <Card className="max-w-4xl"><ArticleForm t={t} locale={locale} article={{ id: x.id, title: x.title, body: x.body, active: x.active }} /></Card>
+      <Card className="max-w-4xl"><ArticleForm t={t} locale={locale} article={{ id: x.id, title: x.title, body: x.body, active: x.active, audience: x.audience }} /></Card>
     </>
   );
 }

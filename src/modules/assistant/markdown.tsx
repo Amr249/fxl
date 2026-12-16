@@ -162,6 +162,10 @@ function staffPath(raw: string): string | null {
   const m = /^(?:https?:\/\/(?:[\w.-]+\.)?(?:flexlogistics\.pro|localhost)(?::\d+)?)?(?:\/(?:ar|en))?\/?(staff(?:\/[\w-]+)*(?:\?[\w=&%-]*)?(?:#[\w-]*)?)$/i.exec(raw);
   return m ? `/${m[1]}` : null;
 }
+/** A page of the customer portal with its language: "/ar/orders/…" (the customer agent's links). Null for anything else. */
+function portalPath(raw: string): string | null {
+  return /^\/(ar|en|zh)(\/[\w-]+)+\/?(\?[\w=&%-]*)?$/.test(raw) ? raw : null;
+}
 /** Only plain web links are allowed; anything else (javascript:, data:, relative…) is shown as text. */
 function safeHref(raw: string): string | null {
   if (!/^https?:\/\//i.test(raw)) return null;
@@ -208,9 +212,12 @@ function inline(text: string, depth = 0): ReactNode[] {
       out.push(<em key={key} className="italic">{nest(m[6] ?? m[7])}</em>);
     } else if (m[8] !== undefined) {
       const inside = staffPath(m[9]);
-      const href = inside ?? safeHref(m[9]);
+      const portal = inside ? null : portalPath(m[9]);
+      const href = inside ?? portal ?? safeHref(m[9]);
       out.push(inside
         ? <StaffLink key={key} path={inside}>{nest(m[8])}</StaffLink>
+        : portal
+        ? <Link key={key} href={portal} className={LINK}>{nest(m[8])}</Link>
         : href
         ? <a key={key} href={href} target="_blank" rel="noopener noreferrer" className={LINK}>{nest(m[8])}</a>
         : <span key={key}>{nest(m[8])}</span>);
