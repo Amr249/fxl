@@ -88,7 +88,7 @@ export async function missingForDraft(orderId: string, type: string): Promise<st
     need(v.delivery, 'delivery');
     if (v.delivery === 'port' || v.delivery === 'airport') need(v.portId, 'port');
     if (v.packingMethod === 'contact') need(p.suppliers > 0, 'supplier');
-    miss.push(...(await missingDocs(orderId, docsAtSend(v.packingMethod))).map((k) => DOC_FIELD[k]));
+    miss.push(...(await missingDocs(orderId, docsAtSend(v.packingMethod, v.mode === 'sea' && v.seaMethod === 'lcl'))).map((k) => DOC_FIELD[k]));
     const pay = supplierPayOf(p.details);
     if (pay && payeeMissing(pay).length) miss.push('supplierPay');
   } else if (type === 'customs') {

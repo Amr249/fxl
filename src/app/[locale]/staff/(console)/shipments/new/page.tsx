@@ -2,8 +2,8 @@ import { notFound } from 'next/navigation';
 import { DEST_COUNTRIES } from '@/lib/countries';
 import { fmtDate } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
-import { missingDocsOf } from '@/modules/orders/docs-repo';
-import { needsShipmentDocs, SHIPMENT_DOCS } from '@/modules/orders/required-docs';
+import { lclOrders, missingDocsOf } from '@/modules/orders/docs-repo';
+import { needsShipmentDocs, SHIPMENT_DOCS, shipmentDocsFor } from '@/modules/orders/required-docs';
 import { canMessage } from '@/modules/notify';
 import { dict as shipDict } from '@/modules/shipments/i18n';
 import { stageLabels } from '@/modules/shipments/statuses';
@@ -40,7 +40,10 @@ export default async function StaffNewShipmentPage({ params, searchParams }: { p
   if (!c || !canPick(me, c.ownerId)) notFound();
   const t = getDict(locale);
   const [{ rows, total }, stageNames] = await Promise.all([entryRepo.shippable(c.id, page, PICK_SIZE), stageLabels(locale)]);
-  const lacking = await missingDocsOf(rows.filter((o) => needsShipmentDocs(o.type)).map((o) => o.id), SHIPMENT_DOCS);
+  const docIds = rows.filter((o) => needsShipmentDocs(o.type)).map((o) => o.id);
+  const [lackingAll, lcl] = await Promise.all([missingDocsOf(docIds, SHIPMENT_DOCS), lclOrders(docIds)]);
+  // a shared-container (LCL) order needs the packing list only
+  const lacking = Object.fromEntries(Object.entries(lackingAll).map(([id, ks]) => [id, ks.filter((k) => (shipmentDocsFor(lcl.has(id)) as readonly string[]).includes(k))]));
   const tabs = t.orders.tabs as Record<string, string>;
   const st = t.orders.status as Record<string, string>;
   const countries = t.countries as Record<string, string>;

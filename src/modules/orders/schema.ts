@@ -86,7 +86,7 @@ export const shippingSchema = z
     if (v.packingMethod === 'contact') need(!!v.supplierName, 'supplierName', 'supplier');
     // the documents that must be there when it is sent (required-docs.ts); without a method only the method itself is asked for
     const sent = { docPurchase: v.docPurchase, docInvoice: v.docInvoice, docOrigin: v.docOrigin, docPacking: v.docPacking };
-    for (const k of docsAtSend(v.packingMethod ?? 'manual')) need(!!sent[DOC_FIELD[k]], DOC_FIELD[k], DOC_FIELD[k]);
+    for (const k of docsAtSend(v.packingMethod ?? 'manual', v.mode === 'sea' && v.seaMethod === 'lcl')) need(!!sent[DOC_FIELD[k]], DOC_FIELD[k], DOC_FIELD[k]);
   });
 export type ShippingInput = z.infer<typeof shippingSchema>;
 

@@ -6,8 +6,8 @@ import { err, ok, type Result } from '@/lib/result';
 import { audit, notify } from '@/modules/notify';
 import { syncArrival } from '@/modules/warehouse/waybill';
 import { attachToOrder } from '@/modules/files/service';
-import { missingDocs, unlinkedFileIds } from '@/modules/orders/docs-repo';
-import { DOC_FIELD, needsShipmentDocs, SHIPMENT_DOCS } from '@/modules/orders/required-docs';
+import { lclOrder, missingDocs, unlinkedFileIds } from '@/modules/orders/docs-repo';
+import { DOC_FIELD, needsShipmentDocs, SHIPMENT_DOCS, shipmentDocsFor } from '@/modules/orders/required-docs';
 import { createQuickOrderTx, newOrderNo, type FileGroup } from '@/modules/orders/service';
 import { ORDER_PREFIX, type OrderType } from '@/modules/orders/schema';
 import { FlowError, moveOrder, type Tx } from '@/modules/quotes/service';
@@ -45,7 +45,7 @@ export async function createShipment(staffId: string, orderId: string, v: NewShi
   const [o] = await db.select().from(s.orders).where(eq(s.orders.id, orderId)).limit(1);
   if (!o) return err('notFound');
   if (o.status !== 'accepted' && o.status !== 'processing') return err('order');
-  if (needsShipmentDocs(o.type) && (await missingDocs(o.id, SHIPMENT_DOCS)).length) return err('docs');
+  if (needsShipmentDocs(o.type) && (await missingDocs(o.id, shipmentDocsFor(await lclOrder(o.id)))).length) return err('docs');
   const trackingNo = await newTrackingNo();
   return run((tx) => insertShipment(tx, staffId, { id: o.id, orderNo: o.orderNo, customerId: o.customerId, status: o.status }, trackingNo, v));
 }

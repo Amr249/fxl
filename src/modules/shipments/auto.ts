@@ -1,8 +1,8 @@
 import 'server-only';
 import { and, eq, or } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
-import { missingDocs } from '@/modules/orders/docs-repo';
-import { SHIPMENT_DOCS } from '@/modules/orders/required-docs';
+import { lclOrder, missingDocs } from '@/modules/orders/docs-repo';
+import { shipmentDocsFor } from '@/modules/orders/required-docs';
 import type { Tx } from '@/modules/quotes/service';
 import { addEventTx, insertShipment, newTrackingNo, warehouseStage } from './service';
 import { isMode, stageIndex, stageNow, type ShipmentStage } from './stages';
@@ -31,7 +31,7 @@ export async function openShipmentIfReady(orderId: string | null | undefined) {
         if (!credit.length) return;
       }
       const has = await tx.select({ id: s.shipments.id }).from(s.shipments).where(eq(s.shipments.orderId, orderId)).limit(1);
-      if (has.length || (await missingDocs(orderId, SHIPMENT_DOCS, tx)).length) return;
+      if (has.length || (await missingDocs(orderId, shipmentDocsFor(await lclOrder(orderId, tx)), tx)).length) return;
       const [ship] = await tx.select({ mode: s.shippingDetails.mode }).from(s.shippingDetails).where(eq(s.shippingDetails.orderId, orderId)).limit(1);
       const [list] = await tx.select({ cbm: s.packingLists.totalCbm, kg: s.packingLists.totalKg }).from(s.packingLists).where(eq(s.packingLists.orderId, orderId)).limit(1);
       await insertShipment(tx, null, order, trackingNo, {

@@ -51,7 +51,7 @@ export default async function PackingPage({ params }: { params: Promise<{ locale
             <div className="flex flex-col gap-3 rounded-xs bg-bg p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="max-w-xl text-sm leading-relaxed text-body">{m.packing.templateSub}</p>
-                <a href={`/templates/fxl-packing-list.xlsx`} download="FXL-packing-list.xlsx" className="inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm text-primary hover:text-accent-text">
+                <a href={`/templates/fxl-packing-list-v2.xlsx`} download="FXL-packing-list.xlsx" className="inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm text-primary hover:text-accent-text">
                   <Icon name="download" size={14} />{m.packing.download}
                 </a>
               </div>

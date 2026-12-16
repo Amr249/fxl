@@ -146,7 +146,7 @@ export async function createShippingOrder(customer: Customer, v: ShippingInput, 
   // the same form sent twice: its files are linked by now, createOrder returns the first order
   if (v.intent === 'submit' && !(await ordersRepo.byIdempotencyKey(v.idempotencyKey))) {
     const real = await unlinkedFileIds(customer.id, docs.flatMap((g) => g.ids));
-    const lacking = docsAtSend(v.packingMethod).find((k) => !docs.some((g) => g.kind === k && g.ids.some((id) => real.has(id))));
+    const lacking = docsAtSend(v.packingMethod, v.mode === 'sea' && v.seaMethod === 'lcl').find((k) => !docs.some((g) => g.kind === k && g.ids.some((id) => real.has(id))));
     if (lacking) return err(DOC_FIELD[lacking], undefined, DOC_FIELD[lacking]);
   }
   const fcl = v.mode === 'sea' && v.seaMethod === 'fcl';

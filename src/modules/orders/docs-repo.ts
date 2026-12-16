@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
-import type { RequiredDoc } from './required-docs';
+import { isLcl, type RequiredDoc } from './required-docs';
 
 type Db = Awaited<ReturnType<typeof getDb>>;
 type Conn = Db | Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -16,6 +16,19 @@ export async function missingDocsOf(orderIds: string[], docs: readonly RequiredD
     .where(and(inArray(s.packingLists.orderId, orderIds), gt(s.packingLists.totalCartons, 0)));
   const has = new Set([...found.map((f) => `${f.orderId}:${f.kind}`), ...lists.map((l) => `${l.orderId}:packing`)]);
   return Object.fromEntries(orderIds.map((id) => [id, docs.filter((k) => !has.has(`${id}:${k}`))]));
+}
+/** Whether the order is a shared-container (LCL) sea shipment, which needs the packing list only (see required-docs.ts). */
+export async function lclOrder(orderId: string, conn?: Conn) {
+  const db = conn ?? await getDb();
+  const [d] = await db.select({ mode: s.shippingDetails.mode, seaMethod: s.shippingDetails.seaMethod }).from(s.shippingDetails).where(eq(s.shippingDetails.orderId, orderId)).limit(1);
+  return isLcl(d);
+}
+/** The LCL orders among `orderIds`. */
+export async function lclOrders(orderIds: string[]) {
+  if (!orderIds.length) return new Set<string>();
+  const db = await getDb();
+  const rows = await db.select({ id: s.shippingDetails.orderId, mode: s.shippingDetails.mode, seaMethod: s.shippingDetails.seaMethod }).from(s.shippingDetails).where(inArray(s.shippingDetails.orderId, orderIds));
+  return new Set(rows.filter(isLcl).map((r) => r.id));
 }
 export const missingDocs = async (orderId: string, docs: readonly RequiredDoc[], conn?: Conn) => (await missingDocsOf([orderId], docs, conn))[orderId];
 

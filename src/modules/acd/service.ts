@@ -5,8 +5,8 @@ import { getDb, schema } from '@/db';
 import { err, ok, type Result } from '@/lib/result';
 import { ksaDay } from '@/modules/crm/dates';
 import { audit, notify } from '@/modules/notify';
-import { missingDocs } from '@/modules/orders/docs-repo';
-import { ACD_DOCS } from '@/modules/orders/required-docs';
+import { lclOrder, missingDocs } from '@/modules/orders/docs-repo';
+import { acdDocsFor } from '@/modules/orders/required-docs';
 import { acdByEditable, acdIsOpen, acdTargets, canAssignAcd, canManageAcd, canSeeAcdValues, canSetAcdBy, canUnlockAcd } from './access';
 import type { AcdBy, AcdStatus } from './i18n';
 import { ACD_FILE_CERTIFICATE, ACD_FILE_SUPPORT, acdRepo, type Tx } from './repo';
@@ -155,7 +155,7 @@ export async function moveAcd(me: Me, certId: string, to: AcdStatus, confirmed: 
       if (!confirmed) return err('confirm');
     }
     // a certificate needs the four shipment documents and the bill of lading
-    if ((to === 'submitted' || to === 'approved') && (await missingDocs(c.orderId, ACD_DOCS, tx)).length) return err('docs');
+    if ((to === 'submitted' || to === 'approved') && (await missingDocs(c.orderId, acdDocsFor(await lclOrder(c.orderId, tx)), tx)).length) return err('docs');
     if (to === 'approved' && !c.certificateNo) return err('certificateNo');
     const o = await acdRepo.order(c.orderId, tx);
     if (!o) return err('notFound');

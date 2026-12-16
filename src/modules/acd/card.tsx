@@ -1,9 +1,9 @@
 import 'server-only';
 import { ActionForm } from '@/ui/toast';
 import { fmtDate } from '@/lib/format';
-import { missingDocs } from '@/modules/orders/docs-repo';
+import { lclOrder, missingDocs } from '@/modules/orders/docs-repo';
 import { dict as ordersDict } from '@/modules/orders/i18n';
-import { ACD_DOCS, DOC_FIELD, type RequiredDoc } from '@/modules/orders/required-docs';
+import { acdDocsFor, DOC_FIELD, type RequiredDoc } from '@/modules/orders/required-docs';
 import { Alert, Badge, Card, Icon, InfoGrid, Money, type BadgeTone } from '@/ui';
 import { FileList } from '@/ui/upload';
 import { acdByEditable, acdTargets, canAssignAcd, canManageAcd, canSeeAcdFiles, canSeeAcdValues, canSetAcdBy, canUnlockAcd } from './access';
@@ -46,7 +46,7 @@ async function StaffCard({ locale, orderId, me }: { locale: string; orderId: str
       </Card>
     );
   }
-  const lacking = c.lockedAt || closedOrder ? [] : await missingDocs(orderId, ACD_DOCS);
+  const lacking = c.lockedAt || closedOrder ? [] : await missingDocs(orderId, acdDocsFor(await lclOrder(orderId)));
   const manage = canManageAcd(me, c);
   const values = canSeeAcdValues(me, c);
   const locked = !!c.lockedAt;

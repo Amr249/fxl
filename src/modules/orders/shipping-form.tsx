@@ -70,6 +70,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
   const portKinds = mode === 'air' ? ['air'] : ['sea', 'dry'];
   const arrival = ports.filter((p) => p.country === country && portKinds.includes(p.kind));
   const fcl = mode === 'sea' && seaMethod === 'fcl';
+  const lcl = mode === 'sea' && seaMethod === 'lcl'; // a shared container: only the packing list is required (required-docs.ts)
   const containers = CONTAINER_TYPES.filter((k) => boxes[k] > 0).map((k) => ({ type: k, qty: boxes[k] }));
   const myAddresses = addresses.filter((a) => a.country === country);
   const rTot = receipts.reduce((a, r) => ({ cartons: a.cartons + r.cartons, kg: a.kg + Number(r.weightKg ?? 0), cbm: a.cbm + Number(r.cbm ?? 0) }), { cartons: 0, kg: 0, cbm: 0 });
@@ -205,8 +206,8 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
         </FormSection>
 
         <FormSection title={`03 · ${m.customs.docs}`}>
-          <p className="-mt-2 text-xs text-muted">{m.docs.requiredHint}</p>
-          <OrderDocs locale={locale} country={country} customerId={staff?.customerId} required skipPacking errors={state?.fields} />
+          {lcl ? <Alert tone="info">{m.docs.lclDocsHint}</Alert> : <p className="-mt-2 text-xs text-muted">{m.docs.requiredHint}</p>}
+          <OrderDocs locale={locale} country={country} customerId={staff?.customerId} required={!lcl} skipPacking errors={state?.fields} />
 
           <Group label={`${s.packing} *`} error={err('packingMethod')}>
             <PickChoice name="packingMethod" value={packing} onPick={setPacking} options={[
@@ -222,7 +223,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
               {packing === 'template' && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm text-body">{m.shipping.templateHint}</p>
-                  <a href="/templates/fxl-packing-list.xlsx" download="FXL-packing-list.xlsx" className="inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm text-primary hover:text-accent-text">
+                  <a href="/templates/fxl-packing-list-v2.xlsx" download="FXL-packing-list.xlsx" className="inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm text-primary hover:text-accent-text">
                     <Icon name="download" size={14} />{m.docs.packingTemplate}
                   </a>
                 </div>

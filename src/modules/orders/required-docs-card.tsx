@@ -1,10 +1,10 @@
 import 'server-only';
 import { acdRepo } from '@/modules/acd/repo';
 import { Alert, Card } from '@/ui';
-import { missingDocs } from './docs-repo';
+import { lclOrder, missingDocs } from './docs-repo';
 import { dict } from './i18n';
 import { MissingDocs } from './missing-docs';
-import { ACD_DOCS, needsShipmentDocs, SHIPMENT_DOCS, type RequiredDoc } from './required-docs';
+import { acdDocsFor, needsShipmentDocs, shipmentDocsFor, type RequiredDoc } from './required-docs';
 
 const CLOSED = ['cancelled', 'rejected', 'completed'];
 export type OrderDocsView = { missing: RequiredDoc[]; bl: boolean; card: boolean };
@@ -17,8 +17,9 @@ export async function orderDocsView(o: { id: string; type: string; status: strin
   const cert = await acdRepo.byOrder(o.id);
   const acd = !!cert && !cert.lockedAt;
   if (CLOSED.includes(o.status) || (!needsShipmentDocs(o.type) && !acd)) return { missing: [], bl: false, card: false };
-  const all = await missingDocs(o.id, ACD_DOCS);
-  const missing = all.filter((k) => (SHIPMENT_DOCS as readonly string[]).includes(k));
+  const lcl = o.type === 'shipping' && (await lclOrder(o.id)); // a shared container: the packing list only
+  const all = await missingDocs(o.id, acdDocsFor(lcl));
+  const missing = all.filter((k) => (shipmentDocsFor(lcl) as readonly string[]).includes(k));
   const bl = acd && all.includes('bl');
   return { missing, bl, card: (o.type === 'shipping' || acd) && (missing.length > 0 || bl) };
 }
