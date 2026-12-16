@@ -2,6 +2,7 @@ import Link from '@/ui/link';
 import { fmtDate } from '@/lib/format';
 import { Badge, Icon, Money, Table, Timeline, cx, type BadgeTone } from '@/ui';
 import type { ClaimsDict } from './i18n';
+import { Bulk, RowActions, RowCheck, SelectAll, type BulkAction } from '@/ui/table-kit';
 
 type Label = Record<string, string>;
 export const statusLabel = (t: ClaimsDict, s: string) => (t.status as Label)[s] ?? s;
@@ -35,15 +36,18 @@ type Row = {
 const amountOf = (v: string | null, currency: string) => (v ? <Money amount={v} currency={currency} /> : <span className="text-muted">—</span>);
 
 /** Claim list: table on desktop, cards on phones. `base` is the detail path prefix (customer or staff). */
-export function ClaimList({ rows, t, locale, base, staff }: { rows: Row[]; t: ClaimsDict; locale: string; base: string; staff?: boolean }) {
+/** `bulk`: the staff list's bulk bar (checkboxes and icon actions come with it). */
+export function ClaimList({ rows, t, locale, base, staff, bulk }: { rows: Row[]; t: ClaimsDict; locale: string; base: string; staff?: boolean; bulk?: BulkAction[] }) {
   const href = (id: string) => `${base}/${id}`;
-  const head = [t.col.claim, ...(staff ? [t.col.customer] : []), t.col.shipment, t.col.kind, t.col.claimed, t.col.decided, t.col.status, t.col.created];
+  const head = [...(bulk ? [<SelectAll key="all" />] : []), t.col.claim, ...(staff ? [t.col.customer] : []), t.col.shipment, t.col.kind, t.col.claimed, t.col.decided, t.col.status, t.col.created, ...(bulk ? [''] : [])];
   return (
     <>
       <div className="hidden lg:block">
+        <Bulk ids={bulk ? rows.map((r) => r.id) : []} locale={locale} actions={bulk ?? []}>
         <Table head={head}>
           {rows.map((r) => (
             <tr key={r.id} className={cx(staff && r.status === 'submitted' && 'bg-tint/40')}>
+              {bulk && <td className="w-10"><RowCheck id={r.id} label={r.claimNo} /></td>}
               <td><Link href={href(r.id)} className="text-primary hover:text-accent-text"><bdi dir="ltr">{r.claimNo}</bdi></Link></td>
               {staff && (
                 <td>
@@ -60,9 +64,11 @@ export function ClaimList({ rows, t, locale, base, staff }: { rows: Row[]; t: Cl
               <td>{amountOf(r.decidedAmount, r.currency)}</td>
               <td><ClaimStatus t={t} status={r.status} /></td>
               <td className="whitespace-nowrap text-muted">{fmtDate(r.createdAt, locale)}</td>
+              {bulk && <td className="w-12"><RowActions locale={locale} view={href(r.id)} /></td>}
             </tr>
           ))}
         </Table>
+        </Bulk>
       </div>
       <ul className="flex flex-col gap-2 lg:hidden">
         {rows.map((r) => (

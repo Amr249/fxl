@@ -71,6 +71,22 @@ export const staffRepo = {
   async update(tx: Tx, id: string, v: Partial<Pick<typeof s.staffUsers.$inferInsert, 'name' | 'email' | 'phone' | 'role' | 'status' | 'username' | 'passwordHash' | 'failedLogins' | 'lockedUntil' | 'teamLead' | 'commissionRate'>>) {
     await tx.update(s.staffUsers).set(v).where(eq(s.staffUsers.id, id));
   },
+  /** The staff member's signed-in devices, latest first. */
+  async activeSessions(staffId: string) {
+    const db = await getDb();
+    return db.select({ id: s.staffSessions.id, tokenHash: s.staffSessions.tokenHash, userAgent: s.staffSessions.userAgent, ip: s.staffSessions.ip, createdAt: s.staffSessions.createdAt, lastSeenAt: s.staffSessions.lastSeenAt })
+      .from(s.staffSessions)
+      .where(and(eq(s.staffSessions.staffId, staffId), sql`${s.staffSessions.revokedAt} is null`, sql`${s.staffSessions.expiresAt} > now()`))
+      .orderBy(sql`${s.staffSessions.lastSeenAt} desc`);
+  },
+  /** Signs one device out (only the staff member's own); `keepHash`: never this device. */
+  async revokeSession(staffId: string, id: string | null, keepHash: string) {
+    const db = await getDb();
+    const r = await db.update(s.staffSessions).set({ revokedAt: new Date() })
+      .where(and(eq(s.staffSessions.staffId, staffId), id ? eq(s.staffSessions.id, id) : undefined, sql`${s.staffSessions.revokedAt} is null`, sql`${s.staffSessions.tokenHash} <> ${keepHash}`))
+      .returning({ id: s.staffSessions.id });
+    return r.length;
+  },
   async revokeSessions(tx: Tx, staffId: string) {
     await tx.update(s.staffSessions).set({ revokedAt: new Date() }).where(and(eq(s.staffSessions.staffId, staffId), sql`${s.staffSessions.revokedAt} is null`));
   },

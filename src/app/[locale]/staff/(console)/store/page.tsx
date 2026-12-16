@@ -9,7 +9,10 @@ import { Pager } from '@/modules/staff/ui';
 import { storeAdminDict, storeText } from '@/modules/store/admin-i18n';
 import { storeAdminRepo } from '@/modules/store/admin-repo';
 import { Thumb } from '@/modules/store/admin-ui';
-import { Badge, ButtonLink, Card, EmptyState, PageHead, SearchBox, Select, Table } from '@/ui';
+import { ButtonLink, Card, EmptyState, PageHead, SearchBox, Select, Table } from '@/ui';
+import { Bulk, InlineSelect, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
+import { productBulkAction } from '@/modules/store/admin-actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
 
 export default async function StaffStorePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; category?: string; show?: string; page?: string }> }) {
   const { locale } = await params;
@@ -31,6 +34,7 @@ export default async function StaffStorePage({ params, searchParams }: { params:
   // a page past the end (the list shrank, or a typed number) goes to the last page
   if (!rows.length && total > 0 && page > 1) redirect(href(lastPage(total)));
   const fresh = counts.new ?? 0;
+  const b = bulkText(locale);
   return (
     <>
       <PageHead title={t.title} sub={t.sub} action={
@@ -61,9 +65,15 @@ export default async function StaffStorePage({ params, searchParams }: { params:
                 action={<ButtonLink href={categories.length ? `${base}/new` : `${base}/categories`} variant="outline" size="sm" icon="plus">{categories.length ? t.addProduct : t.manageCategories}</ButtonLink>} />
             </div>
           ) : (
-            <Table head={[t.cols.product, t.cols.category, t.cols.brandModel, t.cols.state, t.cols.updated, '']}>
+            <Bulk ids={rows.map((r) => r.product.id)} locale={locale} actions={[
+              { key: 'show', label: b.show, icon: 'eye', action: productBulkAction, extra: { cmd: 'show' } },
+              { key: 'hide', label: b.hide, icon: 'eye-off', action: productBulkAction, extra: { cmd: 'hide' } },
+              { key: 'delete', label: b.del, icon: 'trash', action: productBulkAction, extra: { cmd: 'delete' }, danger: true, confirm: b.confirmDelete },
+            ]}>
+            <Table head={[<SelectAll key="all" />, t.cols.product, t.cols.category, t.cols.brandModel, t.cols.state, t.cols.updated, '']}>
               {rows.map(({ product: p, category }) => (
                 <tr key={p.id}>
+                  <td className="w-10"><RowCheck id={p.id} label={storeText(p.name, locale)} /></td>
                   <td>
                     <Link href={`${base}/${p.id}`} className="flex min-w-56 items-center gap-3 text-ink hover:text-primary">
                       <Thumb src={p.images[0]} label={t.noImage} />
@@ -75,12 +85,17 @@ export default async function StaffStorePage({ params, searchParams }: { params:
                   </td>
                   <td className="whitespace-nowrap text-body">{storeText(category, locale)}</td>
                   <td className="whitespace-nowrap text-body" dir="ltr">{[p.brand, p.model].filter(Boolean).join(' · ') || '—'}</td>
-                  <td><Badge tone={p.hidden ? 'warning' : 'success'}>{p.hidden ? t.hidden : t.visible}</Badge></td>
+                  <td>
+                    <InlineSelect action={productBulkAction} id={p.id} name="hidden" value={p.hidden ? 'hidden' : 'visible'} locale={locale} label={t.cols.state}
+                      options={[{ value: 'visible', label: t.visible }, { value: 'hidden', label: t.hidden }]} tones={{ visible: 'good', hidden: 'warn' }} />
+                  </td>
                   <td className="whitespace-nowrap text-muted">{fmtDate(p.updatedAt, locale)}</td>
-                  <td><Link href={`${base}/${p.id}`} className="whitespace-nowrap text-sm text-primary hover:text-accent-text">{t.edit}</Link></td>
+                  <td><RowActions locale={locale} view={`https://flexlogistics.pro/${locale === 'ar' ? '' : `${locale}/`}products?p=${p.slug}`} edit={`${base}/${p.id}`}
+                    del={{ action: productBulkAction, id: p.id, extra: { cmd: 'delete' }, confirm: b.confirmDelete }} /></td>
                 </tr>
               ))}
             </Table>
+            </Bulk>
           )}
           <Pager d={sd} page={page} total={total} size={PAGE_SIZE} href={href} />
         </Card>

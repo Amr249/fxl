@@ -12,6 +12,8 @@ import { INVOICE_CURRENCIES, INVOICE_KINDS } from './kinds';
 import { approves, invoiceScope } from './access';
 import { approveDraft, discardDraft, PAY_METHODS, recordPayment, requestInvoice, reviewTransfer, saveWaybill, sendInvoice, updateDraft, voidInvoice, withdrawApproval } from './service';
 import { WAYBILL_FIELDS } from './waybill-fields';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
+import type { ActionResult } from '@/ui/toast';
 
 export type FormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
 
@@ -246,4 +248,49 @@ export async function saveShippingDefaultsAction(_: FormState, fd: FormData): Pr
   await saveShippingDefaults(st, v.data);
   revalidatePath(`/${locale}/staff/invoices`);
   return { ok: t.fin.defaultsSaved };
+}
+
+/**
+ * The invoice list's bulk bar and row icons, through the same service calls and role checks as the invoice page:
+ * `cmd` approve (the accountant), send (an approved invoice to its customer), discard (an invoice the customer never saw).
+ */
+export async function invoiceBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const cmd = fd.get('cmd');
+  if (cmd !== 'approve' && cmd !== 'send' && cmd !== 'discard') return { error: dict(locale).errors.generic };
+  const st = await requireStaff(locale, cmd === 'approve' ? ROLES : TEAM);
+  const t = dict(locale);
+  const ids = bulkIds(fd);
+  if (!ids) return { error: t.errors.notFound };
+  let sent = false;
+  const res = await eachRow(locale, ids, async (id) => {
+    const r = cmd === 'approve' ? await approveDraft(st, id)
+      : cmd === 'send' ? await sendInvoice(st, id, invoiceScope(st))
+      : await discardDraft(st, id, !approves(st.role));
+    if (!r.ok) return t.errors[r.code] ?? t.errors.generic;
+    if (cmd === 'send') sent = true;
+    revalidatePath(`/${locale}/staff/invoices/${id}`);
+    return true;
+  }, cmd === 'discard' ? t.fin.discarded : undefined);
+  if (sent) { kickOutbox(); revalidatePath(`/${locale}/invoices`); }
+  revalidatePath(`/${locale}/staff/invoices`);
+  return res;
+}
+
+/** The payment list's bulk bar: confirms the ticked transfers (the accountant), like "confirm" on the payment page with the amount as sent. */
+export async function paymentBulkConfirmAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ROLES);
+  const t = dict(locale);
+  const ids = bulkIds(fd);
+  if (!ids) return { error: t.errors.generic };
+  const res = await eachRow(locale, ids, async (id) => {
+    const r = await reviewTransfer(st, { paymentId: id, decision: 'confirm', note: null, amount: null });
+    if (!r.ok) return t.errors[r.code] ?? t.errors.generic;
+    revalidatePath(`/${locale}/staff/payments/${id}`);
+    revalidatePath(`/${locale}/staff/invoices/${r.value.invoiceId}`);
+    return true;
+  }, t.staff.confirmed);
+  revalidatePath(`/${locale}/staff/payments`);
+  return res;
 }

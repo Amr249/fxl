@@ -1,4 +1,4 @@
-import Link from '@/ui/link';
+import { RowActions } from '@/ui/table-kit';
 import { fill } from '@/lib/i18n';
 import { pageHref, pageNo, pageSlice, PAGE_SIZE } from '@/lib/paging';
 import { searchQ, searchRows } from '@/lib/search';
@@ -50,7 +50,7 @@ export default async function CashPage({ params, searchParams }: { params: Promi
                   {otherLines > 0 && <p className="mt-1 text-xs text-muted">{fill(t.cash.otherLines, { n: otherLines })}</p>}
                 </td>
                 <td><Money amount={usd} currency="USD" className={usd < 0 ? 'text-accent-text' : ''} /></td>
-                <td className="text-end"><Link href={`${base}/ledger?account=${a.id}`} className="text-sm text-primary hover:underline">{t.cash.ledger}</Link></td>
+                <td className="w-20"><RowActions locale={locale} view={`${base}/ledger?account=${a.id}`} edit={`${base}/accounts?edit=${a.id}`} /></td>
               </tr>
             ))}
           </Table>

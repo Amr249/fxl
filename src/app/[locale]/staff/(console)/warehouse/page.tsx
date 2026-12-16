@@ -13,7 +13,8 @@ import { opsDict } from '@/modules/warehouse/ops-i18n';
 import { opsRepo } from '@/modules/warehouse/ops-repo';
 import { warehouseRepo } from '@/modules/warehouse/repo';
 import { CBM_STATES, GOODS_MATCH, parseCheck, PERMITS, RECEIPT_STATUSES, UNSET } from '@/modules/warehouse/schema';
-import { setReceiptStatusAction } from '@/modules/warehouse/staff-actions';
+import { receiptBulkStatusAction, setReceiptStatusAction } from '@/modules/warehouse/staff-actions';
+import { Bulk, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
 import { CheckBadges, n3, PhotoStrip, ReceiptStatus } from '@/modules/warehouse/views';
 import { searchQ } from '@/lib/search';
 import { Badge, ButtonLink, Card, EmptyState, PageHead, SearchBox, Select, TabLinks, Table } from '@/ui';
@@ -163,9 +164,15 @@ export default async function StaffWarehousePage({ params, searchParams }: {
             </Select>
           </SearchBox>
           {rows.length ? (
-            <Table head={[s.colReceipt, s.colCustomer, s.colGoods, s.colStatus, '']}>
+            <Bulk ids={write ? rows.map((x) => x.r.id) : []} locale={locale} actions={[
+              // a reserved receipt: shipped, or back in stock (the row buttons, for many at once)
+              { key: 'shipped', label: s.markShipped, icon: 'truck', action: receiptBulkStatusAction, extra: { to: 'shipped' } },
+              { key: 'release', label: s.release, icon: 'warehouse', action: receiptBulkStatusAction, extra: { to: 'in_stock' } },
+            ]}>
+            <Table head={[...(write ? [<SelectAll key="all" />] : []), s.colReceipt, s.colCustomer, s.colGoods, s.colStatus, '']}>
               {rows.map(({ r, accountCode, fullName, companyName, orderNo, forOrderNo, expectedCbm, receivedCbm }) => (
                 <tr key={r.id}>
+                  {write && <td className="w-10"><RowCheck id={r.id} label={r.receiptNo} /></td>}
                   <td className="whitespace-nowrap">
                     <Link href={`${base}/${r.id}`} className="block text-primary hover:text-accent-text"><bdi dir="ltr">{r.receiptNo}</bdi></Link>
                     <span className="block text-xs text-muted">{fmtDate(r.receivedAt, locale)}</span>
@@ -195,8 +202,8 @@ export default async function StaffWarehousePage({ params, searchParams }: {
                     </div>
                   </td>
                   <td className="whitespace-nowrap">
-                    <div className="flex w-max max-w-36 flex-wrap gap-2">
-                      <Link href={`${base}/${r.id}`} className={rowBtn}>{s.open}</Link>
+                    <div className="flex w-max max-w-44 flex-wrap items-center gap-2">
+                      <RowActions locale={locale} view={`${base}/${r.id}`} />
                       {write && r.status === 'in_stock' && <Link href={`${base}/statement/${r.customerId}`} className={rowBtn}>{s.prepare}</Link>}
                       {write && r.status === 'reserved' && (['shipped', 'in_stock'] as const).map((to) => (
                           <ActionForm key={to} action={setReceiptStatusAction}>
@@ -211,6 +218,7 @@ export default async function StaffWarehousePage({ params, searchParams }: {
                 </tr>
               ))}
             </Table>
+            </Bulk>
           ) : q || filtered ? none : <div className="p-5 sm:p-6"><EmptyState icon="warehouse" title={s.empty} sub={s.emptySub} /></div>}
           {pager(total)}
         </Card>

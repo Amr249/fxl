@@ -1,3 +1,4 @@
+import { RowActions } from '@/ui/table-kit';
 import Link from '@/ui/link';
 import { redirect } from 'next/navigation';
 import { fmtDate } from '@/lib/format';
@@ -70,7 +71,7 @@ export default async function StaffAcdPage({ params, searchParams }: { params: P
                   <td><AcdStatusBadge status={r.status} locale={locale} /></td>
                   <td className="whitespace-nowrap">{r.assignee ?? <span className="text-muted">{d.nobody}</span>}</td>
                   <td className="whitespace-nowrap">{fmtDate(r.updatedAt, locale)}</td>
-                  <td>{next(r)}</td>
+                  <td>{acdNext(me, r) === 'view' ? <RowActions locale={locale} view={`/${locale}/staff/orders/${r.orderId}#acd`} /> : next(r)}</td>
                 </tr>
               ))}
             </Table>

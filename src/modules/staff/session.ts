@@ -96,3 +96,9 @@ export async function setStaffTicket(id: string) {
 export async function getStaffTicket() {
   return (await cookies()).get(STAFF_TICKET_COOKIE)?.value ?? null;
 }
+
+/** sha256 of this browser's staff session token (to mark "this device" and never sign it out from the list). */
+export async function currentStaffSessionHash() {
+  const token = (await cookies()).get(STAFF_COOKIE)?.value;
+  return token ? sha256(token) : '';
+}

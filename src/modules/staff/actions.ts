@@ -10,8 +10,12 @@ import type { FormState } from '@/modules/auth/actions';
 import { channelSchema, resetSchema, verifySchema } from '@/modules/auth/schema';
 import { perfDict } from '@/modules/performance/i18n';
 import { dict } from './i18n';
-import { addStaff, requestStaffSignIn, resendStaff, setOwnUsername, setStaffDetails, setStaffPassword, setStaffRole, setStaffSales, setStaffStatus, signInStaffPassword, verifyStaff } from './service';
-import { endStaffSession, getStaffTicket, requireStaff, setStaffTicket, startStaffSession } from './session';
+import { addStaff, confirmStaffContactCode, requestStaffSignIn, startStaffContactCode, resendStaff, setOwnUsername, setStaffDetails, setStaffPassword, setStaffRole, setStaffSales, setStaffStatus, signInStaffPassword, verifyStaff } from './service';
+import { currentStaffSessionHash, endStaffSession, getStaffTicket, requireStaff, setStaffTicket, startStaffSession } from './session';
+import { staffRepo } from './repo';
+import { dict as customersDict } from '@/modules/customers/i18n';
+import type { ContactState } from '@/modules/customers/actions';
+import type { ActionResult } from '@/ui/toast';
 
 const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const authMsg = (locale: string, e: Pick<Err, 'code' | 'vars'>) => {
@@ -208,4 +212,49 @@ export async function staffRateAction(_: TeamState, fd: FormData): Promise<TeamS
   revalidatePath(`/${locale}/staff/team`);
   revalidatePath(`/${locale}/staff/performance`);
   return { ok: t.saved };
+}
+
+// ---------------------------------------------------------------- own email / mobile and devices (settings, every staff member)
+
+const contactMsg = (locale: string, e: Pick<Err, 'code' | 'vars'>) => {
+  const mine = (customersDict(locale).errors as Record<string, string>)[e.code];
+  const auth = (getDict(locale).auth.errors as Record<string, string>)[e.code];
+  return fill(mine ?? auth ?? customersDict(locale).errors.generic, e.vars ?? {});
+};
+
+/** A code to the new email (by email) or new mobile (by WhatsApp). */
+export async function staffSendContactCodeAction(_: ContactState, fd: FormData): Promise<ContactState> {
+  const locale = loc(fd);
+  const me = await requireStaff(locale);
+  const field = z.enum(['email', 'phone']).safeParse(fd.get('field'));
+  if (!field.success) return { error: customersDict(locale).errors.generic };
+  const raw = String(fd.get('value') ?? '').slice(0, 160);
+  const { ip } = await clientInfo();
+  const r = await startStaffContactCode(me, field.data, raw, { ip, locale: twoLang(locale) });
+  if (!r.ok) return { error: contactMsg(locale, r), field: r.field, value: raw };
+  return { ticket: r.value.ticket, sentTo: r.value.sentTo, devCode: r.value.devCode };
+}
+
+export async function staffConfirmContactCodeAction(_: ContactState, fd: FormData): Promise<ContactState> {
+  const locale = loc(fd);
+  const me = await requireStaff(locale);
+  const ticket = z.string().uuid().safeParse(fd.get('ticket'));
+  const code = String(fd.get('code') ?? '').replace(/\D/g, '');
+  if (!ticket.success) return { error: contactMsg(locale, { code: 'noTicket' }) };
+  if (!/^\d{6}$/.test(code)) return { error: contactMsg(locale, { code: 'invalid', vars: { n: '—' } }) };
+  const r = await confirmStaffContactCode(me, ticket.data, code);
+  if (!r.ok) return { error: contactMsg(locale, r) };
+  revalidatePath(`/${locale}/staff`, 'layout');
+  return { ok: customersDict(locale).account.changedOk };
+}
+
+/** Signs one of the staff member's own devices out (`id`), or all the others (no `id`). This device is never signed out here. */
+export async function staffRevokeSessionAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const me = await requireStaff(locale);
+  const raw = fd.get('id');
+  const id = raw ? z.string().uuid().safeParse(raw) : null;
+  if (id && !id.success) return { error: customersDict(locale).errors.generic };
+  await staffRepo.revokeSession(me.id, id ? id.data : null, await currentStaffSessionHash());
+  revalidatePath(`/${locale}/staff/settings`);
 }

@@ -13,6 +13,7 @@ import { audit } from '@/modules/notify';
 import { pushStaff, staffInbox, type StaffNote } from '@/modules/notify/staff-inbox';
 import { requireStaff } from '@/modules/staff/session';
 import type { ActionResult } from '@/ui/toast';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
 import { canEditProject, canEditTask, canSeeTask, canToggleTask, canWorkTask } from './access';
 import { removeTaskFiles } from './attachments';
 import { closeFollowUp, syncFollowUpTask } from './auto';
@@ -246,8 +247,16 @@ export async function taskDeleteAction(fd: FormData): Promise<ActionResult> {
   const locale = loc(fd);
   const me = await requireStaff(locale);
   const d = tasksDict(locale);
-  const t = await visibleTask(me, fd.get('id'));
-  if (!t || !canEditTask(me, t)) return { error: d.errors.denied };
+  const t = await removeTask(me, fd.get('id'));
+  if (!t) return { error: d.errors.denied };
+  refresh(locale);
+  redirect(t.projectId ? `/${locale}/staff/tasks/projects/${t.projectId}` : `/${locale}/staff/tasks`);
+}
+
+/** The delete itself (its creator or management): the task, then its files. Null when not allowed. */
+async function removeTask(me: Awaited<ReturnType<typeof requireStaff>>, id: unknown) {
+  const t = await visibleTask(me, id);
+  if (!t || !canEditTask(me, t)) return null;
   const db = await getDb();
   const keys = (await db.select({ key: taskAttachments.key }).from(taskAttachments).where(eq(taskAttachments.taskId, t.id))).map((r) => r.key);
   await db.transaction(async (tx) => {
@@ -255,8 +264,30 @@ export async function taskDeleteAction(fd: FormData): Promise<ActionResult> {
     await audit(tx, { actorType: 'staff', actorId: me.id, action: 'task.delete', entity: 'staff_task', entityId: t.id, diff: { title: t.title, assigneeId: t.assigneeId, dueOn: t.dueOn, customerId: t.customerId, projectId: t.projectId } });
   });
   await removeTaskFiles(keys);
+  return t;
+}
+
+/**
+ * The task lists' bulk bar and delete icon: `to` moves every ticked task through taskStatusAction (same checks, one task at a time);
+ * `cmd=delete` deletes the ones you may delete. Tasks you may not touch are skipped and counted.
+ */
+export async function taskBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const me = await requireStaff(locale);
+  const d = tasksDict(locale);
+  const ids = bulkIds(fd);
+  const del = fd.get('cmd') === 'delete';
+  const to = String(fd.get('to') ?? '');
+  if (!ids || (!del && !(TASK_STATUSES as readonly string[]).includes(to))) return { error: d.errors.invalid };
+  const res = await eachRow(locale, ids, async (id) => {
+    if (del) return (await removeTask(me, id)) ? true : d.errors.denied;
+    const one = new FormData();
+    one.set('locale', locale); one.set('id', id); one.set('to', to);
+    const r = await taskStatusAction(one);
+    return r && r.error ? r.error : true;
+  }, del ? undefined : d.ok.status);
   refresh(locale);
-  redirect(t.projectId ? `/${locale}/staff/tasks/projects/${t.projectId}` : `/${locale}/staff/tasks`);
+  return res;
 }
 
 // ---------------------------------------------------------------- checklist
@@ -487,3 +518,29 @@ export async function staffNotificationsReadAction(fd: FormData): Promise<Action
   refresh(locale);
 }
 
+
+/**
+ * The project list's status select and bulk bar: only the status changes (the save form's own rule: the owner or management),
+ * written and audited like projectSaveAction does.
+ */
+export async function projectStatusAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const me = await requireStaff(locale);
+  const d = tasksDict(locale);
+  const ids = bulkIds(fd);
+  const status = z.enum(PROJECT_STATUSES).safeParse(fd.get('status'));
+  if (!ids || !status.success) return { error: d.errors.invalid };
+  const db = await getDb();
+  const res = await eachRow(locale, ids, async (id) => {
+    const cur = await tasksRepo.project(id);
+    if (!cur || !canEditProject(me, cur)) return d.errors.notFound;
+    if (cur.status === status.data) return true;
+    await db.transaction(async (tx) => {
+      await tx.update(taskProjects).set({ status: status.data }).where(eq(taskProjects.id, id));
+      await audit(tx, { actorType: 'staff', actorId: me.id, action: 'task_project.update', entity: 'task_project', entityId: id, diff: { status: status.data, from: cur.status } });
+    });
+    return true;
+  }, d.ok.saved);
+  refresh(locale);
+  return res;
+}

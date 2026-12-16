@@ -13,6 +13,9 @@ import { requireStaff } from '@/modules/staff/session';
 import { Pager } from '@/modules/staff/ui';
 import { leadsDict } from '@/modules/leads/i18n';
 import { Badge, ButtonLink, Card, EmptyState, LiveFilter, PageHead, SearchInput, Select, Table } from '@/ui';
+import { Bulk, InlineSelect, RowActions, RowCheck, SelectAll, type BulkAction } from '@/ui/table-kit';
+import { customerAssignAction, customerStageAction } from '@/modules/crm/actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
 
 const SIZE = 20;
 const VIEWS = ['due', 'quotes', 'unassigned'] as const;
@@ -61,6 +64,12 @@ export default async function StaffCustomersPage({ params, searchParams }: { par
   const ai = aiScoreDict(locale);
   // the model's score, next to the employee's own rating
   const aiBadge = (score: number | null) => score != null && <span title={ai.title}><Badge tone={aiTone(score)}><bdi dir="ltr">{ai.badge} {score}</bdi></Badge></span>;
+  const b = bulkText(locale);
+  const stageOptions = STAGES.map((s) => ({ value: s, label: c.stages[s] ?? s }));
+  const bulk: BulkAction[] = [
+    { key: 'stage', label: b.stage, action: customerStageAction, field: { name: 'stage', placeholder: b.pickStage, options: stageOptions } },
+    ...(admin ? [{ key: 'assign', label: b.assign, action: customerAssignAction, field: { name: 'toId', placeholder: b.pickOwner, options: owners.map((o) => ({ value: o.id, label: o.name })) } }] : []),
+  ];
   const n = (k: (typeof VIEWS)[number]) => (counts[k] ? ` (${counts[k]})` : '');
 
   return (
@@ -115,23 +124,29 @@ export default async function StaffCustomersPage({ params, searchParams }: { par
                 </li>
               ))}
             </ul>
-            <Table className="hidden md:block" head={[d.colCustomer, c.stage, c.seriousness, c.followUp, ...(admin ? [c.owner] : []), d.colOrders]}>
+            <div className="hidden md:block">
+            <Bulk ids={rows.map((r) => r.id)} locale={locale} actions={bulk}>
+            <Table head={[<SelectAll key="all" />, d.colCustomer, c.stage, c.seriousness, c.followUp, ...(admin ? [c.owner] : []), d.colOrders, '']}>
               {rows.map((r) => (
                 <tr key={r.id}>
+                  <td className="w-10"><RowCheck id={r.id} label={r.fullName} /></td>
                   <td>
                     <Link href={`${base}/${r.id}`} className="flex flex-col gap-0.5 hover:text-primary">
                       <span className="text-ink">{r.fullName}{r.status === 'blocked' && <> <Badge tone="accent">{d.blocked}</Badge></>}</span>
                       <span className="text-xs text-muted"><bdi dir="ltr" className="text-accent-text">{r.accountCode}</bdi> · <bdi dir="ltr">{r.phone}</bdi>{r.companyName && ` · ${r.companyName}`}</span>
                     </Link>
                   </td>
-                  <td><Badge tone="primary">{c.stages[r.stage] ?? r.stage}</Badge></td>
+                  <td><InlineSelect action={customerStageAction} id={r.id} name="stage" value={r.stage} locale={locale} label={c.stage} options={stageOptions} /></td>
                   <td><span className="flex flex-wrap items-center gap-1.5">{(r.seriousness || r.aiScore == null) && serious(r.seriousness)}{aiBadge(r.aiScore)}</span></td>
                   <td className="whitespace-nowrap">{follow(r.followUpAt)}</td>
                   {admin && <td className="whitespace-nowrap">{r.owner ?? <span className="text-accent-text">{c.unassigned}</span>}</td>}
                   <td className="tabular-nums">{r.orders}</td>
+                  <td><RowActions locale={locale} view={`${base}/${r.id}`} /></td>
                 </tr>
               ))}
             </Table>
+            </Bulk>
+            </div>
             <Pager d={sd} page={page} total={total} size={SIZE} href={href} />
           </>
         ) : <div className="p-5 sm:p-6"><EmptyState title={q || stage || view || owner ? sd.search.none : d.empty} icon={q ? 'search' : 'user'} /></div>}

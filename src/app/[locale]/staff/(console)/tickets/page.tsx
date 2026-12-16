@@ -11,6 +11,9 @@ import { dict } from '@/modules/support/i18n';
 import { supportRepo, ticketOwnerScope } from '@/modules/support/repo';
 import { TICKET_CATEGORIES, TICKET_STATUSES } from '@/modules/support/schema';
 import { ButtonLink, Card, EmptyState, Input, PageHead, Select, TabLinks, Table, cx } from '@/ui';
+import { Bulk, InlineSelect, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
+import { ticketBulkAction } from '@/modules/support/staff-actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
 
 type SP = { q?: string; status?: string; category?: string; assigned?: string };
 
@@ -39,6 +42,8 @@ export default async function StaffTicketsPage({ params, searchParams }: { param
   const pageLink = pageHref(base, { q, status, category, assigned });
   // a page past the end (the list shrank, or a typed number) goes to the last page
   if (!rows.length && total > 0 && page > 1) redirect(pageLink(lastPage(total)));
+  const b = bulkText(locale);
+  const statusOptions = TICKET_STATUSES.map((x) => ({ value: x, label: t.status[x] }));
 
   return (
     <>
@@ -69,9 +74,14 @@ export default async function StaffTicketsPage({ params, searchParams }: { param
         {!rows.length ? <EmptyState icon="chat" title={s.empty} /> : (
           <>
             <div className="hidden lg:block">
-              <Table head={[t.col.ticket, t.col.subject, t.col.customer, t.col.order, t.col.status, t.col.waiting, t.col.assigned]}>
+              <Bulk ids={rows.map((r) => r.id)} locale={locale} actions={[
+                { key: 'status', label: b.status, action: ticketBulkAction, field: { name: 'status', placeholder: b.pickStatus, options: statusOptions } },
+                { key: 'assign', label: b.assignMe, icon: 'user', action: ticketBulkAction, extra: { cmd: 'assign' } },
+              ]}>
+              <Table head={[<SelectAll key="all" />, t.col.ticket, t.col.subject, t.col.customer, t.col.order, t.col.status, t.col.waiting, t.col.assigned, '']}>
                 {rows.map((r) => (
                   <tr key={r.id} className={cx(r.status === 'open' && 'bg-tint/40')}>
+                    <td className="w-10"><RowCheck id={r.id} label={r.ticketNo} /></td>
                     <td><Link href={open(r.id)} className="text-primary hover:text-accent-text"><bdi dir="ltr">{r.ticketNo}</bdi></Link></td>
                     <td className="max-w-72">
                       <Link href={open(r.id)} className="block truncate text-ink hover:text-primary">{r.subject}</Link>
@@ -82,14 +92,17 @@ export default async function StaffTicketsPage({ params, searchParams }: { param
                       <bdi dir="ltr" className="text-xs text-muted">{r.accountCode}</bdi>
                     </td>
                     <td className="text-body">{r.orderNo ? <bdi dir="ltr">{r.orderNo}</bdi> : '—'}</td>
-                    <td><TicketStatus t={t} status={r.status} /></td>
+                    <td><InlineSelect action={ticketBulkAction} id={r.id} name="status" value={r.status} locale={locale} label={t.col.status} options={statusOptions}
+                      tones={{ open: 'warn', answered: 'good', resolved: 'good' }} /></td>
                     <td className="whitespace-nowrap">
                       {r.status === 'open' ? <span className="text-accent-text">{waitedFor(t, r.lastMessageAt)}</span> : <span className="text-muted">{fmtDate(r.lastMessageAt, locale, true)}</span>}
                     </td>
                     <td className={cx('whitespace-nowrap', r.assignedTo === st.id ? 'text-primary' : 'text-body')}>{r.assigneeName ?? <span className="text-muted">{s.nobody}</span>}</td>
+                    <td className="w-12"><RowActions locale={locale} view={open(r.id)} /></td>
                   </tr>
                 ))}
               </Table>
+              </Bulk>
             </div>
             <ul className="flex flex-col gap-2 lg:hidden">
               {rows.map((r) => (

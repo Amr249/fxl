@@ -10,6 +10,7 @@ import { TICKET_STATUSES, staffReplySchema, type TicketStatus } from './schema';
 import { staffAssignToMe, staffReply, staffSetStatus } from './service';
 import type { TicketFormState } from './actions';
 import { asLocale } from '@/lib/i18n';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
 
 const ROLES = ['support', 'ops'] as const;
 const loc = (fd: FormData) => asLocale(fd.get('locale'));
@@ -62,4 +63,23 @@ export async function staffAssignAction(fd: FormData): Promise<ActionResult> {
   const r = await staffAssignToMe(st, id);
   if (!r.ok) return { error: e[r.code] ?? e.generic };
   revalidatePath(`/${locale}/staff/tickets`, 'layout');
+}
+
+/** The ticket list's status select and bulk bar: `status` sets the status, `cmd=assign` takes the tickets; each ticket re-checked like above. */
+export async function ticketBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, [...ROLES]);
+  const t = dict(locale);
+  const e = t.errors as Record<string, string>;
+  const ids = bulkIds(fd);
+  const status = str(fd, 'status');
+  const assign = fd.get('cmd') === 'assign';
+  if (!ids || (!assign && !(TICKET_STATUSES as readonly string[]).includes(status ?? ''))) return { error: e.generic };
+  const res = await eachRow(locale, ids, async (id) => {
+    if (!(await allowed(st, id))) return e.notFound ?? e.generic;
+    const r = assign ? await staffAssignToMe(st, id) : await staffSetStatus(st, id, status as TicketStatus);
+    return r.ok || (e[r.code] ?? e.generic);
+  });
+  revalidatePath(`/${locale}/staff/tickets`, 'layout');
+  return res;
 }

@@ -9,6 +9,9 @@ import { requireStaff, type StaffRole } from '@/modules/staff/session';
 import { dict } from './i18n';
 import { cancelEntry, closeMonth, createVoucher, deleteAccount, postManualEntry, reopenMonth, saveAccount } from './service';
 import { ACCOUNT_TYPES, CASH_COUNTRIES, CUR, isDay } from './shared';
+import { accountingRepo } from './repo';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
+import type { ActionResult } from '@/ui/toast';
 
 export type FormState = { error?: string; ok?: string; fieldErrors?: Record<string, string>; id?: string } | null;
 
@@ -156,4 +159,30 @@ export async function periodAction(_: FormState, fd: FormData): Promise<FormStat
   if (!r.ok) return fail(t, r);
   touch(locale, 'periods', 'journal');
   return { ok: reopen ? t.periods.reopenedOk : t.periods.closedOk };
+}
+
+/**
+ * The chart of accounts' status select, bulk bar and delete icon (the accountant): `active` on | off re-saves each account
+ * as it is with only that changed (saveAccount keeps its checks: a system account stays active); `cmd=delete` deletes accounts with no movement.
+ */
+export async function accountBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ROLES);
+  const t = dict(locale);
+  const ids = bulkIds(fd);
+  const del = fd.get('cmd') === 'delete';
+  const active = fd.get('active');
+  if (!ids || (!del && active !== 'on' && active !== 'off')) return { error: t.errors.notFound };
+  const all = del ? [] : await accountingRepo.accounts();
+  const msg = (r: Err) => fill(t.errors[r.code] ?? t.errors.generic, r.vars ?? {});
+  const res = await eachRow(locale, ids, async (id) => {
+    if (del) { const r = await deleteAccount(st, id); return r.ok || msg(r); }
+    const a = all.find((x) => x.id === id);
+    if (!a) return t.errors.notFound;
+    if (a.active === (active === 'on')) return true;
+    const r = await saveAccount(st, { id: a.id, code: a.code, nameAr: a.nameAr, nameEn: a.nameEn, type: a.type, parentId: a.parentId, isCash: a.isCash, currency: a.currency, country: a.country, active: active === 'on' });
+    return r.ok || msg(r);
+  }, del ? t.accounts.deleted : t.accounts.saved);
+  touch(locale, 'accounts', 'cash');
+  return res;
 }

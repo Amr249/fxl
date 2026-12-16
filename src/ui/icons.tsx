@@ -66,6 +66,8 @@ const PATHS = {
   'eye-off': <><path d="M2.5 12C5 7.5 8.3 5.5 12 5.5C15.7 5.5 19 7.5 21.5 12C19 16.5 15.7 18.5 12 18.5C8.3 18.5 5 16.5 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></>,
   'assistant': <><path d="M5.5 13V11.5C5.5 7.5 8.2 4.5 12 4.5C15.8 4.5 18.5 7.5 18.5 11.5V13"/><rect x="3.5" y="13" width="4" height="6"/><rect x="16.5" y="13" width="4" height="6"/><path d="M18.5 19V21H13"/></>,
   'expand': <><path d="M14 4H20V10M20 4L13.5 10.5M10 20H4V14M4 20L10.5 13.5"/></>,
+  'edit': <><path d="M4 20H8L18.5 9.5C19.3 8.7 19.3 7.3 18.5 6.5L17.5 5.5C16.7 4.7 15.3 4.7 14.5 5.5L4 16V20Z"/><path d="M13 7L17 11"/></>,
+  'trash': <><path d="M4 7H20M10 11V17M14 11V17M6 7L7 19C7.1 19.6 7.5 20 8 20H16C16.5 20 16.9 19.6 17 19L18 7M9 7V4.5C9 4.2 9.2 4 9.5 4H14.5C14.8 4 15 4.2 15 4.5V7"/></>,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

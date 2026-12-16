@@ -3,7 +3,10 @@ import type { ReactNode } from 'react';
 import { fmtDate } from '@/lib/format';
 import { ksaDay, ksaNoon } from '@/modules/crm/dates';
 import { Badge, cx, TabLinks, Table, type BadgeTone } from '@/ui';
-import { canToggleTask, isTasksAdmin } from './access';
+import { canEditTask, canToggleTask, isTasksAdmin } from './access';
+import { taskBulkAction } from './actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
+import { Bulk, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
 import { StatusMenu } from './components';
 import { put, TASK_STATUSES, taskTitle, type TasksDict, type TaskView } from './i18n';
 
@@ -89,6 +92,7 @@ export function RowStatus({ d, locale, me, r }: { d: TasksDict; locale: string; 
 /** Tasks as cards on a phone and as a table from the tablet up. The caller pages the rows (20 a page). */
 export function TaskTable({ d, locale, me, rows, labels, hideAssignee }: { d: TasksDict; locale: string; me: Me; rows: Row[]; labels: LabelInfo[]; hideAssignee?: boolean }) {
   const base = `/${locale}/staff/tasks`;
+  const b = bulkText(locale);
   const title = (r: Row) => (
     <span className="flex min-w-0 flex-col gap-1">
       <Link href={`${base}/${r.id}`} className="text-ink hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">{taskTitle(d, r)}</Link>
@@ -116,17 +120,30 @@ export function TaskTable({ d, locale, me, rows, labels, hideAssignee }: { d: Ta
           </li>
         ))}
       </ul>
-      <Table className="hidden md:block" head={[d.task, ...(hideAssignee ? [] : [d.assignee]), d.priority, d.due, d.status]}>
-        {rows.map((r) => (
-          <tr key={r.id}>
-            <td className="max-w-md">{title(r)}</td>
-            {!hideAssignee && <td className="whitespace-nowrap">{r.assignee}</td>}
-            <td><PriorityBadge d={d} priority={r.priority} /></td>
-            <td><TaskDue d={d} locale={locale} task={r} /></td>
-            <td className="w-44"><RowStatus d={d} locale={locale} me={me} r={r} /></td>
-          </tr>
-        ))}
+      <div className="hidden md:block">
+      <Bulk ids={rows.map((r) => r.id)} locale={locale} actions={[
+        { key: 'status', label: b.status, action: taskBulkAction, field: { name: 'to', placeholder: b.pickStatus, options: TASK_STATUSES.map((s) => ({ value: s, label: d.statuses[s] })) } },
+        { key: 'delete', label: b.del, icon: 'trash', action: taskBulkAction, extra: { cmd: 'delete' }, danger: true, confirm: b.confirmDelete },
+      ]}>
+      <Table head={[<SelectAll key="all" />, d.task, ...(hideAssignee ? [] : [d.assignee]), d.priority, d.due, d.status, '']}>
+        {rows.map((r) => {
+          const editable = canEditTask(me, r);
+          return (
+            <tr key={r.id}>
+              <td className="w-10"><RowCheck id={r.id} label={taskTitle(d, r)} /></td>
+              <td className="max-w-md">{title(r)}</td>
+              {!hideAssignee && <td className="whitespace-nowrap">{r.assignee}</td>}
+              <td><PriorityBadge d={d} priority={r.priority} /></td>
+              <td><TaskDue d={d} locale={locale} task={r} /></td>
+              <td className="w-44"><RowStatus d={d} locale={locale} me={me} r={r} /></td>
+              <td className="w-28"><RowActions locale={locale} view={`${base}/${r.id}`} edit={editable ? `${base}/${r.id}/edit` : undefined}
+                del={editable ? { action: taskBulkAction, id: r.id, extra: { cmd: 'delete' }, confirm: b.confirmDelete } : undefined} /></td>
+            </tr>
+          );
+        })}
       </Table>
+      </Bulk>
+      </div>
     </>
   );
 }

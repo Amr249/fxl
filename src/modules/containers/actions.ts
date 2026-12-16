@@ -8,6 +8,7 @@ import { ksaDay, ksaNoon } from '@/modules/crm/dates';
 import { SHIPMENT_STAGES } from '@/modules/shipments/stages';
 import { requireStaff } from '@/modules/staff/session';
 import type { ActionResult } from '@/ui/toast';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
 import { containersDict } from './i18n';
 import { cleanNumber, CONTAINER_TYPES } from './rules';
 import { deleteContainer, linkShipment, saveContainer, unlinkShipment, updateContainerStatus } from './service';
@@ -131,4 +132,26 @@ export async function containerStatusAction(_: ContainerState, fd: FormData): Pr
   refresh(locale, p.data.containerId);
   refreshShipments(locale);
   return { ok: fill(d.updated, { s: r.value.moved, c: r.value.notified }) };
+}
+
+/**
+ * The container list's status select, bulk bar and delete icon (operations and management, like the container page):
+ * `stage` moves each container and its shipments and tells the customers; `cmd=delete` deletes containers that have not departed.
+ */
+export async function containerBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const me = await requireStaff(locale, ['ops']);
+  const d = containersDict(locale);
+  const ids = bulkIds(fd);
+  const del = fd.get('cmd') === 'delete';
+  const stage = z.enum(SHIPMENT_STAGES).safeParse(fd.get('stage'));
+  if (!ids || (!del && !stage.success)) return { error: d.errors.invalid };
+  const res = await eachRow(locale, ids, async (id) => {
+    const r = del ? await deleteContainer(me.id, id) : await updateContainerStatus(me.id, id, { stage: stage.data!, note: null, etaOn: null });
+    if (!r.ok) return d.errors[r.code] ?? d.errors.generic;
+    refresh(locale, id);
+    return true;
+  });
+  refreshShipments(locale);
+  return res;
 }

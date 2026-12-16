@@ -1,3 +1,4 @@
+import { RowActions } from '@/ui/table-kit';
 import Link from '@/ui/link';
 import { PAGE_SIZE, pageHref, pageNo, pageSlice } from '@/lib/paging';
 import { searchQ, searchRows } from '@/lib/search';
@@ -63,7 +64,7 @@ export default async function AccountsPage({ params, searchParams }: { params: P
                   <td className="text-body"><Money amount={m.invoiced} currency={m.currency} /></td>
                   <td className="text-body"><Money amount={m.paid} currency={m.currency} /></td>
                   <td className="text-ink"><span className="flex flex-wrap items-center gap-2"><Money amount={m.remaining} currency={m.currency} />{m.overdue > 0 && <Badge tone="accent">{t.overdue}</Badge>}</span></td>
-                  <td className="text-end">{i === 0 && <Link href={`${base}/${c.id}`} className="text-sm text-primary hover:underline">{f.statementLink}</Link>}</td>
+                  <td className="w-12">{i === 0 && <RowActions locale={locale} view={`${base}/${c.id}`} />}</td>
                 </tr>
               )))}
             </Table>

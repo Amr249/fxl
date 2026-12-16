@@ -31,6 +31,12 @@ function changes(a: Record<string, unknown>, b: Record<string, unknown>) {
   return Object.fromEntries(Object.keys(b).filter((k) => !same(a[k], b[k])).map((k) => [k, [a[k] ?? null, b[k] ?? null]]));
 }
 
+/** A shown product must be reachable: its category is shown with it (a hidden category hides all its products). */
+async function showCategoryOf(tx: Tx, me: Me, categoryId: string) {
+  const [c] = await tx.update(cats).set({ hidden: false }).where(and(eq(cats.id, categoryId), eq(cats.hidden, true))).returning({ id: cats.id, slug: cats.slug });
+  if (c) await log(tx, me, 'show', 'store_category', c.id, { category: c.slug, reason: 'product shown' });
+}
+
 // ---------------------------------------------------------------- Categories
 const categoryRow = (v: CategoryValues) => ({ slug: v.slug, name: textOf(v.nameAr, v.nameEn, v.nameZh), sort: v.sort, hidden: v.hidden });
 
@@ -51,6 +57,15 @@ export const saveCategory = (me: Me, id: string | null, v: CategoryValues) => ru
     await log(tx, me, 'update', 'store_category', id, { category: old.slug, changes: diff });
   }
   return { id, created: false };
+});
+
+export const setCategoryHidden = (me: Me, id: string, hidden: boolean) => run(async (tx) => {
+  const [old] = await tx.select().from(cats).where(eq(cats.id, id)).for('update');
+  if (!old) throw new FlowError('notFound');
+  if (old.hidden === hidden) return null;
+  await tx.update(cats).set({ hidden, updatedAt: new Date() }).where(eq(cats.id, id));
+  await log(tx, me, hidden ? 'hide' : 'show', 'store_category', id, { category: old.slug });
+  return null;
 });
 
 /** A category that still holds products is not deleted: move or delete the products first, or hide the category. */
@@ -86,11 +101,13 @@ export async function saveProduct(me: Me, id: string | null, v: ProductValues) {
     if (!id) {
       const [p] = await tx.insert(products).values({ ...row, ...stamp }).returning({ id: products.id });
       await log(tx, me, 'create', 'store_product', p.id, { slug: row.slug, name: row.name, categoryId: row.categoryId, hidden: row.hidden, images: row.images.length });
+      if (!row.hidden) await showCategoryOf(tx, me, row.categoryId);
       return { id: p.id, created: true, changed: 1 };
     }
     const [old] = await tx.select().from(products).where(eq(products.id, id)).for('update');
     if (!old) throw new FlowError('notFound');
     const diff = changes(old, row);
+    if (!row.hidden) await showCategoryOf(tx, me, row.categoryId);
     if (Object.keys(diff).length) {
       await tx.update(products).set({ ...row, ...stamp }).where(eq(products.id, id));
       await log(tx, me, 'update', 'store_product', id, { product: old.slug, changes: diff });
@@ -105,6 +122,7 @@ export async function saveProduct(me: Me, id: string | null, v: ProductValues) {
 export const setProductHidden = (me: Me, id: string, hidden: boolean) => run(async (tx) => {
   const [old] = await tx.select().from(products).where(eq(products.id, id)).for('update');
   if (!old) throw new FlowError('notFound');
+  if (!hidden) await showCategoryOf(tx, me, old.categoryId);
   if (old.hidden === hidden) return null;
   await tx.update(products).set({ hidden, updatedAt: new Date(), updatedBy: me.id }).where(eq(products.id, id));
   await log(tx, me, hidden ? 'hide' : 'show', 'store_product', id, { product: old.slug });

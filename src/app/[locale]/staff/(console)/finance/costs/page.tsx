@@ -4,6 +4,9 @@ import { fmtDate } from '@/lib/format';
 import { lastPage, pageHref, pageNo, pageSlice, PAGE_SIZE } from '@/lib/paging';
 import { searchQ } from '@/lib/search';
 import { EntryStatus, Usd } from '@/modules/finance/components';
+import { entryBulkAction } from '@/modules/finance/actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
+import { Bulk, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
 import { ksaDay } from '@/modules/finance/fx';
 import { CostForm } from '@/modules/finance/forms';
 import { dict } from '@/modules/finance/i18n';
@@ -40,6 +43,11 @@ export default async function FinanceCostsPage({ params, searchParams }: { param
   if (!adding && !orderCosts.length && orderCostsTotal > 0 && op > 1) redirect(ordersLink(lastPage(orderCostsTotal)));
   const sd = staffDict(locale);
   const entryHref = (id: string) => `/${locale}/staff/finance/entries/${id}`;
+  const b = bulkText(locale);
+  // view the cost entry; delete one not yet approved (deleteEntry refuses approved ones and closed months)
+  const icons = (e: { id: string; status: string }) => (
+    <RowActions locale={locale} view={entryHref(e.id)} del={e.status !== 'approved' ? { action: entryBulkAction, id: e.id, extra: { cmd: 'delete' }, confirm: b.confirmDelete } : undefined} />
+  );
 
   return (
     <>
@@ -73,7 +81,7 @@ export default async function FinanceCostsPage({ params, searchParams }: { param
                 </summary>
                 <div className="flex flex-col gap-5 border-t border-line bg-white p-4">
                   {!k.entries.length ? <p className="text-sm text-body">{c.noCosts}</p> : (
-                    <Table head={[c.colEntry, c.colType, t.day, t.amount, t.valueUsd, t.statusLabel]}>
+                    <Table head={[c.colEntry, c.colType, t.day, t.amount, t.valueUsd, t.statusLabel, '']}>
                       {k.entries.map((e) => (
                         <tr key={e.id}>
                           <td className="whitespace-nowrap"><Link href={entryHref(e.id)} className="text-ink hover:text-primary"><bdi dir="ltr">{e.entryNo}</bdi></Link></td>
@@ -82,6 +90,7 @@ export default async function FinanceCostsPage({ params, searchParams }: { param
                           <td><Money amount={e.amount} currency={e.currency} className="text-body" /></td>
                           <td><Usd amount={Number(e.amountUsd)} /></td>
                           <td><EntryStatus status={e.status} t={t} /></td>
+                          <td className="w-20">{icons(e)}</td>
                         </tr>
                       ))}
                     </Table>
@@ -116,9 +125,13 @@ export default async function FinanceCostsPage({ params, searchParams }: { param
 
       <Card title={c.orderCosts} pad={false}>
         {!orderCosts.length ? <div className="p-5 pt-0 sm:p-6 sm:pt-0">{q ? <EmptyState icon="search" title={sd.search.none} /> : <EmptyState icon="document" title={c.orderCostsEmpty} />}</div> : (
-          <Table head={[c.colEntry, c.colOrder, c.colCustomer, c.colType, t.day, t.amount, t.valueUsd, t.statusLabel]}>
+          <Bulk ids={orderCosts.map((e) => e.id)} locale={locale} actions={[
+            { key: 'delete', label: b.del, icon: 'trash', action: entryBulkAction, extra: { cmd: 'delete' }, danger: true, confirm: b.confirmDelete },
+          ]}>
+          <Table head={[<SelectAll key="all" />, c.colEntry, c.colOrder, c.colCustomer, c.colType, t.day, t.amount, t.valueUsd, t.statusLabel, '']}>
             {orderCosts.map((e) => (
               <tr key={e.id}>
+                <td className="w-10"><RowCheck id={e.id} label={e.entryNo} /></td>
                 <td className="whitespace-nowrap"><Link href={entryHref(e.id)} className="text-ink hover:text-primary"><bdi dir="ltr">{e.entryNo}</bdi></Link></td>
                 <td className="whitespace-nowrap"><Link href={`/${locale}/staff/finance/profit/${e.orderId}`} className="text-body hover:text-primary"><bdi dir="ltr">{e.orderNo}</bdi></Link></td>
                 <td className="text-body">{e.customer}</td>
@@ -127,9 +140,11 @@ export default async function FinanceCostsPage({ params, searchParams }: { param
                 <td><Money amount={e.amount} currency={e.currency} className="text-body" /></td>
                 <td><Usd amount={Number(e.amountUsd)} /></td>
                 <td><EntryStatus status={e.status} t={t} /></td>
+                <td className="w-20">{icons(e)}</td>
               </tr>
             ))}
           </Table>
+          </Bulk>
         )}
         <Pager d={sd} page={op} total={orderCostsTotal} size={PAGE_SIZE} href={ordersLink} />
       </Card>

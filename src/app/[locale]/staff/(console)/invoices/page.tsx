@@ -12,6 +12,9 @@ import { billingRepo } from '@/modules/billing/repo';
 import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import { Pager } from '@/modules/staff/ui';
+import { invoiceBulkAction } from '@/modules/billing/staff-actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
+import type { BulkAction } from '@/ui/table-kit';
 import { Alert, ButtonLink, Card, Checkbox, EmptyState, Frame, PageHead, SearchInput, Select, Stat } from '@/ui';
 
 const STATUSES = ['draft', 'approved', 'unpaid', 'partially_paid', 'paid', 'void'];
@@ -36,6 +39,13 @@ export default async function StaffInvoicesPage({ params, searchParams }: { para
   const href = pageHref(base, { q, status, kind, overdue: overdue && '1' });
   // a page past the end (the list shrank, or a typed number) goes to the last page
   if (!rows.length && total > 0 && page > 1) redirect(href(lastPage(total)));
+  const b = bulkText(locale);
+  // approve: the accountant and management; send and delete (an invoice the customer never saw): everyone here, re-checked by the action
+  const bulk: BulkAction[] = [
+    ...(approver ? [{ key: 'approve', label: b.approve, icon: 'check' as const, action: invoiceBulkAction, extra: { cmd: 'approve' } }] : []),
+    { key: 'send', label: t.fin.sendBtn, icon: 'send', action: invoiceBulkAction, extra: { cmd: 'send' } },
+    { key: 'discard', label: b.del, icon: 'trash', action: invoiceBulkAction, extra: { cmd: 'discard' }, danger: true, confirm: t.fin.discardSub },
+  ];
 
   return (
     <>
@@ -76,7 +86,7 @@ export default async function StaffInvoicesPage({ params, searchParams }: { para
           <Checkbox name="overdue" value="1" defaultChecked={overdue} label={t.staff.overdueOnly} className="px-2" />
           <button className="h-12 rounded-xs bg-bg px-4 text-sm text-primary hover:bg-tint">{t.staff.filter}</button>
         </form>
-        <InvoicesTable rows={rows} t={t} locale={locale} hrefBase={base} staff empty={q ? <EmptyState icon="search" title={sd.search.none} sub={sd.search.noneSub} /> : <EmptyState icon="invoice" title={t.empty.all} />} />
+        <InvoicesTable rows={rows} t={t} locale={locale} hrefBase={base} staff kit={{ actions: bulk, discard: { action: invoiceBulkAction, confirm: t.fin.discardSub } }} empty={q ? <EmptyState icon="search" title={sd.search.none} sub={sd.search.noneSub} /> : <EmptyState icon="invoice" title={t.empty.all} />} />
         <div className="-mx-5 mt-5 -mb-5 sm:-mx-6 sm:-mb-6"><Pager d={sd} page={page} total={total} size={PAGE_SIZE} href={href} /></div>
       </Card>
     </>

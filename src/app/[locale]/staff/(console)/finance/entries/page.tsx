@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { lastPage, pageHref, pageNo, PAGE_SIZE } from '@/lib/paging';
 import { searchQ } from '@/lib/search';
 import { EntriesTable, usd0 } from '@/modules/finance/components';
+import { entryBulkAction } from '@/modules/finance/actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
 import { isDay, ksaDay } from '@/modules/finance/fx';
 import { EntryForm } from '@/modules/finance/forms';
 import { dict } from '@/modules/finance/i18n';
@@ -19,8 +21,9 @@ type Search = { page?: string; new?: string; kind?: string; category?: string; s
 export default async function FinanceEntriesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Search> }) {
   const { locale } = await params;
   const sp = await searchParams;
-  await requireStaff(locale, ['finance']);
+  const me = await requireStaff(locale, ['finance']);
   const t = dict(locale);
+  const bt = bulkText(locale);
   const e = t.entries;
   await ensureDefaultCategories();
 
@@ -87,7 +90,16 @@ export default async function FinanceEntriesPage({ params, searchParams }: { par
             <Input name="to" type="date" defaultValue={filter.to} aria-label={t.to} title={t.to} dir="ltr" className="h-10 text-sm" />
           </div>
         </LiveFilter>
-        {!rows.length && filter.q ? <EmptyState icon="search" title={staffDict(locale).search.none} /> : <EntriesTable rows={rows} t={t} locale={locale} />}
+        {!rows.length && filter.q ? <EmptyState icon="search" title={staffDict(locale).search.none} /> : <EntriesTable rows={rows} t={t} locale={locale}
+          bulk={[
+            // approving a pending expense is management's (the approvals page); deleting is for entries not yet approved
+            ...(me.role === 'admin' ? [
+              { key: 'approve', label: bt.approve, icon: 'check' as const, action: entryBulkAction, extra: { cmd: 'approve' } },
+              { key: 'reject', label: bt.reject, icon: 'close' as const, action: entryBulkAction, extra: { cmd: 'reject' } },
+            ] : []),
+            { key: 'delete', label: bt.del, icon: 'trash', action: entryBulkAction, extra: { cmd: 'delete' }, danger: true, confirm: bt.confirmDelete },
+          ]}
+          del={{ action: entryBulkAction, confirm: bt.confirmDelete }} />}
         <div className="-mx-5 -mb-5 mt-5 sm:-mx-6 sm:-mb-6"><Pager d={staffDict(locale)} page={page} total={total} size={PAGE_SIZE} href={href} /></div>
       </Card>
     </>

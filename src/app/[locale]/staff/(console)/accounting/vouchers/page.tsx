@@ -1,3 +1,4 @@
+import { RowActions } from '@/ui/table-kit';
 import Link from '@/ui/link';
 import { redirect } from 'next/navigation';
 import { fmtDate } from '@/lib/format';
@@ -73,7 +74,7 @@ export default async function VouchersPage({ params, searchParams }: { params: P
                 <td className="max-w-xs"><span dir="auto">{v.party ?? v.description}</span></td>
                 <td><Money amount={v.amount} currency={v.currency} /></td>
                 <td><Money amount={v.amountUsd} currency="USD" className="text-body" /></td>
-                <td className="text-end"><Link href={`${base}/${v.id}/print`} target="_blank" className="text-sm text-primary hover:underline">{t.print}</Link></td>
+                <td className="w-12"><RowActions locale={locale} view={`${base}/${v.id}/print`} /></td>
               </tr>
             ))}
           </Table>

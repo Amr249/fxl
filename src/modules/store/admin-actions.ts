@@ -7,7 +7,7 @@ import { requireStaff } from '@/modules/staff/session';
 import type { ActionResult } from '@/ui/toast';
 import { put, storeAdminDict } from './admin-i18n';
 import { categorySchema, linesOf, parseSpecs, productSchema, requestSchema, slugify, STORE_IMAGE_RULES } from './admin-schema';
-import { deleteCategory, deleteProduct, saveCategory, saveProduct, setProductHidden, updateRequest } from './admin-service';
+import { deleteCategory, deleteProduct, saveCategory, saveProduct, setCategoryHidden, setProductHidden, updateRequest } from './admin-service';
 
 export type StoreState = { ok?: string; error?: string; field?: string } | null;
 
@@ -117,4 +117,54 @@ export async function requestUpdateAction(_: StoreState, fd: FormData): Promise<
   if (!r.ok) return { error: message(t, r.code) };
   refresh(locale);
   return { ok: r.value.changed ? t.ok.saved : t.ok.same };
+}
+
+const ids = (fd: FormData) => z.array(uuid).min(1).max(200).safeParse(fd.getAll('ids').map(String));
+const BULK_T = {
+  ar: { done: 'تم: {n}', some: 'تم: {n}. لم يتم: {m} (عليه طلبات عروض أسعار أو فيه منتجات، أخفه بدلاً من الحذف).' },
+  en: { done: 'Done: {n}', some: 'Done: {n}. Not done: {m} (it has quote requests or products; hide it instead).' },
+};
+
+/**
+ * Many products at once, from the list (ticked rows, or one row's status select / delete icon):
+ * `cmd` hide | show | delete, or `hidden` = visible | hidden from the status select.
+ */
+export async function productBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd.get('locale'));
+  const me = await requireStaff(locale, ['admin']);
+  const t = storeAdminDict(locale);
+  const list = ids(fd);
+  const raw = fd.get('cmd') ?? (fd.get('hidden') === 'hidden' ? 'hide' : fd.get('hidden') === 'visible' ? 'show' : '');
+  if (!list.success || (raw !== 'hide' && raw !== 'show' && raw !== 'delete')) return { error: t.errors.notFound };
+  let n = 0;
+  for (const id of list.data) {
+    const r = raw === 'delete' ? await deleteProduct(me, id) : await setProductHidden(me, id, raw === 'hide');
+    if (r.ok) n++;
+  }
+  refresh(locale);
+  const b = BULK_T[locale];
+  if (!n) return { error: list.data.length === 1 && raw === 'delete' ? t.errors.productHasRequests ?? t.errors.generic : t.errors.generic };
+  if (n < list.data.length) return { ok: b.some.replace('{n}', String(n)).replace('{m}', String(list.data.length - n)) };
+  return { ok: list.data.length === 1 ? (raw === 'delete' ? t.ok.deleted : raw === 'hide' ? t.ok.hidden : t.ok.shown) : b.done.replace('{n}', String(n)) };
+}
+
+/** Many categories at once: `cmd` hide | show | delete, or `hidden` from the status select. */
+export async function categoryBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd.get('locale'));
+  const me = await requireStaff(locale, ['admin']);
+  const t = storeAdminDict(locale);
+  const list = ids(fd);
+  const raw = fd.get('cmd') ?? (fd.get('hidden') === 'hidden' ? 'hide' : fd.get('hidden') === 'visible' ? 'show' : '');
+  if (!list.success || (raw !== 'hide' && raw !== 'show' && raw !== 'delete')) return { error: t.errors.notFound };
+  let n = 0;
+  let lastErr = 'generic';
+  for (const id of list.data) {
+    const r = raw === 'delete' ? await deleteCategory(me, id) : await setCategoryHidden(me, id, raw === 'hide');
+    if (r.ok) n++; else lastErr = r.code;
+  }
+  refresh(locale);
+  const b = BULK_T[locale];
+  if (!n) return { error: message(t, lastErr) };
+  if (n < list.data.length) return { ok: b.some.replace('{n}', String(n)).replace('{m}', String(list.data.length - n)) };
+  return { ok: list.data.length === 1 ? (raw === 'delete' ? t.ok.deleted : raw === 'hide' ? t.ok.hidden : t.ok.shown) : b.done.replace('{n}', String(n)) };
 }

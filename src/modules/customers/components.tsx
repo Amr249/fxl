@@ -53,10 +53,12 @@ export function NotifyForm({ t, d, locale, c }: { t: Dict; d: CustomersDict; loc
 }
 
 /** Step 2 of a contact verification: type the code that was sent. */
-function CodeStep({ t, d, locale, ticket, sentTo, devCode, channel, onDone }: {
-  t: Dict; d: CustomersDict; locale: string; ticket: string; sentTo: string; devCode?: string; channel: 'whatsapp' | 'email'; onDone: (msg: string) => void;
+type ContactAct = (s: ContactState, fd: FormData) => Promise<ContactState>;
+
+function CodeStep({ t, d, locale, ticket, sentTo, devCode, channel, onDone, confirm = confirmContactCodeAction }: {
+  t: Dict; d: CustomersDict; locale: string; ticket: string; sentTo: string; devCode?: string; channel: 'whatsapp' | 'email'; onDone: (msg: string) => void; confirm?: ContactAct;
 }) {
-  const [state, action, pending] = useFormAction<ContactState>(confirmContactCodeAction, null);
+  const [state, action, pending] = useFormAction<ContactState>(confirm, null);
   useEffect(() => { if (state?.ok) onDone(state.ok); }, [state, onDone]);
   return (
     <form onSubmit={action} className="flex flex-col gap-4 rounded-xs bg-bg p-4">
@@ -72,10 +74,12 @@ function CodeStep({ t, d, locale, ticket, sentTo, devCode, channel, onDone }: {
 }
 
 /** One contact (phone or email): status, verify the current value, or change it — both by a code sent to the value. */
-export function ContactChannel({ t, d, locale, field, value, verified }: {
+export function ContactChannel({ t, d, locale, field, value, verified, send = sendContactCodeAction, confirm = confirmContactCodeAction, badge = true }: {
   t: Dict; d: CustomersDict; locale: string; field: 'email' | 'phone'; value: string; verified: boolean;
+  /** the staff system passes its own actions (the staff member's email / mobile) and hides the verified badge */
+  send?: ContactAct; confirm?: ContactAct; badge?: boolean;
 }) {
-  const [state, action, pending] = useFormAction<ContactState>(sendContactCodeAction, null);
+  const [state, action, pending] = useFormAction<ContactState>(send, null);
   const [mode, setMode] = useState<'view' | 'change'>('view');
   const [done, setDone] = useState<{ ticket: string; msg: string } | null>(null);
   const a = d.account;
@@ -90,16 +94,16 @@ export function ContactChannel({ t, d, locale, field, value, verified }: {
           <span className="grid size-10 shrink-0 place-items-center rounded-xs bg-primary text-white"><Icon name={field === 'email' ? 'mail' : 'chat'} size={18} /></span>
           <div className="min-w-0">
             <p className="text-xs text-muted">{field === 'email' ? a.email : a.phone}</p>
-            <p className="truncate text-[15px] text-ink"><bdi dir="ltr">{value}</bdi></p>
+            <p className="truncate text-[15px] text-ink"><bdi dir="ltr">{value || '—'}</bdi></p>
           </div>
         </div>
-        <Badge tone={verified ? 'success' : 'warning'}>{verified ? t.account.verified : t.account.notVerified}</Badge>
+        {badge && <Badge tone={verified ? 'success' : 'warning'}>{verified ? t.account.verified : t.account.notVerified}</Badge>}
       </div>
       {done && !pendingCode && <Alert tone="success">{done.msg}</Alert>}
       {state?.error && !pendingCode && <Alert>{state.error}</Alert>}
 
       {pendingCode ? (
-        <CodeStep key={pendingCode.ticket} t={t} d={d} locale={locale} ticket={pendingCode.ticket!} sentTo={pendingCode.sentTo!} devCode={pendingCode.devCode} channel={channel} onDone={finish} />
+        <CodeStep key={pendingCode.ticket} t={t} d={d} locale={locale} ticket={pendingCode.ticket!} sentTo={pendingCode.sentTo!} devCode={pendingCode.devCode} channel={channel} onDone={finish} confirm={confirm} />
       ) : mode === 'change' ? (
         <form onSubmit={action} className="flex flex-col gap-3 rounded-xs bg-bg p-4">
           <input type="hidden" name="locale" value={locale} />

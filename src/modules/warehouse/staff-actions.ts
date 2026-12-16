@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { fill, asLocale } from '@/lib/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import type { ActionResult } from '@/ui/toast';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
 import { dict } from './i18n';
 import { receiptSchema } from './schema';
 import { recordReceipt, staffSetReceiptStatus } from './service';
@@ -48,4 +49,20 @@ export async function setReceiptStatusAction(fd: FormData): Promise<ActionResult
   const r = await staffSetReceiptStatus(st.id, id, to);
   if (!r.ok) return { error: e[r.code] ?? e.generic };
   refresh(locale);
+}
+
+/** The receipt list's bulk bar (operations): `to` shipped | in_stock for every ticked reserved receipt, like the row buttons. */
+export async function receiptBulkStatusAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ['ops']);
+  const e = dict(locale).errors;
+  const list = bulkIds(fd);
+  const to = fd.get('to') === 'shipped' ? 'shipped' : fd.get('to') === 'in_stock' ? 'in_stock' : null;
+  if (!list || !to) return { error: e.invalid };
+  const res = await eachRow(locale, list, async (id) => {
+    const r = await staffSetReceiptStatus(st.id, id, to);
+    return r.ok || (e[r.code] ?? e.generic);
+  });
+  refresh(locale);
+  return res;
 }

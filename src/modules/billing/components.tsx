@@ -5,6 +5,7 @@ import { fmtDate } from '@/lib/format';
 import { Badge, Card, cx, EmptyState, Money, StatusBadge, Table } from '@/ui';
 import type { Waybill } from './waybill-fields';
 import type { BillingDict } from './i18n';
+import { Bulk, RowActions, RowCheck, SelectAll, type BulkAction } from '@/ui/table-kit';
 
 export type InvoiceRow = {
   id: string; invoiceNo: string; orderId: string; orderNo: string; currency: string; total: string; amountPaid: string;
@@ -20,8 +21,11 @@ export const invoiceBadge = (status: string, t: BillingDict) =>
   status === 'draft' ? <Badge tone="warning">{t.status.draft}</Badge> : <StatusBadge status={status} label={t.status[status] ?? status} />;
 const unsent = (status: string) => status === 'draft' || status === 'approved';
 
+/** What the staff list adds: the bulk bar's actions and, for invoices the customer never saw, a delete icon. */
+export type InvoiceKit = { actions: BulkAction[]; discard?: { action: BulkAction['action']; confirm: string } };
+
 /** Invoices list: table from md up, cards on phones. Overdue rows are highlighted. */
-export function InvoicesTable({ rows, t, locale, hrefBase, staff, empty }: { rows: InvoiceRow[]; t: BillingDict; locale: string; hrefBase: string; staff?: boolean; empty: ReactNode }) {
+export function InvoicesTable({ rows, t, locale, hrefBase, staff, empty, kit }: { rows: InvoiceRow[]; t: BillingDict; locale: string; hrefBase: string; staff?: boolean; empty: ReactNode; kit?: InvoiceKit }) {
   if (!rows.length) return <>{empty}</>;
   const now = new Date();
   const status = (r: InvoiceRow) => (
@@ -30,11 +34,11 @@ export function InvoicesTable({ rows, t, locale, hrefBase, staff, empty }: { row
       {isOverdue(r, now) && <Badge tone="accent">{t.overdue}</Badge>}
     </span>
   );
-  return (
-    <>
-      <Table className="hidden md:block" head={[t.col.invoice, ...(staff ? [t.col.customer, t.fin.kind] : []), t.col.order, t.col.issued, t.col.due, t.col.total, t.col.balance, t.col.status, '']}>
+  const table = (
+      <Table className="hidden md:block" head={[...(kit ? [<SelectAll key="all" />] : []), t.col.invoice, ...(staff ? [t.col.customer, t.fin.kind] : []), t.col.order, t.col.issued, t.col.due, t.col.total, t.col.balance, t.col.status, '']}>
         {rows.map((r) => (
           <tr key={r.id} className={cx(isOverdue(r, now) && 'bg-danger-tint/40')}>
+            {kit && <td className="w-10"><RowCheck id={r.id} label={r.invoiceNo} /></td>}
             <td className="whitespace-nowrap"><Link href={`${hrefBase}/${r.id}`} className="text-ink hover:text-primary"><bdi dir="ltr">{r.invoiceNo}</bdi></Link></td>
             {staff && <td className="text-body"><span className="block text-ink">{r.companyName || r.customerName}</span><bdi dir="ltr" className="text-xs text-muted">{r.accountCode}</bdi></td>}
             {staff && <td className="whitespace-nowrap text-body">{t.kind[r.kind ?? 'other'] ?? r.kind}</td>}
@@ -44,10 +48,18 @@ export function InvoicesTable({ rows, t, locale, hrefBase, staff, empty }: { row
             <td className="text-ink"><Money amount={r.total} currency={r.currency} /></td>
             <td className="text-body">{r.status === 'void' || unsent(r.status) ? '—' : <Money amount={balanceOf(r)} currency={r.currency} />}</td>
             <td>{status(r)}</td>
-            <td className="text-end"><Link href={`${hrefBase}/${r.id}`} className="text-sm text-primary hover:underline">{t.view}</Link></td>
+            <td className="text-end">
+              {kit
+                ? <RowActions locale={locale} view={`${hrefBase}/${r.id}`} del={kit.discard && unsent(r.status) ? { action: kit.discard.action, id: r.id, confirm: kit.discard.confirm, extra: { cmd: 'discard' } } : undefined} />
+                : <Link href={`${hrefBase}/${r.id}`} className="text-sm text-primary hover:underline">{t.view}</Link>}
+            </td>
           </tr>
         ))}
       </Table>
+  );
+  return (
+    <>
+      {kit ? <div className="hidden md:block"><Bulk ids={rows.map((r) => r.id)} locale={locale} actions={kit.actions}>{table}</Bulk></div> : table}
       <ul className="flex flex-col gap-2 md:hidden">
         {rows.map((r) => (
           <li key={r.id}>

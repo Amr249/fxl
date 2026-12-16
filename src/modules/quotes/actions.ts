@@ -8,6 +8,8 @@ import { fill, asLocale } from '@/lib/i18n';
 import { currentCustomer } from '@/modules/auth/session';
 import { ORDER_STATUSES, type OrderStatus } from '@/modules/orders/machine';
 import { requireStaff } from '@/modules/staff/session';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
+import type { ActionResult } from '@/ui/toast';
 import { dict } from './i18n';
 import { BEHALF_CHANNELS } from './behalf';
 import { quotesRepo } from './repo';
@@ -283,4 +285,44 @@ export async function approveCreditAction(_: FlowState, fd: FormData): Promise<F
 
 export async function rejectCreditAction(_: FlowState, fd: FormData): Promise<FlowState> {
   return creditDecide(fd, false);
+}
+
+/** The staff order list's bulk bar: moves every ticked order to `to` through the same checks as the order page (moves the machine refuses are skipped). */
+export async function orderBulkMoveAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, [...STAFF_ROLES]);
+  const t = dict(locale);
+  const ids = bulkIds(fd);
+  const to = z.enum(ORDER_STATUSES).safeParse(fd.get('to'));
+  if (!ids || !to.success) return { error: t.errors.target };
+  const res = await eachRow(locale, ids, async (id) => {
+    const r = await staffMove(st, id, to.data as OrderStatus, null);
+    if (!r.ok) return msg(t, r.code);
+    refresh(locale, id);
+    return true;
+  }, to.data === 'completed' ? t.staff.completed : t.staff.moved);
+  return res;
+}
+
+/**
+ * The approvals page's bulk bars (management only): `cmd` approve | reject, `what` quote (discount / price change; ids are
+ * quote numbers) or credit (credit sale requests). Each row goes through the same function as its own buttons.
+ */
+export async function approvalBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  await requireStaff(locale, []); // no role listed: only admin passes
+  const t = dict(locale);
+  const approve = fd.get('cmd') === 'approve';
+  const credit = fd.get('what') === 'credit';
+  if (fd.get('cmd') !== 'approve' && fd.get('cmd') !== 'reject') return { error: t.errors.generic };
+  const raw = [...new Set(fd.getAll('ids').map(String))].slice(0, 200);
+  const ids = credit ? bulkIds(fd) : raw.every((v) => /^\d{1,12}$/.test(v)) && raw.length ? raw : null;
+  if (!ids) return { error: t.errors.generic };
+  return eachRow(locale, ids, async (id) => {
+    const one = new FormData();
+    one.set('locale', locale);
+    one.set(credit ? 'id' : 'quoteId', id);
+    const r = credit ? await creditDecide(one, approve) : await approval(one, approve ? approveQuote : rejectApproval, approve ? 'approvedOk' : 'rejectedOk');
+    return r && r.error ? r.error : true;
+  });
 }

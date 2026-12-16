@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { fill, asLocale } from '@/lib/i18n';
 import type { Result } from '@/lib/result';
 import { requireStaff } from '@/modules/staff/session';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
+import type { ActionResult } from '@/ui/toast';
 import { dict, type ModDict } from './i18n';
 import { markProfitReviewed, undoProfitReview } from './review';
 import { COST_TYPES, KINDS, MONEY_CURRENCIES } from './rules';
@@ -286,3 +288,28 @@ export async function undoProfitReviewAction(_: FormState, fd: FormData): Promis
   revalidateProfit(locale, id.data);
   return { ok: t.profit.reviewUndone };
 }
+
+// ------------------------------------------------------------------ list bulk bars and row icons (same service calls and roles as above)
+
+const msgOf = (t: ModDict, r: Extract<Result<unknown>, { ok: false }>) => fill(t.errors[r.code] ?? t.errors.generic, r.vars ?? {});
+
+/** Entries list: `cmd` delete (the accountant; approved entries are locked) or approve | reject a pending expense (management only). */
+export async function entryBulkAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const cmd = fd.get('cmd');
+  if (cmd !== 'delete' && cmd !== 'approve' && cmd !== 'reject') return { error: dict(locale).errors.generic };
+  const st = await requireStaff(locale, cmd === 'delete' ? ROLES : []);
+  const t = dict(locale);
+  const ids = bulkIds(fd);
+  if (!ids) return { error: t.errors.notFound };
+  const res = await eachRow(locale, ids, async (id) => {
+    const r = cmd === 'delete' ? await deleteEntry(st, id) : await decideExpense(st, id, cmd === 'approve', null);
+    if (!r.ok) return msgOf(t, r);
+    revalidatePath(`${base(locale)}/entries/${id}`);
+    return true;
+  }, cmd === 'approve' ? t.approvals.approved : cmd === 'reject' ? t.approvals.rejected : undefined);
+  revalidatePath(`${base(locale)}/entries`);
+  revalidatePath(`/${locale}/staff/approvals`);
+  return res;
+}
+

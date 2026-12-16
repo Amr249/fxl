@@ -4,6 +4,7 @@ import { cx, EmptyState, Icon, InfoGrid, StatusBadge, Timeline } from '@/ui';
 import { dict } from './i18n';
 import { stageLabels, statusNames } from './statuses';
 import { MODE_ICON, STAGE_ICON, STAGE_STEPS, stageIndex } from './stages';
+import { Bulk, InlineSelect, RowActions, RowCheck, SelectAll, type BulkAction } from '@/ui/table-kit';
 
 type Row = {
   id: number; trackingNo: string; stage: string; eta: Date | null; mode: string | null; orderMode: string | null; orderId: string; orderNo: string;
@@ -40,34 +41,48 @@ export async function StageBadge({ stage, locale }: { stage: string; locale: str
 
 /** Table on wide screens, cards on phones. `base` = '/ar/shipments' or '/ar/staff/shipments'. */
 /** `noMatch`: the text to show when the list is empty because of a search or a filter (not "nothing here yet"). */
-export function ShipmentList({ rows, locale, base, staff, noMatch }: { rows: Row[]; locale: string; base: string; staff?: boolean; noMatch?: string }) {
+/** `kit` (staff, operations): checkboxes with a bulk "change stage" bar and a stage select in each row. */
+export function ShipmentList({ rows, locale, base, staff, noMatch, kit }: {
+  rows: Row[]; locale: string; base: string; staff?: boolean; noMatch?: string;
+  kit?: { action: BulkAction['action']; stages: { value: string; label: string }[]; label: string; placeholder: string };
+}) {
   const t = dict(locale);
   if (!rows.length && noMatch) return <EmptyState icon="search" title={noMatch} />;
   if (!rows.length) return <EmptyState icon="route" title={staff ? t.staff.empty : t.empty} sub={staff ? undefined : t.emptySub} />;
   return (
     <>
       <div className="hidden overflow-x-auto md:block">
+        <Bulk ids={kit ? rows.map((r) => String(r.id)) : []} locale={locale}
+          actions={kit ? [{ key: 'stage', label: kit.label, action: kit.action, field: { name: 'stage', placeholder: kit.placeholder, options: kit.stages } }] : []}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-muted">
+              {kit && <th className="w-10 px-3 py-3 text-start"><SelectAll /></th>}
               {[t.colTracking, t.colOrder, ...(staff ? [t.staff.colCustomer] : []), t.colMode, t.colRoute, t.colStage, t.colEta, ''].map((h, i) => <th key={i} className="whitespace-nowrap px-3 py-3 text-start font-normal">{h}</th>)}
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-line last:border-0 hover:bg-bg/60">
+                {kit && <td className="w-10 px-3 py-3.5"><RowCheck id={String(r.id)} label={r.trackingNo} /></td>}
                 <td className="whitespace-nowrap px-3 py-3.5"><Link href={`${base}/${r.id}`} className="text-ink hover:text-primary"><bdi dir="ltr">{r.trackingNo}</bdi></Link></td>
                 <td className="whitespace-nowrap px-3 py-3.5 text-body"><bdi dir="ltr">{r.orderNo}</bdi></td>
                 {staff && <td className="px-3 py-3.5 text-body">{r.customerName}<span className="block text-xs text-muted"><bdi dir="ltr">{r.accountCode}</bdi></span></td>}
                 <td className="px-3 py-3.5"><ModeIcon mode={modeOf(r)} locale={locale} /></td>
                 <td className="px-3 py-3.5"><Route r={r} locale={locale} /></td>
-                <td className="px-3 py-3.5"><StageBadge stage={r.stage} locale={locale} /></td>
+                <td className="px-3 py-3.5">{kit
+                  ? <InlineSelect action={kit.action} id={String(r.id)} name="stage" value={r.stage} locale={locale} label={t.colStage}
+                      options={kit.stages.some((o) => o.value === r.stage) ? kit.stages : [{ value: r.stage, label: r.stage }, ...kit.stages]} tones={{ delivered: 'good' }} />
+                  : <StageBadge stage={r.stage} locale={locale} />}</td>
                 <td className="whitespace-nowrap px-3 py-3.5 text-body">{r.stage === 'delivered' ? t.delivered : fmtDate(r.eta, locale)}</td>
-                <td className="px-3 py-3.5 text-end"><Link href={`${base}/${r.id}`} className="text-primary hover:underline">{t.view}</Link></td>
+                <td className="px-3 py-3.5 text-end">{staff
+                  ? <RowActions locale={locale} view={`${base}/${r.id}`} />
+                  : <Link href={`${base}/${r.id}`} className="text-primary hover:underline">{t.view}</Link>}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        </Bulk>
       </div>
       <ul className="flex flex-col gap-2 md:hidden">
         {rows.map((r) => (

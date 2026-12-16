@@ -6,8 +6,11 @@ import { kickOutbox } from '@/modules/notify/sender';
 import { requireStaff } from '@/modules/staff/session';
 import type { ClaimFormState } from './actions';
 import { dict } from './i18n';
-import { staffClaimSchema } from './schema';
+import { staffClaimSchema, type StaffClaimInput } from './schema';
 import { staffUpdateClaim } from './service';
+import { claimsRepo } from './repo';
+import { bulkIds, eachRow } from '@/modules/staff/bulk';
+import type { ActionResult } from '@/ui/toast';
 
 /** Ops and support handle claims; finance marks them paid (admin passes every check). */
 const ROLES = ['ops', 'support', 'finance'] as const;
@@ -37,4 +40,30 @@ export async function staffClaimAction(_: ClaimFormState, fd: FormData): Promise
   kickOutbox();
   revalidatePath(`/${locale}/staff/claims`, 'layout');
   return { ok: t.staff.saved };
+}
+
+/**
+ * The claim list's bulk bar: takes the ticked new claims into review (the one move that needs no amount or note),
+ * through staffUpdateClaim like the claim page, keeping each claim's amount, currency and note.
+ */
+export async function claimBulkReviewAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, [...ROLES]);
+  const t = dict(locale);
+  const e = t.errors as Record<string, string>;
+  const ids = bulkIds(fd);
+  if (!ids) return { error: e.generic };
+  let changed = false;
+  const res = await eachRow(locale, ids, async (id) => {
+    const cur = await claimsRepo.get(id, null);
+    if (!cur) return e.notFound ?? e.generic;
+    const c = cur.claim;
+    const r = await staffUpdateClaim(st, { claimId: id, status: 'under_review', currency: c.currency as StaffClaimInput['currency'], note: c.staffNote ?? '', decidedAmount: undefined });
+    if (!r.ok) return fill(e[r.code] ?? e.generic, r.vars ?? {});
+    if (r.value.changed) changed = true;
+    return true;
+  }, t.staff.saved);
+  if (changed) kickOutbox();
+  revalidatePath(`/${locale}/staff/claims`, 'layout');
+  return res;
 }

@@ -10,6 +10,8 @@ import { requireStaff } from '@/modules/staff/session';
 import { Pager } from '@/modules/staff/ui';
 import { ButtonLink, Card, cx, EmptyState, Money, PageHead, SearchBox, StatusBadge, Table, TabLinks } from '@/ui';
 import Link from '@/ui/link';
+import { Bulk, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
+import { paymentBulkConfirmAction } from '@/modules/billing/staff-actions';
 
 const STATUSES = ['pending', 'paid', 'rejected'];
 
@@ -40,11 +42,16 @@ export default async function StaffPaymentsPage({ params, searchParams }: { para
         <Card pad={false}>
           <SearchBox action={base} q={q} placeholder={t.staff.searchPay} clearLabel={sd.search.clear} keep={{ status }} />
           {rows.length ? (
-            <Table head={[t.col.customer, t.col.invoice, t.col.amount, t.col.method, t.col.date, t.col.status, '']}>
+            <Bulk ids={rows.map((r) => r.payment.id)} locale={locale} actions={[
+              // confirming a transfer as sent (to change the amount or reject, open the payment)
+              { key: 'confirm', label: t.staff.confirm, icon: 'check', action: paymentBulkConfirmAction, confirm: `${t.staff.confirm}?` },
+            ]}>
+            <Table head={[<SelectAll key="all" />, t.col.customer, t.col.invoice, t.col.amount, t.col.method, t.col.date, t.col.status, '']}>
               {rows.map((r) => {
                 const review = r.payment.status === 'pending' && isReceiptMethod(r.payment.method);
                 return (
-                  <tr key={r.payment.id}>
+                  <tr key={r.payment.id} className={cx(review && 'bg-tint/40')}>
+                    <td className="w-10"><RowCheck id={r.payment.id} label={r.invoiceNo} /></td>
                     <td><span className="block text-ink">{r.companyName || r.customerName}</span><bdi dir="ltr" className="text-xs text-muted">{r.accountCode}</bdi></td>
                     <td className="whitespace-nowrap">
                       <Link href={`/${locale}/staff/invoices/${r.payment.invoiceId}`} className="block text-primary hover:text-accent-text"><bdi dir="ltr">{r.invoiceNo}</bdi></Link>
@@ -54,11 +61,12 @@ export default async function StaffPaymentsPage({ params, searchParams }: { para
                     <td className="whitespace-nowrap text-body">{t.method[r.payment.method] ?? r.payment.method}</td>
                     <td className="whitespace-nowrap text-body">{fmtDate(r.payment.paidAt ?? r.payment.createdAt, locale)}</td>
                     <td><StatusBadge status={r.payment.status === 'rejected' ? 'failed' : r.payment.status} label={t.payStatus[r.payment.status] ?? r.payment.status} /></td>
-                    <td><Link href={`${base}/${r.payment.id}`} className={cx('inline-block rounded-xs px-3 py-1.5 text-xs whitespace-nowrap', review ? 'bg-primary text-white hover:bg-primary-deep' : 'bg-bg text-primary hover:bg-tint')}>{review ? t.staff.review : t.staff.view}</Link></td>
+                    <td className="w-12"><RowActions locale={locale} view={`${base}/${r.payment.id}`} /></td>
                   </tr>
                 );
               })}
             </Table>
+            </Bulk>
           ) : <div className="p-5 sm:p-6"><EmptyState icon={q ? 'search' : 'cash'} title={q ? sd.search.none : t.staff.noPayments} /></div>}
           <Pager d={sd} page={page} total={total} size={PAGE_SIZE} href={href} />
         </Card>

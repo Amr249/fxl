@@ -157,3 +157,60 @@ export async function bulkAssignAction(_: CrmState, fd: FormData): Promise<CrmSt
   revalidatePath(`/${locale}/staff`, 'layout');
   return { ok: fill(d.dist.done, { n }) };
 }
+
+/**
+ * Stage from the customers list: one customer (the row's stage select) or the ticked ones (the bulk bar).
+ * Each customer is checked like the customer file does (the employee must be able to open it) and gets the same
+ * `stage` event and audit row as a save from the file.
+ */
+export async function customerStageAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const me = await requireStaff(locale, ['support']);
+  const d = crmDict(locale);
+  const p = z.object({ stage: z.enum(STAGES), ids: z.array(z.string().uuid()).min(1).max(200) })
+    .safeParse({ stage: fd.get('stage'), ids: fd.getAll('ids').map(String) });
+  if (!p.success) return { error: d.error };
+  const db = await getDb();
+  let n = 0;
+  for (const id of p.data.ids) {
+    const cur = await crmRepo.current(id);
+    if (!cur || !canOpenCustomer(me, cur.ownerId) || cur.stage === p.data.stage) continue;
+    await db.transaction(async (tx) => {
+      await crmRepo.update(tx, id, { stage: p.data.stage });
+      await logCrm(tx, { customerId: id, staffId: me.id, kind: 'stage', value: p.data.stage });
+      await audit(tx, { actorType: 'staff', actorId: me.id, action: 'customer.crm', entity: 'customer', entityId: id, diff: { stage: p.data.stage, from: 'list' } });
+    });
+    revalidatePath(`/${locale}/staff/customers/${id}`);
+    n++;
+  }
+  revalidatePath(`/${locale}/staff/customers`);
+  revalidatePath(`/${locale}/staff`, 'layout');
+  return { ok: d.saved };
+}
+
+/** Assign the ticked customers to one employee from the list's bulk bar (management only). */
+export async function customerAssignAction(fd: FormData): Promise<ActionResult> {
+  const f = new FormData();
+  f.set('locale', String(fd.get('locale') ?? 'ar'));
+  f.set('toId', String(fd.get('toId') ?? ''));
+  for (const id of fd.getAll('ids')) f.append('ids', String(id));
+  // only customers nobody owns, or owned by one employee, can be moved at once by bulkAssignAction; move each by its owner
+  const ids = fd.getAll('ids').map(String);
+  const owners = new Map<string, string[]>();
+  for (const id of ids) {
+    const cur = await crmRepo.current(id);
+    if (!cur) continue;
+    const k = cur.ownerId ?? '';
+    owners.set(k, [...(owners.get(k) ?? []), id]);
+  }
+  let last: CrmState = null;
+  for (const [from, list] of owners) {
+    if (from === f.get('toId')) continue;
+    const g = new FormData();
+    g.set('locale', String(f.get('locale'))); g.set('toId', String(f.get('toId'))); g.set('fromId', from);
+    for (const id of list) g.append('ids', id);
+    last = await bulkAssignAction(null, g);
+    if (last?.error) return { error: last.error };
+  }
+  return { ok: last?.ok ?? crmDict(asLocale(fd.get('locale'))).saved };
+}

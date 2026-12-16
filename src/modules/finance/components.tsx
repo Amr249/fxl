@@ -3,6 +3,7 @@ import { fmtDate } from '@/lib/format';
 import { Badge, EmptyState, Money, Table, type BadgeTone } from '@/ui';
 import type { ModDict } from './i18n';
 import type { EntryRow } from './repo';
+import { Bulk, RowActions, RowCheck, SelectAll, type BulkAction } from '@/ui/table-kit';
 
 /** Whole dollars with separators, for the big figures of a stat block (the label says the currency). */
 export const usd0 = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -19,13 +20,16 @@ export function Usd({ amount, signed }: { amount: number; signed?: boolean }) {
   return <Money amount={amount} currency="USD" className={signed && amount < 0 ? 'text-accent-text' : 'text-ink'} />;
 }
 
-export function EntriesTable({ rows, t, locale }: { rows: EntryRow[]; t: ModDict; locale: string }) {
+/** `bulk`: the bulk bar's actions; `del`: the row delete icon (entries not yet approved). */
+export function EntriesTable({ rows, t, locale, bulk, del }: { rows: EntryRow[]; t: ModDict; locale: string; bulk?: BulkAction[]; del?: { action: BulkAction['action']; confirm: string } }) {
   if (!rows.length) return <EmptyState icon="document" title={t.entries.empty} />;
   const e = t.entries;
   return (
-    <Table head={[e.colNo, e.colDay, e.colCategory, e.colDescription, e.colAmount, e.colUsd, e.colStatus]}>
+    <Bulk ids={bulk ? rows.map((r) => r.id) : []} locale={locale} actions={bulk ?? []}>
+    <Table head={[...(bulk ? [<SelectAll key="all" />] : []), e.colNo, e.colDay, e.colCategory, e.colDescription, e.colAmount, e.colUsd, e.colStatus, '']}>
       {rows.map((r) => (
         <tr key={r.id}>
+          {bulk && <td className="w-10"><RowCheck id={r.id} label={r.entryNo} /></td>}
           <td className="whitespace-nowrap">
             <Link href={`/${locale}/staff/finance/entries/${r.id}`} className="text-ink hover:text-primary"><bdi dir="ltr">{r.entryNo}</bdi></Link>
             <span className="block text-xs text-muted">{t.kind[r.kind] ?? r.kind}</span>
@@ -39,8 +43,11 @@ export function EntriesTable({ rows, t, locale }: { rows: EntryRow[]; t: ModDict
           <td><Money amount={r.amount} currency={r.currency} className="text-body" /></td>
           <td><Money amount={r.kind === 'expense' ? -Number(r.amountUsd) : r.amountUsd} currency="USD" className={r.kind === 'expense' ? 'text-accent-text' : 'text-ink'} /></td>
           <td><EntryStatus status={r.status} t={t} /></td>
+          <td className="w-20"><RowActions locale={locale} view={`/${locale}/staff/finance/entries/${r.id}`}
+            del={del && r.status !== 'approved' ? { action: del.action, id: r.id, confirm: del.confirm, extra: { cmd: 'delete' } } : undefined} /></td>
         </tr>
       ))}
     </Table>
+    </Bulk>
   );
 }

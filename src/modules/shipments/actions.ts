@@ -9,6 +9,8 @@ import { riyadh, shipmentFields, toNewShipment } from './input';
 import { addShipmentEvent, createShipment } from './service';
 import { customStatuses } from './statuses';
 import { SHIPMENT_STAGES } from './stages';
+import { eachRow } from '@/modules/staff/bulk';
+import type { ActionResult } from '@/ui/toast';
 
 export type ShipmentFormState = { ok?: string; error?: string; id?: number } | null;
 
@@ -60,4 +62,24 @@ export async function addEventAction(_: ShipmentFormState, fd: FormData): Promis
   if (!r.ok) return { error: (t.errors as Record<string, string>)[r.code] ?? t.errors.generic };
   refresh(locale, r.value.orderId, p.data.shipmentId);
   return { ok: t.staff.eventSaved };
+}
+
+/**
+ * The staff shipment list's stage select and bulk bar (operations): adds a tracking event "now" at `stage` to every ticked
+ * shipment, through addShipmentEvent like the shipment page (ids are shipment numbers).
+ */
+export async function shipmentBulkStageAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ['ops']);
+  const t = dict(locale);
+  const e = t.errors as Record<string, string>;
+  const stage = z.enum(SHIPMENT_STAGES).safeParse(fd.get('stage'));
+  const ids = [...new Set(fd.getAll('ids').map(String))].slice(0, 200);
+  if (!stage.success || !ids.length || !ids.every((v) => /^\d{1,9}$/.test(v))) return { error: t.errors.generic };
+  return eachRow(locale, ids, async (id) => {
+    const r = await addShipmentEvent(st.id, Number(id), { stage: stage.data, statusId: null, location: null, note: null, occurredAt: new Date() });
+    if (!r.ok) return e[r.code] ?? t.errors.generic;
+    refresh(locale, r.value.orderId, Number(id));
+    return true;
+  }, t.staff.eventSaved);
 }

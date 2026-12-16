@@ -14,6 +14,10 @@ import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import { Pager } from '@/modules/staff/ui';
 import { Card, EmptyState, Money, PageHead, SearchBox, Table, TabLinks } from '@/ui';
+import { Bulk, RowActions, RowCheck, SelectAll, type BulkAction } from '@/ui/table-kit';
+import { approvalBulkAction } from '@/modules/quotes/actions';
+import { entryBulkAction } from '@/modules/finance/actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
 
 /**
  * Management only, everything that waits for the owner in four sections: discounts and sale-price changes (quotes held
@@ -49,6 +53,12 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
     const link = pageHref(`/${locale}/staff/approvals`, others, KEYS[k]);
     return <Pager d={sd} page={pg[k].page} total={pg[k].total} size={PAGE_SIZE} href={(p) => `${link(p)}#${k}`} />;
   };
+  const b = bulkText(locale);
+  // approve / reject many at once; each row still has its own form (with a note) at the end
+  const decide = (what: 'quote' | 'credit'): BulkAction[] => [
+    { key: 'approve', label: b.approve, icon: 'check', action: approvalBulkAction, extra: { cmd: 'approve', what } },
+    { key: 'reject', label: b.reject, icon: 'close', action: approvalBulkAction, extra: { cmd: 'reject', what }, danger: true },
+  ];
   const head = (title: string, n: number) => <span className="flex items-center gap-2">{title}<span className="rounded-xs bg-bg px-1.5 text-xs text-muted">{n}</span></span>;
   const orderCell = (r: { orderId: string; orderNo: string; version?: number }) => (
     <td className="whitespace-nowrap">
@@ -78,9 +88,11 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
       <div id="discount" className="scroll-mt-24">
       <Card title={head(t.sections.discount, rows.length)} pad={false}>
         {!rows.length ? <div className="p-5 pt-0 sm:p-6 sm:pt-0">{find ? <EmptyState title={sd.search.none} icon="search" /> : <EmptyState title={t.empty} icon="check" />}</div> : (
-          <Table head={[t.colOrder, t.colCustomer, t.colStaff, t.colList, t.colDiscount, t.colTotal, t.colValid, '']}>
+          <Bulk ids={pg.discount.rows.map((r) => String(r.id))} locale={locale} actions={decide('quote')}>
+          <Table head={[<SelectAll key="all" />, t.colOrder, t.colCustomer, t.colStaff, t.colList, t.colDiscount, t.colTotal, t.colValid, '']}>
             {pg.discount.rows.map((r) => (
               <tr key={r.id}>
+                <td className="w-10"><RowCheck id={String(r.id)} label={r.orderNo} /></td>
                 {orderCell(r)}
                 {customerCell(r)}
                 <td className="text-body">{r.staffName ?? '—'}</td>
@@ -92,6 +104,7 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
               </tr>
             ))}
           </Table>
+          </Bulk>
         )}
         {pager('discount')}
       </Card>
@@ -101,11 +114,13 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
       <div id="price" className="mt-6 scroll-mt-24">
       <Card title={head(t.sections.price, prices.length)} pad={false}>
         {!prices.length ? <div className="p-5 pt-0 sm:p-6 sm:pt-0">{find ? <EmptyState title={sd.search.none} icon="search" /> : <EmptyState title={t.emptyPrice} icon="check" />}</div> : (
-          <Table head={[t.colOrder, t.colCustomer, t.colStaff, t.colOld, t.colNew, t.colDiff, t.colDiscount, t.colValid, '']}>
+          <Bulk ids={pg.price.rows.map((r) => String(r.id))} locale={locale} actions={decide('quote')}>
+          <Table head={[<SelectAll key="all" />, t.colOrder, t.colCustomer, t.colStaff, t.colOld, t.colNew, t.colDiff, t.colDiscount, t.colValid, '']}>
             {pg.price.rows.map((r) => {
               const now = Number(r.listTotal ?? r.total);
               return (
                 <tr key={r.id}>
+                  <td className="w-10"><RowCheck id={String(r.id)} label={r.orderNo} /></td>
                   {orderCell(r)}
                   {customerCell(r)}
                   <td className="text-body">{r.staffName ?? '—'}</td>
@@ -119,6 +134,7 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
               );
             })}
           </Table>
+          </Bulk>
         )}
         {pager('price')}
       </Card>
@@ -128,9 +144,14 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
       <div id="expense" className="mt-6 scroll-mt-24">
       <Card title={head(t.sections.expense, expenses.length)} pad={false}>
         {!expenses.length ? <div className="p-5 pt-0 sm:p-6 sm:pt-0">{find ? <EmptyState title={sd.search.none} icon="search" /> : <EmptyState title={f.approvals.empty} icon="check" />}</div> : (
-          <Table head={[f.approvals.colNo, f.approvals.colCategory, f.approvals.colDescription, f.approvals.colAmount, f.approvals.colUsd, f.approvals.colBy, '']}>
+          <Bulk ids={pg.expense.rows.map((e) => e.id)} locale={locale} actions={[
+            { key: 'approve', label: b.approve, icon: 'check', action: entryBulkAction, extra: { cmd: 'approve' } },
+            { key: 'reject', label: b.reject, icon: 'close', action: entryBulkAction, extra: { cmd: 'reject' }, danger: true },
+          ]}>
+          <Table head={[<SelectAll key="all" />, f.approvals.colNo, f.approvals.colCategory, f.approvals.colDescription, f.approvals.colAmount, f.approvals.colUsd, f.approvals.colBy, '', '']}>
             {pg.expense.rows.map((e) => (
               <tr key={e.id}>
+                <td className="w-10"><RowCheck id={e.id} label={e.entryNo} /></td>
                 <td className="whitespace-nowrap">
                   <Link href={`/${locale}/staff/finance/entries/${e.id}`} className="text-ink hover:text-primary"><bdi dir="ltr">{e.entryNo}</bdi></Link>
                   <span className="block text-xs text-muted">{fmtDate(e.day, locale)}</span>
@@ -144,9 +165,11 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
                 <td className="text-ink"><Money amount={e.amountUsd} currency="USD" /></td>
                 <td className="text-body">{e.creator ?? '—'}</td>
                 <td><ExpenseDecisionForm locale={locale} id={e.id} /></td>
+                <td className="w-12"><RowActions locale={locale} view={`/${locale}/staff/finance/entries/${e.id}`} /></td>
               </tr>
             ))}
           </Table>
+          </Bulk>
         )}
         {pager('expense')}
       </Card>
@@ -156,9 +179,11 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
       <div id="credit" className="mt-6 scroll-mt-24">
       <Card title={head(t.sections.credit, credit.length)} pad={false}>
         {!credit.length ? <div className="p-5 pt-0 sm:p-6 sm:pt-0">{find ? <EmptyState title={sd.search.none} icon="search" /> : <EmptyState title={t.emptyCredit} icon="check" />}</div> : (
-          <Table head={[t.colOrder, t.colCustomer, t.colStaff, t.colQuote, t.colDays, t.colReason, '']}>
+          <Bulk ids={pg.credit.rows.map((r) => r.id)} locale={locale} actions={decide('credit')}>
+          <Table head={[<SelectAll key="all" />, t.colOrder, t.colCustomer, t.colStaff, t.colQuote, t.colDays, t.colReason, '']}>
             {pg.credit.rows.map((r) => (
               <tr key={r.id}>
+                <td className="w-10"><RowCheck id={r.id} label={r.orderNo} /></td>
                 {orderCell(r)}
                 {customerCell(r)}
                 <td className="text-body">{r.staffName ?? '—'}<span className="block text-xs text-muted">{fmtDate(r.createdAt, locale)}</span></td>
@@ -169,6 +194,7 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
               </tr>
             ))}
           </Table>
+          </Bulk>
         )}
         {pager('credit')}
       </Card>

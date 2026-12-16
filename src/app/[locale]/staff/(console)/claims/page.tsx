@@ -3,6 +3,7 @@ import { fill } from '@/lib/i18n';
 import { lastPage, PAGE_SIZE, pageHref, pageNo } from '@/lib/paging';
 import { searchQ } from '@/lib/search';
 import { ClaimList } from '@/modules/claims/components';
+import { claimBulkReviewAction } from '@/modules/claims/staff-actions';
 import { dict } from '@/modules/claims/i18n';
 import { claimsRepo } from '@/modules/claims/repo';
 import { CLAIM_STATUSES } from '@/modules/claims/schema';
@@ -52,7 +53,8 @@ export default async function StaffClaimsPage({ params, searchParams }: { params
       </div>
       <Card>
         <SearchBox action={base} q={q} placeholder={s.search} clearLabel={sd.search.clear} keep={{ status }} className="mb-5" />
-        {rows.length ? <ClaimList rows={rows} t={t} locale={locale} base={base} staff /> : q ? <EmptyState icon="search" title={sd.search.none} sub={sd.search.noneSub} /> : <EmptyState icon="warning" title={t.empty} />}
+        {rows.length ? <ClaimList rows={rows} t={t} locale={locale} base={base} staff
+          bulk={[{ key: 'review', label: t.status.under_review, icon: 'eye', action: claimBulkReviewAction }]} /> : q ? <EmptyState icon="search" title={sd.search.none} sub={sd.search.noneSub} /> : <EmptyState icon="warning" title={t.empty} />}
         <p className="mt-4 text-xs text-muted">{fill(s.count, { n: total })}</p>
         <div className="-mx-5 mt-5 -mb-5 sm:-mx-6 sm:-mb-6"><Pager d={sd} page={page} total={total} size={PAGE_SIZE} href={pageLink} /></div>
       </Card>

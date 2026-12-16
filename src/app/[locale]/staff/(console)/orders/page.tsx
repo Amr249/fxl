@@ -1,4 +1,5 @@
 import Link from '@/ui/link';
+import type { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { fmtDate } from '@/lib/format';
 import { searchQ } from '@/lib/search';
@@ -12,6 +13,10 @@ import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import { Pager } from '@/modules/staff/ui';
 import { Badge, ButtonLink, Card, EmptyState, LiveFilter, PageHead, SearchInput, Select, StatusBadge, TabLinks } from '@/ui';
+import { Bulk, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
+import { orderBulkMoveAction } from '@/modules/quotes/actions';
+import { ORDER_STATUSES } from '@/modules/orders/machine';
+import { bulkText } from '@/modules/staff/bulk-i18n';
 
 const TYPES = ['shipping', 'customs', 'purchase', 'transport'] as const;
 const PER_PAGE = 20;
@@ -47,6 +52,14 @@ export default async function StaffOrdersPage({ params, searchParams }: { params
   };
   const st = g.orders.status as Record<string, string>;
   const typeLabel = (k: string) => (g.orders.tabs as Record<string, string>)[k] ?? k;
+  const b = bulkText(locale);
+  // moving orders is for sales and operations (the order page's own move form checks the same roles)
+  const canMove = ['admin', 'support', 'ops'].includes(me.role);
+  const table = (children: ReactNode) => (canMove
+    ? <Bulk ids={rows.map((r) => r.id)} locale={locale} actions={[
+        { key: 'move', label: b.status, action: orderBulkMoveAction, field: { name: 'to', placeholder: b.pickStatus, options: ORDER_STATUSES.filter((x) => x !== 'draft').map((x) => ({ value: x, label: st[x] ?? x })) } },
+      ]}>{children}</Bulk>
+    : children);
 
   return (
     <>
@@ -71,26 +84,29 @@ export default async function StaffOrdersPage({ params, searchParams }: { params
           {!rows.length ? <EmptyState title={q || type || source ? staffDict(locale).search.none : t.empty} icon={q ? 'search' : undefined} /> : (
             <>
               <div className="hidden overflow-x-auto md:block">
+                {table(
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-line text-xs text-muted">
+                      {canMove && <th className="w-10 px-3 py-3 text-start"><SelectAll /></th>}
                       {[t.colOrder, t.colCustomer, t.colType, t.colRoute, t.colStatus, t.colUpdated, ''].map((h, i) => <th key={i} className="whitespace-nowrap px-3 py-3 text-start font-normal">{h}</th>)}
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.id} className="border-b border-line last:border-0 hover:bg-bg/60">
+                        {canMove && <td className="w-10 px-3 py-3.5"><RowCheck id={r.id} label={r.orderNo} /></td>}
                         <td className="whitespace-nowrap px-3 py-3.5"><Link href={`${base}/${r.id}`} className="text-ink hover:text-primary"><bdi dir="ltr">{r.orderNo}</bdi></Link></td>
                         <td className="px-3 py-3.5"><span className="text-ink">{r.customerName}</span><span className="block text-xs text-muted"><bdi dir="ltr">{r.accountCode}</bdi>{r.company ? ` · ${r.company}` : ''}</span></td>
                         <td className="px-3 py-3.5 text-body">{typeLabel(r.type)}{r.byStaff && <> <Badge tone="primary">{e.staffMark}</Badge></>}</td>
                         <td className="px-3 py-3.5 text-sm">{r.destAr || r.destEn ? <Route r={r} locale={locale} /> : '—'}</td>
                         <td className="px-3 py-3.5"><StatusBadge status={r.status} label={st[r.status] ?? r.status} /></td>
                         <td className="whitespace-nowrap px-3 py-3.5 text-body">{fmtDate(r.updatedAt, locale, true)}</td>
-                        <td className="px-3 py-3.5 text-end"><Link href={`${base}/${r.id}`} className="text-primary hover:underline">{t.open}</Link></td>
+                        <td className="w-12 px-3 py-3.5"><RowActions locale={locale} view={`${base}/${r.id}`} /></td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table>)}
               </div>
               <ul className="flex flex-col gap-2 md:hidden">
                 {rows.map((r) => (

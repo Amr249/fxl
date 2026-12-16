@@ -3,14 +3,19 @@ import { redirect } from 'next/navigation';
 import { cityName } from '@/lib/format';
 import { lastPage, PAGE_SIZE, pageHref, pageNo } from '@/lib/paging';
 import { containersDict } from '@/modules/containers/i18n';
-import { containersRepo } from '@/modules/containers/repo';
+import { containersRepo, containerToday } from '@/modules/containers/repo';
 import { CONTAINER_FILTERS, type ContainerFilter } from '@/modules/containers/rules';
 import { ContainerBadges, fmtDay, SpaceLeft } from '@/modules/containers/ui';
 import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff, runsOps } from '@/modules/staff/session';
 import { Pager } from '@/modules/staff/ui';
 import { searchQ } from '@/lib/search';
-import { ButtonLink, Card, EmptyState, Frame, Icon, LiveFilter, PageHead, SearchInput, Select, Stat, Table } from '@/ui';
+import { Badge, ButtonLink, Card, EmptyState, Frame, Icon, LiveFilter, PageHead, SearchInput, Select, Stat, Table } from '@/ui';
+import { Bulk, InlineSelect, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
+import { containerBulkAction } from '@/modules/containers/actions';
+import { CONTAINER_STAGES, isLate } from '@/modules/containers/rules';
+import { stageLabels } from '@/modules/shipments/statuses';
+import { bulkText } from '@/modules/staff/bulk-i18n';
 
 const SIZE = PAGE_SIZE;
 
@@ -27,6 +32,12 @@ export default async function StaffContainersPage({ params, searchParams }: { pa
   const base = `/${locale}/staff/containers`;
   const href = pageHref(base, { status: filter !== 'all' && filter, q });
   if (!rows.length && total > 0 && page > 1) redirect(href(lastPage(total, SIZE)));
+  // operations and management move and delete containers; the accountant only views
+  const ops = runsOps(me.role);
+  const b = bulkText(locale);
+  const stages = await stageLabels(locale);
+  const today = containerToday();
+  const stageOptions = CONTAINER_STAGES.map((x) => ({ value: x, label: stages[x] ?? x }));
 
   type Row = (typeof rows)[number];
   const number = (r: Row) => <Link href={`${base}/${r.id}`} className="text-ink hover:text-primary"><bdi dir="ltr">{r.number}</bdi></Link>;
@@ -71,19 +82,37 @@ export default async function StaffContainersPage({ params, searchParams }: { pa
                 </li>
               ))}
             </ul>
-            <Table className="hidden md:block" head={[d.number, d.left, d.route, d.prepDeadline, d.eta, d.shipments, d.status]}>
+            <div className="hidden md:block">
+            <Bulk ids={ops ? rows.map((r) => r.id) : []} locale={locale} actions={[
+              { key: 'stage', label: b.stage, action: containerBulkAction, field: { name: 'stage', placeholder: b.pickStage, options: stageOptions } },
+              { key: 'delete', label: b.del, icon: 'trash', action: containerBulkAction, extra: { cmd: 'delete' }, danger: true, confirm: b.confirmDelete },
+            ]}>
+            <Table head={[...(ops ? [<SelectAll key="all" />] : []), d.number, d.left, d.route, d.prepDeadline, d.eta, d.shipments, d.status, '']}>
               {rows.map((r) => (
                 <tr key={r.id}>
+                  {ops && <td className="w-10"><RowCheck id={r.id} label={r.number} /></td>}
                   <td className="whitespace-nowrap">{number(r)}<span className="block text-xs text-muted">{d.types[r.type] ?? r.type}{r.carrier && <> · <bdi>{r.carrier}</bdi></>}</span></td>
                   <td><SpaceLeft d={d} type={r.type} loadedCbm={r.loadedCbm} unmeasured={r.unmeasured} /></td>
                   <td>{route(r)}</td>
                   <td className="whitespace-nowrap">{fmtDay(r.prepDeadlineOn, locale)}</td>
                   <td className="whitespace-nowrap">{fmtDay(r.etaOn, locale)}</td>
                   <td><bdi dir="ltr">{r.shipments}</bdi></td>
-                  <td><ContainerBadges d={d} locale={locale} c={r} /></td>
+                  <td>
+                    {ops ? (
+                      <span className="flex flex-wrap items-center gap-2">
+                        <InlineSelect action={containerBulkAction} id={r.id} name="stage" value={r.status} locale={locale} label={d.stage}
+                          options={stageOptions.some((o) => o.value === r.status) ? stageOptions : [{ value: r.status, label: stages[r.status] ?? r.status }, ...stageOptions]} />
+                        {isLate(r, today) && <Badge tone="accent">{d.late}</Badge>}
+                      </span>
+                    ) : <ContainerBadges d={d} locale={locale} c={r} />}
+                  </td>
+                  <td className="w-24"><RowActions locale={locale} view={`${base}/${r.id}`}
+                    del={ops ? { action: containerBulkAction, id: r.id, extra: { cmd: 'delete' }, confirm: d.delete + '?' } : undefined} /></td>
                 </tr>
               ))}
             </Table>
+            </Bulk>
+            </div>
             <Pager d={sd} page={page} total={total} size={SIZE} href={href} />
           </>
         ) : <div className="p-5 sm:p-6">{q ? <EmptyState title={sd.search.none} icon="search" /> : <EmptyState title={d.empty} icon="container" />}</div>}

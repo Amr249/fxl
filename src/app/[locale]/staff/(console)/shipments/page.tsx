@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import { searchQ } from '@/lib/search';
 import { ShipmentList } from '@/modules/shipments/components';
+import { shipmentBulkStageAction } from '@/modules/shipments/actions';
+import { bulkText } from '@/modules/staff/bulk-i18n';
 import { dict } from '@/modules/shipments/i18n';
 import { shipmentsRepo } from '@/modules/shipments/repo';
 import { SHIPMENT_STAGES } from '@/modules/shipments/stages';
@@ -31,6 +33,7 @@ export default async function StaffShipmentsPage({ params, searchParams }: { par
     `${base}?${new URLSearchParams(Object.entries({ stage, q, source, ...p }).filter(([k, v]) => v !== undefined && v !== '' && !(k === 'page' && String(v) === '1')).map(([k, v]) => [k, String(v)])).toString()}`;
   // a page past the end (the list shrank, or a typed number) goes to the last page
   if (!rows.length && total > 0 && page > 1) redirect(href({ page: Math.ceil(total / PER_PAGE) }));
+  const b = bulkText(locale);
   const n = (k?: string) => counts.filter((c) => !k || c.stage === k).reduce((a, c) => a + c.n, 0);
 
   return (
@@ -56,7 +59,9 @@ export default async function StaffShipmentsPage({ params, searchParams }: { par
               <option value="staff">{e.sourceStaff}</option>
             </Select>
           </LiveFilter>
-          <ShipmentList rows={rows} locale={locale} base={base} staff noMatch={q || source ? staffDict(locale).search.none : undefined} />
+          <ShipmentList rows={rows} locale={locale} base={base} staff
+            kit={runsOps(me.role) ? { action: shipmentBulkStageAction, stages: SHIPMENT_STAGES.map((k) => ({ value: k, label: names[k] ?? k })), label: b.stage, placeholder: b.pickStage } : undefined}
+            noMatch={q || source ? staffDict(locale).search.none : undefined} />
         </Card>
         {total > PER_PAGE && <Card pad={false}><Pager d={staffDict(locale)} page={page} total={total} size={PER_PAGE} href={(p) => href({ page: p })} /></Card>}
       </div>

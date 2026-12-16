@@ -4,7 +4,7 @@ import { hashPassword, verifyPassword } from '@/lib/password';
 import { guessE164, toE164 } from '@/lib/phone';
 import { err, ok, type Result } from '@/lib/result';
 import type { ChannelName } from '@/modules/auth/channels';
-import { checkOtp, issueOtp, otpTicket, type OtpCtx } from '@/modules/auth/otp';
+import { checkOtp, devCodeFor, issueOtp, otpTicket, type OtpCtx } from '@/modules/auth/otp';
 import { parseIdentifier } from '@/modules/auth/service';
 import { audit } from '@/modules/notify';
 import { staffRepo } from './repo';
@@ -174,4 +174,43 @@ export async function setStaffSales(actor: Staff, id: string, input: { teamLead?
     await audit(tx, { actorType: 'staff', actorId: actor.id, action: 'staff.sales', entity: 'staff', entityId: id, diff: { from: { teamLead: u.teamLead, commissionRate: u.commissionRate }, to: v } });
   });
   return ok(null);
+}
+
+// ---------------------------------------------------------------- own email / mobile (a code to the new value; applied only when it matches)
+
+type StaffContact = { field: 'email' | 'phone'; value: string; staffId: string };
+
+/** Sends a code to the new email (by email) or the new mobile (by WhatsApp). Nothing changes until the code is typed back. */
+export async function startStaffContactCode(st: Staff, field: 'email' | 'phone', raw: string, ctx: OtpCtx):
+  Promise<Result<{ ticket: string; sentTo: string; devCode?: string }>> {
+  const v = raw.trim();
+  const value = field === 'email' ? (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v.toLowerCase() : null) : normalisePhone(v);
+  if (!value) return err(field, undefined, 'value');
+  if (value === (field === 'email' ? st.email : st.phone)) return err('same', undefined, 'value');
+  const taken = await staffRepo.emailOrPhoneTaken(field === 'email' ? value : null, field === 'phone' ? value : null, st.id);
+  if (taken.length) return err('taken', undefined, 'value');
+  const channel = field === 'email' ? 'email' : 'whatsapp';
+  const payload: StaffContact = { field, value, staffId: st.id };
+  const r = await issueOtp({ identifier: `staff-verify:${value}`, destination: value, channel, purpose: 'verify', staffId: st.id, payload, ctx });
+  if (!r.ok) return r;
+  return ok({ ticket: r.value.ticket, sentTo: value, devCode: devCodeFor(channel, value) });
+}
+
+export async function confirmStaffContactCode(st: Staff, ticket: string, code: string): Promise<Result<{ changed: boolean }>> {
+  const t = await otpTicket(ticket);
+  if (!t || t.purpose !== 'verify' || t.staffId !== st.id) return err('noTicket');
+  const r = await checkOtp(ticket, code, ['verify']);
+  if (!r.ok) return r;
+  const p = r.value.payload as StaffContact;
+  if (!p || p.staffId !== st.id) return err('noTicket');
+  const before = p.field === 'email' ? st.email : st.phone;
+  if (p.value === before) return ok({ changed: false });
+  const taken = await staffRepo.emailOrPhoneTaken(p.field === 'email' ? p.value : null, p.field === 'phone' ? p.value : null, st.id);
+  if (taken.length) return err('taken');
+  const db = await getDb();
+  await db.transaction(async (tx) => {
+    await staffRepo.update(tx, st.id, { [p.field]: p.value });
+    await audit(tx, { actorType: 'staff', actorId: st.id, action: `staff.own_${p.field}`, entity: 'staff', entityId: st.id, diff: { from: before, to: p.value } });
+  });
+  return ok({ changed: true });
 }

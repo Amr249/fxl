@@ -1,3 +1,4 @@
+import { RowActions } from '@/ui/table-kit';
 import Link from '@/ui/link';
 import { redirect } from 'next/navigation';
 import { lastPage, pageHref, pageNo, PAGE_SIZE } from '@/lib/paging';
@@ -47,7 +48,7 @@ export default async function JournalPage({ params, searchParams }: { params: Pr
           <button className="h-10 rounded-xs bg-bg px-4 text-sm text-primary hover:bg-tint">{t.show}</button>
         </form>
         {rows.length ? (
-          <Table head={[t.col.date, t.col.entryNo, t.col.source, t.col.memo, t.col.amountUsd]}>
+          <Table head={[t.col.date, t.col.entryNo, t.col.source, t.col.memo, t.col.amountUsd, '']}>
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="whitespace-nowrap">{fmtDate(r.day, locale)}</td>
@@ -55,6 +56,7 @@ export default async function JournalPage({ params, searchParams }: { params: Pr
                 <td><Badge tone={r.source === 'reversal' ? 'accent' : r.source === 'manual' ? 'primary' : 'muted'}>{t.source[r.source] ?? r.source}</Badge></td>
                 <td className="max-w-md"><span dir="auto">{r.memo}</span></td>
                 <td><Money amount={r.total} currency="USD" /></td>
+                <td className="w-12"><RowActions locale={locale} view={`${base}/${r.id}`} /></td>
               </tr>
             ))}
           </Table>
