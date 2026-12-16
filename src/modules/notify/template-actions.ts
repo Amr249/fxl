@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import { templatesDict } from './admin-i18n';
 import { BODY_MAX, TITLE_MAX, customerEvents, defaultTemplate, placeholders, unknownPlaceholders } from './custom';
@@ -18,7 +18,7 @@ const clean = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.repla
  * A title or body left empty, or equal to the built-in one, is not stored, so the built-in wording keeps applying.
  */
 export async function saveTemplateAction(_: TemplateState, fd: FormData): Promise<TemplateState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const me = await requireStaff(locale, ['admin']);
   const t = templatesDict(locale);
   const event = String(fd.get('event') ?? '');

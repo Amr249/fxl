@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState, type Comp
 import { useFormStatus } from 'react-dom';
 import Link from '@/ui/link';
 import { usePathname } from 'next/navigation';
+import { LANG_NAMES, LOCALES, type Locale } from '@/lib/i18n';
 import { Button } from './index';
 import { toast } from './toast';
 
@@ -22,7 +23,7 @@ export function useFormAction<S>(fn: (s: Awaited<S>, fd: FormData) => Promise<S>
     const s = (state !== r.from ? state : null) as { ok?: unknown; error?: unknown; fieldErrors?: object; fields?: object; field?: unknown; missing?: unknown[] } | null;
     const text = (v: unknown) => (typeof v === 'string' && v ? v : undefined);
     const invalid = !!s && !s.ok && (!!s.field || !!s.missing?.length || Object.keys(s.fieldErrors ?? {}).length > 0 || Object.keys(s.fields ?? {}).length > 0);
-    if (s && (text(s.error) || invalid)) toast('error', text(s.error) ?? (window.location.pathname.startsWith('/en') ? 'Check the highlighted fields.' : 'راجع الحقول المحدّدة.'));
+    if (s && (text(s.error) || invalid)) toast('error', text(s.error) ?? ({ en: 'Check the highlighted fields.', zh: '请检查标出的内容。' } as Record<string, string>)[window.location.pathname.slice(1, 3)] ?? 'راجع الحقول المحدّدة.');
     else if (s && text(s.ok)) toast('success', text(s.ok));
     else if (!r.quiet) toast('success');
   }, [pending, state]);
@@ -117,10 +118,15 @@ export function OtpInput({ name = 'code', autoSubmit = true }: { name?: string; 
 }
 
 /** Same page in the other language. */
-export function LangLink({ locale, label, className }: { locale: string; label: string; className?: string }) {
+export function LangLink({ locale, locales = LOCALES, className }: { locale: string; label?: string; locales?: readonly Locale[]; className?: string }) {
   const path = usePathname();
-  const other = locale === 'en' ? 'ar' : 'en';
-  return <Link href={path.replace(/^\/(ar|en)/, `/${other}`)} className={className}>{label}</Link>;
+  return (
+    <span className="flex items-center gap-3">
+      {locales.filter((l) => l !== locale).map((l) => (
+        <Link key={l} lang={l} href={path.replace(/^\/(ar|en|zh)(?=\/|$)/, `/${l}`)} className={className}>{LANG_NAMES[l]}</Link>
+      ))}
+    </span>
+  );
 }
 
 /** Seconds left until `from + seconds`, ticking. */

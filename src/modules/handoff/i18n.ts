@@ -24,5 +24,16 @@ const en: typeof ar = {
   },
 };
 
-export const handoffDict = (locale: string) => (locale === 'en' ? en : ar);
+const zh: typeof en = {
+  label: '运营', title: '移交运营部', dept: '部门', depts: { shipping: '运输部', purchasing: '采购部' },
+  assignee: '运营人员', anyone: '部门内任意人员', note: '备注', optional: '选填',
+  send: '移交', update: '更新移交', saved: '已移交。', at: '移交日期', by: '移交人',
+  inbox: '移交给您的订单', inboxEmpty: '暂无移交的订单',
+  errors: {
+    invalid: '请检查信息后重试。', notFound: '未找到该订单。', state: '该订单当前状态下无法移交。',
+    assignee: '请选择一名在职的运营人员。', locked: '仅移交该订单的员工或管理层可以修改。', generic: '保存失败，请重试。',
+  },
+};
+
+export const handoffDict = (locale: string) => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
 export type HandoffDict = typeof ar;

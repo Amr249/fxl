@@ -1,4 +1,4 @@
-import { fill, getDict } from '@/lib/i18n';
+import { fill, getDict, pick } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
 import { Alert, ButtonLink, Card, cx, Icon, Money, StatusBadge, Timeline, TextLink } from '@/ui';
 import { QuoteResponse } from './forms';
@@ -9,7 +9,7 @@ import { quoteState, unpackReason } from './service';
 /** Validity dates are end-of-day in Saudi time, so they are always shown in that timezone. */
 export function fmtValid(d: Date | null | undefined, locale: string) {
   if (!d) return '—';
-  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Riyadh' }).format(d);
+  return new Intl.DateTimeFormat(locale !== 'ar' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Riyadh' }).format(d);
 }
 
 const STEPS = ['draft', 'awaiting_pricing', 'under_review', 'quote_ready', 'accepted', 'processing', 'completed'] as const;
@@ -71,7 +71,7 @@ export function StatusHistory({ rows, locale, staff }: { rows: HistoryRow[]; loc
   if (!rows.length) return <p className="text-sm text-muted">{t.noHistory}</p>;
   const st = g.orders.status as Record<string, string>;
   const actor = staff
-    ? ({ customer: locale === 'en' ? 'Customer' : 'العميل', staff: locale === 'en' ? 'FXL team' : 'فريق فليكس', system: g.orders.actor.system } as Record<string, string>)
+    ? ({ customer: pick(locale, 'العميل', 'Customer', '客户'), staff: pick(locale, 'فريق فليكس', 'FXL team', 'FXL 团队'), system: g.orders.actor.system } as Record<string, string>)
     : (g.orders.actor as Record<string, string>);
   const reasons = t.reasons as Record<string, string>;
   const noteOf = (h: HistoryRow) => {
@@ -93,7 +93,7 @@ export function StatusHistory({ rows, locale, staff }: { rows: HistoryRow[]; loc
 
 export function QuoteLines({ q, locale }: { q: QuoteWithLines; locale: string }) {
   const t = dict(locale);
-  const label = (l: QuoteWithLines['lines'][number]) => (locale === 'en' ? l.labelEn : l.labelAr);
+  const label = (l: QuoteWithLines['lines'][number]) => (locale !== 'ar' ? l.labelEn : l.labelAr);
   return (
     <div className="flex flex-col gap-4">
       {q.lines.length ? (

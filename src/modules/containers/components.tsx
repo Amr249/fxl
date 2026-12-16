@@ -17,7 +17,7 @@ type Card = {
 /** New container, or the card of an existing one. Loading ports are the Chinese ones, arrival ports the rest. */
 export function ContainerForm({ d, locale, ports, container, cancelHref }: { d: ContainersDict; locale: string; ports: Port[]; container?: Card; cancelHref?: string }) {
   const [state, action, pending] = useFormAction<ContainerState>(containerSaveAction, null);
-  const name = (p: Port) => (locale === 'en' ? p.nameEn : p.nameAr);
+  const name = (p: Port) => (locale !== 'ar' ? p.nameEn : p.nameAr);
   const c = container;
   const portSelect = (field: 'loadingPortId' | 'arrivalPortId', list: Port[]) => (
     <Select name={field} defaultValue={c?.[field] ?? ''}>

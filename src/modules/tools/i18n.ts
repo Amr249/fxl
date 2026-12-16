@@ -100,5 +100,56 @@ const en: typeof ar = {
   },
 };
 
-export const dict = (locale: string) => (locale === 'en' ? en : ar);
+const zh: typeof en = {
+  label: '工具',
+  calc: {
+    title: '运费计算器',
+    live: {
+      sub: '根据 FXL 现有船期的当前货柜价格。请选择航线和货柜数量。',
+      modeLabel: '运输方式', modes: { '20': ['20 尺货柜', '20GP'], '40': ['40 尺高柜', '40HQ'], lcl: ['海运拼箱', 'LCL'], air: ['空运', '按重量计费'] },
+      dest: '目的港', load: '起运港', anyLoad: '全部港口', containers: '货柜数量',
+      total: '现有船期费用', transit: '航程时间', days: '{n} 天', next: '最近船期',
+      sailings: '现有船期', carrier: '船公司', depart: '开船', arrive: '到港', price: '价格',
+      lines: { sea: '海运费', acd: 'ACD 费用（每票）', port: '港杂费', trucking: '拖车费' },
+      noPrice: '请联系我们获取价格', noPriceSub: '该航线暂无公开价格。请申请报价，我们将为您发送准确价格。',
+      note: '价格来自 FXL 船期表，船期在开船日期后关闭。不含目的国的清关费和关税。',
+    },
+    secRoute: '航线',
+    breakdown: '估价明细',
+    requestQuote: '申请准确报价',
+  },
+  track: {
+    title: '货物追踪',
+    sub: '空运请使用空运提单号，海运请使用货柜号或提单号，查看您的货物位置。',
+    air: '空运',
+    airSub: '空运提单号',
+    sea: '海运',
+    seaSub: '货柜号或提单号',
+    container: '货柜号',
+    bol: '提单号 (B/L)',
+    awb: '空运提单号 (AWB)',
+    awbHint: '11 位数字：前 3 位为航空公司代码，后 8 位为货运编号。可带或不带短横线。',
+    containerHint: '4 个字母加 7 位数字，标在货柜门和运输单据上。',
+    bolHint: '通常以船公司代码开头，如 MEDU、COSU 或 MAEU，后接货运编号。如您的货物为拼箱 (LCL)，请使用此号码。',
+    airline: '航空公司：{name}',
+    airlineUnknown: '航空公司前缀 {p} 不在我们的列表中，请核对号码。',
+    prefixes: '常见前缀',
+    submit: '追踪',
+    errAir: '空运提单号为 11 位数字，例如 176-12345675。',
+    errContainer: '货柜号为 4 个字母加 7 位数字，例如 MSCU1234566。',
+    errBol: '请按单据上显示的内容输入提单号（字母和数字）。',
+    warnAir: '请核对提单号最后一位，与校验位不符。我们仍已为您打开追踪页面。',
+    warnContainer: '请核对货柜号最后一位，与校验位不符。我们仍已为您打开追踪页面。',
+    copied: '已复制 {n}，请粘贴到刚打开的追踪页面。',
+    notCopied: '请在刚打开的追踪页面输入 {n}。',
+    steps: ['输入号码并点击“追踪”', '我们会复制号码并在新标签页打开追踪页面', '在该页面粘贴号码，即可查看最新状态'],
+    source: '追踪结果显示在独立的 track-trace 网站上，数据直接来自航空公司或船公司。',
+    mine: '我的在途货物',
+    mineSub: '您在 FXL 的货物可在此逐阶段跟踪，更新会通过 WhatsApp 发送给您。',
+    allShipments: '全部货物',
+    noActive: '目前没有在途货物。',
+  },
+};
+
+export const dict = (locale: string) => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
 export type ToolsDict = typeof ar;

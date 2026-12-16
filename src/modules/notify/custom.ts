@@ -19,7 +19,7 @@ export type NotifyCtx = {
 
 export const TITLE_MAX = 120;
 export const BODY_MAX = 600;
-const lang = (locale: string) => (locale === 'en' ? 'en' : 'ar');
+const lang = (locale: string) => (locale !== 'ar' ? 'en' : 'ar');
 export const tplKey = (event: string, locale: string) => `${event}|${lang(locale)}`;
 
 // An event whose sentence means the opposite for one `result` code: that case is its own entry, keyed "event:code",

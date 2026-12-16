@@ -8,12 +8,13 @@ import { audit } from '@/modules/notify';
 import { requireStaff } from '@/modules/staff/session';
 import { dict } from './i18n';
 import { SHIPMENT_STAGES } from './stages';
+import { asLocale } from '@/lib/i18n';
 
 // Owner settings for shipment statuses (see ./statuses.ts): stage names and custom statuses. Admin only.
 
 export type StatusState = { ok?: string; error?: string } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const name = z.string().trim().max(60);
 
 /** The stage names, Arabic and English, in one save. A name left empty or equal to the built-in one is not stored. */

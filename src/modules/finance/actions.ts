@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import type { Result } from '@/lib/result';
 import { requireStaff } from '@/modules/staff/session';
 import { dict, type ModDict } from './i18n';
@@ -17,7 +17,7 @@ import {
 export type FormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
 
 const ROLES = ['finance'] as ['finance'];
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const str = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === 'string' && v.trim() ? v.trim() : undefined; };
 const base = (locale: string) => `/${locale}/staff/finance`;
 

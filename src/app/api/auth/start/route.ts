@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { asLocale } from '@/lib/i18n';
 import { clientInfo } from '@/lib/request';
 import { signInSchema } from '@/modules/auth/schema';
 import { signInPassword } from '@/modules/auth/service';
@@ -9,7 +10,7 @@ import { startSession } from '@/modules/auth/session';
 // number or email filled in; an account with no password yet is offered a code there to set one.
 export async function POST(req: Request) {
   const fd = await req.formData().catch(() => null);
-  const locale = fd?.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd?.get('locale'));
   const identifier = String(fd?.get('identifier') ?? '').trim().slice(0, 120);
   const back = (code: string) => {
     const u = new URL(`/${locale}/sign-in`, req.url);

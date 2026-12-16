@@ -92,5 +92,5 @@ const en: typeof ar = {
   invoiceStatus: { unpaid: 'Unpaid', partially_paid: 'Partly paid', paid: 'Paid', void: 'Void' },
 };
 
-export const dict = (locale: string) => (locale === 'en' ? en : ar);
+export const dict = (locale: string) => (locale === 'ar' ? ar : en);
 export type StaffDict = typeof ar;

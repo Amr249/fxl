@@ -33,7 +33,7 @@ export default async function StaffStoreCategoriesPage({ params, searchParams }:
                 <td className="md:whitespace-nowrap">
                   <Link href={`${base}/${cat.id}`} className="text-[15px] text-ink after:absolute after:inset-0 hover:text-primary">{storeText(cat.name, locale)}</Link>
                 </td>
-                <td className="whitespace-nowrap text-body"><bdi>{[locale === 'en' ? cat.name.ar : cat.name.en, cat.name.zh].filter(Boolean).join(' · ') || '—'}</bdi></td>
+                <td className="whitespace-nowrap text-body"><bdi>{[locale !== 'ar' ? cat.name.ar : cat.name.en, cat.name.zh].filter(Boolean).join(' · ') || '—'}</bdi></td>
                 <td>
                   {/* above the row link: opens this category's products */}
                   {products > 0

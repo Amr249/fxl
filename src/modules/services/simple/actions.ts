@@ -9,8 +9,9 @@ import { dict as ordersDict } from '@/modules/orders/i18n';
 import { dict } from './i18n';
 import { carSchema, equipmentSchema, isSimpleType, sourcingSchema, visitSchema } from './schema';
 import { createSimpleOrder } from './service';
+import { asLocale } from '@/lib/i18n';
 
-const localeOf = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const localeOf = (fd: FormData) => asLocale(fd.get('locale'));
 const messages = (locale: string): Record<string, string> => ({ ...ordersDict(locale).errors, ...dict(locale).errors });
 /** Riyadh / Khartoum day, so "not in the past" matches the customer's calendar. */
 const today = () => new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10);

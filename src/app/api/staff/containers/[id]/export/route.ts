@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { containerCsv } from '@/modules/containers/data-file';
 import { containersRepo } from '@/modules/containers/repo';
 import { currentStaff } from '@/modules/staff/session';
+import { asLocale } from '@/lib/i18n';
 
 // The container's data file for Excel. Same readers as the container page: operations, management and the accountant.
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -11,7 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const c = /^[0-9a-f-]{36}$/i.test(id) ? await containersRepo.get(id) : null;
   if (!c) return NextResponse.json({ error: 'notFound' }, { status: 404 });
-  const locale = new URL(req.url).searchParams.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(new URL(req.url).searchParams.get('locale'));
   return new NextResponse(await containerCsv(c, await containersRepo.linked(id), locale), {
     headers: {
       'content-type': 'text/csv; charset=utf-8',

@@ -4,6 +4,7 @@
 // English), its two-letter code, or its dialing code (966, +966, 00966). The countries FXL serves come first.
 // Submits the ISO code in a hidden input, like the plain <select> it replaces.
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { intlTag } from '@/lib/i18n';
 import { WORLD_CODES, WORLD_DIAL, worldNames } from '@/lib/world';
 import { cx, Icon } from '@/ui';
 
@@ -26,8 +27,8 @@ export function CountryPicker({ name, locale, defaultValue = 'SA', className, se
 
   const all = useMemo(() => {
     const main = worldNames(locale);
-    const other = worldNames(locale === 'en' ? 'ar' : 'en');
-    const rest = WORLD_CODES.filter((c) => !FIRST.includes(c)).sort((a, b) => main[a].localeCompare(main[b], locale === 'en' ? 'en' : 'ar'));
+    const other = worldNames(locale !== 'ar' ? 'ar' : 'en');
+    const rest = WORLD_CODES.filter((c) => !FIRST.includes(c)).sort((a, b) => main[a].localeCompare(main[b], intlTag(locale)));
     return [...FIRST, ...rest].map((c) => ({ code: c, name: main[c], dial: WORLD_DIAL[c], key: `${fold(main[c])} ${fold(other[c])} ${c.toLowerCase()}` }));
   }, [locale]);
 

@@ -35,4 +35,4 @@ export type AccountRow = {
   id: string; code: string; nameAr: string; nameEn: string; type: string; parentId: string | null; isCash: boolean;
   currency: string | null; country: string | null; systemKey: string | null; active: boolean;
 };
-export const accountName = (a: { nameAr: string; nameEn: string }, locale: string) => (locale === 'en' ? a.nameEn : a.nameAr);
+export const accountName = (a: { nameAr: string; nameEn: string }, locale: string) => (locale !== 'ar' ? a.nameEn : a.nameAr);

@@ -56,5 +56,5 @@ const en: typeof ar = {
   },
 };
 
-export const templatesDict = (locale: string) => (locale === 'en' ? en : ar);
+export const templatesDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type TemplatesDict = typeof ar;

@@ -1,5 +1,5 @@
 import Link from '@/ui/link';
-import { getDict } from '@/lib/i18n';
+import { getDict, STAFF_LOCALES } from '@/lib/i18n';
 import { acdDict } from '@/modules/acd/i18n';
 import { acdOpenCount } from '@/modules/acd/repo';
 import { dict as assistantDict } from '@/modules/assistant/i18n';
@@ -55,7 +55,7 @@ export default async function StaffConsoleLayout({ children, params }: { childre
   // the accountant's pages (accountant and management): add a line here for a new one
   const finSide = admin || me.role === 'finance';
   const pendingExpenses = finSide ? await pendingExpenseCount() : 0;
-  const fl = (a: string, e: string) => (locale === 'en' ? e : a);
+  const fl = (a: string, e: string) => (locale !== 'ar' ? e : a);
   const financeItems: NavGroup['items'] = [
     { href: 'staff/accounts', label: fl('حسابات العملاء', 'Customer accounts'), icon: 'user' },
     { href: 'staff/debts', label: fl('الديون المستحقة', 'Overdue debts'), icon: 'warning' },
@@ -210,7 +210,7 @@ export default async function StaffConsoleLayout({ children, params }: { childre
         footer={<div className="flex flex-col gap-2">{settingsLink}<div className="flex items-center gap-2">{signOut}</div></div>}
       >
         <header className="sticky top-0 z-20 flex h-[72px] items-center justify-end gap-2 border-b border-line bg-white/90 px-4 backdrop-blur ps-16 sm:px-6 lg:ps-8 lg:pe-8">
-          <LangSwitch locale={locale} label={t.common.language} className="shrink-0" />
+          <LangSwitch locale={locale} locales={STAFF_LOCALES} className="shrink-0" />
           <StaffBell locale={locale} initial={unread} title={tasksDict(locale).bell.title} open={tasksDict(locale).bell.open} />
           {assistantTips && <AssistantButton locale={locale} />}
           <span className="flex min-w-0 items-center gap-3">

@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { requireCustomer } from '@/modules/auth/session';
 import { dict } from './i18n';
 import { documentsRepo, UPLOAD_KINDS } from './repo';
+import { asLocale } from '@/lib/i18n';
 
 export type DocState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
 
@@ -19,7 +20,7 @@ const schema = z.object({
 
 /** The files are already uploaded by FileUpload; this saves their type and optional order. */
 export async function saveDocumentsAction(_: DocState, fd: FormData): Promise<DocState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const c = await requireCustomer(locale);
   const t = dict(locale);
   const p = schema.safeParse({ files: fd.getAll('files').map(String), kind: fd.get('kind'), orderId: (fd.get('orderId') as string) || undefined });

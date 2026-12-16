@@ -17,7 +17,7 @@ const NONE: Quote = { options: [], lines: [], total: [], days: null };
  */
 export function SailingCalculator({ t, locale, feed, quoteHref }: { t: ToolsDict; locale: string; feed: PriceFeed; quoteHref: string }) {
   const c = t.calc.live;
-  const en = locale === 'en';
+  const en = locale !== 'ar';
   const form = useRef<HTMLFormElement>(null);
   const [v, setV] = useState({ mode: '20' as Mode, dest: (feed.sailings.find((s) => s.p20) ?? feed.sailings[0])?.dest ?? feed.dests[0] ?? '', load: '', n: 1 });
   const name = (code: string) => feed.ports[code]?.[en ? 'en' : 'ar'] ?? code;

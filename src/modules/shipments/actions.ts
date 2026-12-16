@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import { dict } from './i18n';
 import { riyadh, shipmentFields, toNewShipment } from './input';
@@ -12,7 +12,7 @@ import { SHIPMENT_STAGES } from './stages';
 
 export type ShipmentFormState = { ok?: string; error?: string; id?: number } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const str = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
 const fields = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([k, v]) => typeof v === 'string' && !k.startsWith('$')));
 

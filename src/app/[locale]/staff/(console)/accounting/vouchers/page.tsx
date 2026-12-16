@@ -68,8 +68,8 @@ export default async function VouchersPage({ params, searchParams }: { params: P
                 <td className="whitespace-nowrap">{fmtDate(v.day, locale)}</td>
                 <td><bdi dir="ltr">{v.voucherNo}</bdi></td>
                 <td><Badge tone={v.kind === 'receipt' ? 'primary' : 'warning'}>{v.kind === 'receipt' ? t.vouchers.receipt : t.vouchers.payment}</Badge></td>
-                <td>{locale === 'en' ? v.cashEn : v.cashAr}</td>
-                <td>{locale === 'en' ? v.counterEn : v.counterAr}</td>
+                <td>{locale !== 'ar' ? v.cashEn : v.cashAr}</td>
+                <td>{locale !== 'ar' ? v.counterEn : v.counterAr}</td>
                 <td className="max-w-xs"><span dir="auto">{v.party ?? v.description}</span></td>
                 <td><Money amount={v.amount} currency={v.currency} /></td>
                 <td><Money amount={v.amountUsd} currency="USD" className="text-body" /></td>

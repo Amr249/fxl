@@ -34,7 +34,7 @@ export default async function FinanceTransfersPage({ params, searchParams }: { p
   // a page past the end (the list shrank, or a typed number) goes to the last page
   if (!rows.length && total > 0 && page > 1) redirect(href(lastPage(total)));
   const today = ksaDay();
-  const acc = (code: string, ar: string, en: string) => <><bdi dir="ltr">{code}</bdi> · {locale === 'en' ? en : ar}</>;
+  const acc = (code: string, ar: string, en: string) => <><bdi dir="ltr">{code}</bdi> · {locale === 'ar' ? ar : en}</>;
 
   return (
     <>

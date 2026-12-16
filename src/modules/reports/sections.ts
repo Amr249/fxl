@@ -10,11 +10,11 @@ export type Section = { key: string; title: string; cols: { label: string; type:
 export type Headline = { key: string; label: string; usd: number; amount?: Amount; note?: string };
 
 const weekday = (day: string, locale: string) =>
-  new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+  new Intl.DateTimeFormat(locale !== 'ar' ? 'en-GB' : 'ar', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
 /** "الخميس، 10 ديسمبر 2026", "6 ديسمبر 2026 – 12 ديسمبر 2026", "ديسمبر 2026" or "2026". */
 export function periodLabel(r: Pick<FinanceReport, 'kind' | 'from' | 'to'>, locale: string) {
-  if (r.kind === 'daily') return `${weekday(r.from, locale)}${locale === 'en' ? ', ' : '، '}${fmtDate(r.from, locale)}`;
+  if (r.kind === 'daily') return `${weekday(r.from, locale)}${locale !== 'ar' ? ', ' : '، '}${fmtDate(r.from, locale)}`;
   if (r.kind === 'weekly') return `${fmtDate(r.from, locale)} – ${fmtDate(r.to, locale)}`;
   if (r.kind === 'monthly') return monthLabel(r.from.slice(0, 7), locale);
   return r.from.slice(0, 4);
@@ -54,7 +54,7 @@ export function currencyNote(a: Amount | undefined, locale: string) {
 export function reportSections(r: FinanceReport, locale: string): Section[] {
   const d = dict(locale);
   const t = r.totals;
-  const en = locale === 'en';
+  const en = locale !== 'ar';
   const name = (c: { nameAr: string; nameEn: string } | null) => (c && (en ? c.nameEn : c.nameAr)) || d.noCategory;
   const usdOr = (v: number | null): Cell => v ?? d.notConverted;
   const text = (label: string) => ({ label, type: 'text' as const });

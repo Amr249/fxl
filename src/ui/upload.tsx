@@ -5,8 +5,9 @@ import { cx, Icon } from './index';
 import { toast } from './toast';
 
 const TXT = {
-  ar: { pick: 'اختر ملفات أو اسحبها هنا', hint: 'PDF، صور، Excel أو Word — حتى 15 ميجابايت للملف', uploading: 'جارٍ الرفع…', remove: 'حذف', size: 'الملف أكبر من 15 ميجابايت', type: 'نوع الملف غير مدعوم', save: 'تعذّر رفع الملف، حاول مرة أخرى', auth: 'انتهت الجلسة، سجّل الدخول من جديد', uploaded: 'تم رفع الملف.' },
-  en: { pick: 'Choose files or drop them here', hint: 'PDF, images, Excel or Word — up to 15 MB each', uploading: 'Uploading…', remove: 'Remove', size: 'The file is larger than 15 MB', type: 'This file type is not supported', save: 'Upload failed, try again', auth: 'Your session ended, sign in again', uploaded: 'File uploaded.' },
+  ar: { pick: 'اختر ملفات أو اسحبها هنا', hint: 'PDF، صور، Excel أو Word — حتى 15 ميجابايت للملف', uploading: 'جارٍ الرفع…', remove: 'حذف', size: 'الملف أكبر من 15 ميجابايت', type: 'نوع الملف غير مدعوم', save: 'تعذّر رفع الملف، حاول مرة أخرى', auth: 'انتهت الجلسة، سجّل الدخول من جديد', uploaded: 'تم رفع الملف.', download: 'تحميل' },
+  en: { pick: 'Choose files or drop them here', hint: 'PDF, images, Excel or Word — up to 15 MB each', uploading: 'Uploading…', remove: 'Remove', size: 'The file is larger than 15 MB', type: 'This file type is not supported', save: 'Upload failed, try again', auth: 'Your session ended, sign in again', uploaded: 'File uploaded.', download: 'Download' },
+  zh: { pick: '选择文件或拖到这里', hint: 'PDF、图片、Excel 或 Word，每个文件不超过 15 MB', uploading: '正在上传…', remove: '删除', size: '文件超过 15 MB', type: '不支持此文件类型', save: '上传失败，请重试', auth: '登录已过期，请重新登录', uploaded: '文件已上传。', download: '下载' },
 };
 
 export type Uploaded = { id: string; name: string; size: number; mime: string };
@@ -19,7 +20,7 @@ export function FileUpload({ name, kind = 'other', orderId, customerId, internal
   name: string; kind?: string; orderId?: string; customerId?: string; internal?: boolean; multiple?: boolean; locale: string;
   accept?: string; initial?: Uploaded[]; onChange?: (files: Uploaded[]) => void; compact?: boolean;
 }) {
-  const t = locale === 'en' ? TXT.en : TXT.ar;
+  const t = locale === 'zh' ? TXT.zh : locale !== 'ar' ? TXT.en : TXT.ar;
   const [files, setFiles] = useState<Uploaded[]>(initial);
   const [busy, setBusy] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +103,7 @@ export function FileList({ files, locale, empty }: { files: { id: string; name: 
           <a href={`/api/files/${f.id}`} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate text-sm text-ink hover:text-primary"><bdi>{f.name}</bdi></a>
           {f.kindLabel && <span className="hidden rounded-xs bg-white px-2 py-0.5 text-xs text-body sm:inline">{f.kindLabel}</span>}
           <span className="text-xs text-muted" dir="ltr">{(f.size / 1024 / 1024).toFixed(1)} MB</span>
-          <a href={`/api/files/${f.id}?download=1`} aria-label={locale === 'en' ? 'Download' : 'تحميل'} className="grid size-8 place-items-center rounded-xs text-primary hover:bg-white"><Icon name="download" size={16} /></a>
+          <a href={`/api/files/${f.id}?download=1`} aria-label={(TXT[locale as keyof typeof TXT] ?? TXT.en).download} className="grid size-8 place-items-center rounded-xs text-primary hover:bg-white"><Icon name="download" size={16} /></a>
         </li>
       ))}
     </ul>

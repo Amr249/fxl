@@ -9,9 +9,10 @@ import { supportRepo, ticketOwnerScope } from './repo';
 import { TICKET_STATUSES, staffReplySchema, type TicketStatus } from './schema';
 import { staffAssignToMe, staffReply, staffSetStatus } from './service';
 import type { TicketFormState } from './actions';
+import { asLocale } from '@/lib/i18n';
 
 const ROLES = ['support', 'ops'] as const;
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Every action re-checks it: a sales employee acts only on tickets of their own customers. */
 const allowed = (st: { id: string; role: string }, ticketId: string) => UUID.test(ticketId) && supportRepo.staffCan(ticketId, ticketOwnerScope(st));

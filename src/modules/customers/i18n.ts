@@ -70,5 +70,41 @@ const en: typeof ar = {
   },
 };
 
-export const dict = (locale: string) => (locale === 'en' ? en : ar);
+const zh: typeof en = {
+  account: {
+    label: '账户', title: '我的账户', sub: '您的资料、联系方式、地址及已登录的设备。',
+    profile: '个人资料', profileSub: '姓名和公司名称将显示在报价单和发票上。',
+    notify: '通知', notifySub: '我们会通过您选择的渠道发送订单、货物和发票的更新。门户内通知始终开启。',
+    notifyWa: 'WhatsApp 通知', notifyWaHint: '手机即时接收更新。', notifyEmail: '邮件通知', notifyEmailHint: '每次更新的副本及相关文件。',
+    contacts: '联系方式', contactsSub: '验证您的手机号和邮箱，以便接收登录验证码和更新通知。',
+    phone: '手机号 (WhatsApp)', email: '邮箱',
+    verify: '验证', change: '更改', cancel: '取消', sendCode: '发送验证码', confirm: '确认验证码', resend: '重新发送',
+    newPhone: '新手机号', newEmail: '新邮箱地址', newPhoneHint: '我们将通过 WhatsApp 向新号码发送验证码。', newEmailHint: '我们将向新邮箱发送验证码。',
+    codeSentWa: '我们已通过 WhatsApp 发送 6 位验证码至', codeSentEmail: '我们已发送 6 位验证码至', verifiedOk: '验证成功。', changedOk: '已更改并验证成功。',
+    addresses: '地址簿', addressesSub: '运输和派送申请中将自动推荐默认地址。', addNew: '新地址',
+    remove: '删除', removeConfirm: '确定删除此地址？', inUse: '已被订单使用的地址无法删除。您可以添加新地址并设为默认。', setDefault: '设为默认',
+    sessions: '设备与会话', sessionsSub: '当前已登录您账户的设备。', thisDevice: '本设备', lastSeen: '最近活动', signedIn: '登录时间',
+    signOut: '退出登录', signOutOthers: '退出其他设备', unknownDevice: '未知设备', noOthers: '没有其他设备。',
+    code: '账户编号', codeHint: '联系 FXL 或填写唛头时，请注明此编号。', country: '国家', since: '客户注册时间',
+  },
+  errors: {
+    same: '与当前值相同。', taken: '该手机号或邮箱已被其他账户使用。', phone: '手机号无效。', email: '邮箱地址无效。',
+    verified: '该联系方式已验证。', name: '请输入您的姓名（至少 3 个字符）。', generic: '保存失败，请重试。',
+  },
+  staff: {
+    label: '客户', title: '客户', sub: '按姓名、手机号、邮箱、账户编号或公司搜索。',
+    search: '搜索', placeholder: '姓名、手机号、邮箱、FXL-1001、公司…', all: '全部', active: '正常', blocked: '已停用',
+    colCustomer: '客户', colContact: '联系方式', colCountry: '国家', colOrders: '订单', colJoined: '注册日期', colStatus: '状态',
+    empty: '没有匹配的客户', back: '客户',
+    profile: '客户资料', channels: '联系方式', addresses: '地址', orders: '订单', invoices: '发票', tickets: '工单',
+    company: '公司', preferred: '登录验证码渠道', notify: '通知', joined: '注册日期', none: '无',
+    block: '停用客户', unblock: '恢复客户', blockHint: '被停用的客户无法登录，并会立即从所有设备退出。',
+    blockedNote: '此账户已被停用。', blockedOk: '客户已停用。', unblockedOk: '客户已恢复。',
+    find: { orders: '按订单号搜索', quotes: '按订单号搜索', shipments: '按追踪号、货柜号或订单号搜索', invoices: '按发票号搜索', tickets: '按工单号或主题搜索', addresses: '按姓名、手机号或地址搜索' },
+    noAddresses: '暂无地址', noOrders: '暂无订单', noInvoices: '暂无发票', noTickets: '暂无工单',
+    total: '总计', paid: '已付', due: '到期日',
+  },
+};
+
+export const dict = (locale: string) => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
 export type CustomersDict = typeof ar;

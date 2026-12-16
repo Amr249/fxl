@@ -3,14 +3,14 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { requireCustomer } from '@/modules/auth/session';
 import { dict } from './i18n';
 import { RECEIPT_METHODS } from './kinds';
 import { submitBankTransfer } from './service';
 import type { FormState } from './staff-actions';
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 
 const transferSchema = z.object({
   invoiceId: z.string().uuid(),

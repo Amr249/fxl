@@ -32,7 +32,7 @@ export function EntriesTable({ rows, t, locale }: { rows: EntryRow[]; t: ModDict
           </td>
           <td className="whitespace-nowrap text-body">{fmtDate(r.day, locale)}</td>
           <td className="text-body">
-            {(locale === 'en' ? r.categoryEn : r.categoryAr) ?? '—'}
+            {(locale !== 'ar' ? r.categoryEn : r.categoryAr) ?? '—'}
             {r.costType && <span className="block text-xs text-muted">{t.costType[r.costType] ?? r.costType}{r.containerNo ? <> · <bdi dir="ltr">{r.containerNo}</bdi></> : null}{r.orderNo ? <> · <bdi dir="ltr">{r.orderNo}</bdi></> : null}</span>}
           </td>
           <td className="max-w-72 text-body"><span className="line-clamp-2">{r.description}</span>{r.party && <span className="block text-xs text-muted">{r.party}</span>}</td>

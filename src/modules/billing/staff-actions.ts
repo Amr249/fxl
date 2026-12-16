@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { kickOutbox } from '@/modules/notify/sender';
 import { requireStaff, type StaffRole } from '@/modules/staff/session';
 import { DRAFT_DAYS_AHEAD, draftShippingInvoices, saveShippingDefaults } from './drafts';
@@ -15,7 +15,7 @@ import { WAYBILL_FIELDS } from './waybill-fields';
 
 export type FormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 type Roles = Exclude<StaffRole, 'admin'>[]; // management may do everything (requireStaff)
 const ROLES = ['finance'] as Roles; // approve, void, payments: the accountant
 const TEAM = ['finance', 'ops', 'support'] as Roles; // make an invoice, edit it before approval, send it once approved

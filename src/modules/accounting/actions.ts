@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import type { Err } from '@/lib/result';
 import { rateOn } from '@/modules/finance/fx';
 import { requireStaff, type StaffRole } from '@/modules/staff/session';
@@ -12,7 +12,7 @@ import { ACCOUNT_TYPES, CASH_COUNTRIES, CUR, isDay } from './shared';
 
 export type FormState = { error?: string; ok?: string; fieldErrors?: Record<string, string>; id?: string } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const ROLES: StaffRole[] = ['finance']; // the accountant; management always passes
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 const day = z.string().refine(isDay, 'day');
@@ -32,7 +32,7 @@ const touch = (locale: string, ...pages: string[]) => pages.forEach((p) => reval
 
 /** The rate of a day for a currency (dollars per unit), to prefill forms. Null when none was entered yet. */
 export async function lookupRateAction(locale: string, currency: string, forDay: string): Promise<number | null> {
-  await requireStaff(locale === 'en' ? 'en' : 'ar', ROLES);
+  await requireStaff(locale !== 'ar' ? 'en' : 'ar', ROLES);
   if (!(CUR as readonly string[]).includes(currency) || !isDay(forDay)) return null;
   return rateOn(currency, forDay);
 }

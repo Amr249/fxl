@@ -49,7 +49,7 @@ export default async function StaffActivityPage({ params, searchParams }: { para
           </Select></span>
           <span className="sm:w-44"><Select name="section" aria-label={a.section} defaultValue={section ?? ''}>
             <option value="">{a.allSections}</option>
-            {(Object.keys(SECTIONS) as Section[]).map((k) => <option key={k} value={k}>{locale === 'en' ? SECTIONS[k].en : SECTIONS[k].ar}</option>)}
+            {(Object.keys(SECTIONS) as Section[]).map((k) => <option key={k} value={k}>{locale !== 'ar' ? SECTIONS[k].en : SECTIONS[k].ar}</option>)}
           </Select></span>
           <span className="sm:w-36"><Select name="period" aria-label={a.period} defaultValue={period ?? ''}>
             {['', 'today', 'week', 'month'].map((k) => <option key={k} value={k}>{a.periods[k]}</option>)}

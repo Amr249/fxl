@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { requireCustomer } from '@/modules/auth/session';
 import { kickOutbox } from '@/modules/notify/sender';
 import { dict } from './i18n';
@@ -11,7 +11,7 @@ import { createClaim } from './service';
 
 export type ClaimFormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const str = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined; };
 const ids = (fd: FormData, k: string) => fd.getAll(k).filter((v): v is string => typeof v === 'string' && v !== '');
 /** "1,250.50" → "1250.50"; blank → undefined. */

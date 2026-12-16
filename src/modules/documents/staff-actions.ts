@@ -9,6 +9,7 @@ import { audit } from '@/modules/notify';
 import { requireStaff } from '@/modules/staff/session';
 import { dict } from './i18n';
 import { STAFF_DOC_KINDS } from './repo';
+import { asLocale } from '@/lib/i18n';
 
 export type StaffDocState = { error?: string; ok?: string } | null;
 
@@ -20,7 +21,7 @@ const isId = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
  * Operations cannot file a commercial or purchase invoice here: they carry prices.
  */
 export async function attachOrderDocumentsAction(_: StaffDocState, fd: FormData): Promise<StaffDocState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const me = await requireStaff(locale, ['ops', 'support', 'finance']);
   const t = dict(locale);
   const orderId = String(fd.get('orderId') ?? '');

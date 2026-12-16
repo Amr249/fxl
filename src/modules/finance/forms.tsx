@@ -17,7 +17,7 @@ export type CategoryOpt = { id: number; kind: string; nameAr: string; nameEn: st
 export type Rates = Record<string, number | null>;
 
 const RECEIPT_TYPES = '.pdf,.jpg,.jpeg,.png,.webp,.heic';
-const accLabel = (a: AccountOpt, locale: string) => `${a.code} · ${locale === 'en' ? a.nameEn : a.nameAr}${a.currency ? ` (${a.currency})` : ''}`;
+const accLabel = (a: AccountOpt, locale: string) => `${a.code} · ${locale !== 'ar' ? a.nameEn : a.nameAr}${a.currency ? ` (${a.currency})` : ''}`;
 const trim = (n: number) => String(Number(n.toFixed(8)));
 
 function Notes({ state }: { state: FormState }) {
@@ -136,7 +136,7 @@ export function EntryForm({ locale, kind, categories, accounts, rates, today, en
         <Field label={t.entries.category} error={fe.categoryId}>
           <Select name="categoryId" defaultValue={entry?.categoryId ?? ''} aria-invalid={!!fe.categoryId}>
             <option value="">{t.entries.noCategory}</option>
-            {cats.map((c) => <option key={c.id} value={c.id}>{locale === 'en' ? c.nameEn : c.nameAr}</option>)}
+            {cats.map((c) => <option key={c.id} value={c.id}>{locale !== 'ar' ? c.nameEn : c.nameAr}</option>)}
           </Select>
         </Field>
         <AccountSelect t={t} locale={locale} accounts={accounts} label={expense ? t.entries.paidFrom : t.entries.receivedInto} error={fe.cashAccountId} defaultValue={entry?.cashAccountId} />

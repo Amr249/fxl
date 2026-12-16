@@ -73,5 +73,5 @@ const en: typeof ar = {
   },
 };
 
-export const entryDict = (locale: string) => (locale === 'en' ? en : ar);
+export const entryDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type EntryDict = typeof ar;

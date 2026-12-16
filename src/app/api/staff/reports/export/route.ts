@@ -3,6 +3,7 @@ import { dict } from '@/modules/reports/i18n';
 import { periodLabel, reportSections } from '@/modules/reports/sections';
 import { financeReport, isReportKind, parseAnchor } from '@/modules/reports/service';
 import { currentStaff } from '@/modules/staff/session';
+import { asLocale } from '@/lib/i18n';
 
 // A financial report as an Excel file: /api/staff/reports/export?kind=weekly&day=2026-12-10&locale=ar
 // The accountant and management only.
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const kindParam = q.get('kind');
   const kind = isReportKind(kindParam) ? kindParam : 'daily';
-  const locale = q.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(q.get('locale'));
   const d = dict(locale);
   const r = await financeReport(kind, parseAnchor(q.get('day')));
   const rtl = locale === 'ar';

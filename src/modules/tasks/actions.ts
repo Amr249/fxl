@@ -18,6 +18,7 @@ import { removeTaskFiles } from './attachments';
 import { closeFollowUp, syncFollowUpTask } from './auto';
 import { PROJECT_STATUSES, TASK_PRIORITIES, TASK_REPEATS, TASK_STATUSES, tasksDict, type TaskRepeat } from './i18n';
 import { addDays, tasksRepo, taskToday } from './repo';
+import { asLocale } from '@/lib/i18n';
 
 // Nothing in this file sends an email or a WhatsApp message: staff are told about tasks through the in-app bell only
 // (modules/notify/staff-inbox.ts). Every action checks who is asking before it reads or changes anything.
@@ -26,7 +27,7 @@ export type TaskState = { ok?: string; error?: string } | null;
 type Tx = Parameters<Parameters<Awaited<ReturnType<typeof getDb>>['transaction']>[0]>[0];
 const { taskActivity, taskChecklistItems, taskComments, taskAttachments, taskLabels, taskProjects, taskProjectMembers, staffTasks, staffUsers } = schema;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const uuid = z.string().uuid();
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();

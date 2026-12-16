@@ -8,10 +8,11 @@ import type { ActionResult } from '@/ui/toast';
 import { dict } from './i18n';
 import { newTicketSchema, replySchema } from './schema';
 import { createTicket, customerReply, customerResolve } from './service';
+import { asLocale } from '@/lib/i18n';
 
 export type TicketFormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const str = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v : undefined; };
 const ids = (fd: FormData, k: string) => fd.getAll(k).filter((v): v is string => typeof v === 'string' && v !== '');
 

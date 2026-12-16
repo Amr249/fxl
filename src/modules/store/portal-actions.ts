@@ -5,6 +5,7 @@ import { requireCustomer } from '@/modules/auth/session';
 import { kickOutbox } from '@/modules/notify/sender';
 import { storeDict } from './portal-i18n';
 import { createQuoteRequest, quoteRequestSchema } from './requests';
+import { asLocale } from '@/lib/i18n';
 
 export type QuoteFormState = { error?: string; ok?: string; fieldErrors?: Record<string, string> } | null;
 
@@ -12,7 +13,7 @@ const str = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v 
 
 /** "Request a quote" on a product page. */
 export async function requestQuoteAction(_: QuoteFormState, fd: FormData): Promise<QuoteFormState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const c = await requireCustomer(locale);
   const t = storeDict(locale);
   const e = t.errors;

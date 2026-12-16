@@ -243,5 +243,5 @@ const en: typeof ar = {
   repeat: { none: 'Does not repeat', daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' },
   acdBy: { customer: 'the customer', fxl: 'FXL' },
 };
-export const activityDict = (locale: string) => (locale === 'en' ? en : ar);
-export const textIn = (pair: [string, string], locale: string) => pair[locale === 'en' ? 1 : 0];
+export const activityDict = (locale: string) => (locale === 'ar' ? ar : en);
+export const textIn = (pair: [string, string], locale: string) => pair[locale !== 'ar' ? 1 : 0];

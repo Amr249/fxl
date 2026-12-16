@@ -122,7 +122,7 @@ function Renewal({ locale, onRenew, line }: { locale: string; onRenew: () => voi
     onRenew();
   }, [day, onRenew]);
   const mins = Math.max(1, Math.ceil(((day + 1) * DAY_MS - now) / 60_000));
-  const en = locale === 'en';
+  const en = locale !== 'ar';
   const unit = (n: number, u: 'hour' | 'minute') => new Intl.NumberFormat(en ? 'en' : 'ar-u-nu-latn', { style: 'unit', unit: u, unitDisplay: 'long' }).format(n);
   const parts = [mins >= 60 ? unit(Math.floor(mins / 60), 'hour') : '', mins % 60 ? unit(mins % 60, 'minute') : ''].filter(Boolean);
   if (line) return <span>{t.renewsIn(parts.join(en ? ' ' : ' و'))} · {t.renewsAt}</span>;
@@ -201,7 +201,7 @@ export function AssistantButton({ locale }: { locale: string }) {
 // ---------------------------------------------------------------- panel
 export function AssistantWidget({ locale, suggestions }: { locale: string; suggestions: string[] }) {
   const t = dict(locale);
-  const lang = locale === 'en' ? 'en' : 'ar';
+  const lang = locale !== 'ar' ? 'en' : 'ar';
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
 
   const slot = useSyncExternalStore(slotStore.subscribe, slotStore.get, () => null);

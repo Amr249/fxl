@@ -9,6 +9,7 @@ import { requireStaff } from '@/modules/staff/session';
 import { askScore } from './client/openrouter';
 import { aiScoreDict } from './i18n';
 import { aiScoreRepo } from './repo';
+import { asLocale, twoLang } from '@/lib/i18n';
 
 export type AiScoreState = { error?: string } | null;
 
@@ -16,7 +17,7 @@ const COOLDOWN_MS = 60_000;
 
 /** Scores the customer with the model and stores the answer. Advisory: the manual seriousness and the stage stay as they are. */
 export async function scoreCustomerAction(_: AiScoreState, fd: FormData): Promise<AiScoreState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const me = await requireStaff(locale, ['support']); // management and sales
   const d = aiScoreDict(locale);
   const id = z.string().uuid().safeParse(fd.get('id'));
@@ -27,7 +28,7 @@ export async function scoreCustomerAction(_: AiScoreState, fd: FormData): Promis
 
   const facts = await aiScoreRepo.customerFacts(id.data);
   if (!facts) return { error: d.error };
-  const r = await askScore(facts, locale);
+  const r = await askScore(facts, twoLang(locale));
   if (!r) return { error: d.error }; // nothing is stored on a failed call
 
   try {

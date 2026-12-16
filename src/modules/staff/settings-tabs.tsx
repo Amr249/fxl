@@ -11,7 +11,7 @@ export function SettingsTabs({ locale, admin, active }: { locale: string; admin:
   return (
     <div className="mb-5">
       <TabLinks tabs={[
-        { href: `${base}/settings`, label: locale === 'en' ? 'My account' : 'حسابي', active: active === 'account' },
+        { href: `${base}/settings`, label: locale !== 'ar' ? 'My account' : 'حسابي', active: active === 'account' },
         { href: `${base}/stages`, label: crmDict(locale).stagesNav, active: active === 'stages' },
         { href: `${base}/shipment-statuses`, label: shipmentsDict(locale).admin.title, active: active === 'statuses' },
         { href: `${base}/articles`, label: articlesDict(locale).tab, active: active === 'articles' },

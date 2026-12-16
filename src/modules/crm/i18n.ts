@@ -66,5 +66,5 @@ const en: typeof ar = {
   },
 };
 
-export const crmDict = (locale: string) => (locale === 'en' ? en : ar);
+export const crmDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type CrmDict = typeof ar;

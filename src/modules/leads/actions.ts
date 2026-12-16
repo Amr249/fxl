@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db';
-import { fill, getDict } from '@/lib/i18n';
+import { fill, getDict, asLocale } from '@/lib/i18n';
 import { isCountry } from '@/lib/world';
 import { SOURCES } from '@/modules/crm/i18n';
 import { crmRepo } from '@/modules/crm/repo';
@@ -31,7 +31,7 @@ import { createLeadCustomer } from './service';
 export type LeadState = { error?: string; fields?: Record<string, string>; existing?: string } | null;
 export type StaffOrderState = { error?: string; fields?: Record<string, string> } | null;
 
-const localeOf = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const localeOf = (fd: FormData) => asLocale(fd.get('locale'));
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 function failed(issues: z.core.$ZodIssue[], t: Record<string, string>) {

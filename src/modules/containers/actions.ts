@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { ksaDay, ksaNoon } from '@/modules/crm/dates';
 import { SHIPMENT_STAGES } from '@/modules/shipments/stages';
 import { requireStaff } from '@/modules/staff/session';
@@ -14,7 +14,7 @@ import { deleteContainer, linkShipment, saveContainer, unlinkShipment, updateCon
 
 export type ContainerState = { ok?: string; error?: string } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const fields = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([k, v]) => typeof v === 'string' && !k.startsWith('$')));
 const str = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
 /** A real calendar day ("YYYY-MM-DD", not 31 February), or empty. */

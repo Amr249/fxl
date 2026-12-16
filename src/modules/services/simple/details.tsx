@@ -33,7 +33,7 @@ export async function SimpleDetails({ orderId, type, locale, staff, viewer }: { 
   const yn = (v?: unknown) => (v === 'yes' ? s.common.yes : v === 'no' ? s.common.no : null);
   const num = (k: string) => (typeof d[k] === 'number' ? (d[k] as number) : undefined);
   const names = await simpleRepo.names([num('destCityId'), num('cnCityId')].filter((x): x is number => !!x), [num('portId')].filter((x): x is number => !!x));
-  const L = (r?: { nameAr: string; nameEn: string }) => (r ? (locale === 'en' ? r.nameEn : r.nameAr) : null);
+  const L = (r?: { nameAr: string; nameEn: string }) => (r ? (locale !== 'ar' ? r.nameEn : r.nameAr) : null);
   const city = (k: string) => L(names.cities.get(num(k) ?? 0));
   const port = () => { const p = names.ports.get(num('portId') ?? 0); return p ? <>{L(p)}{p.code && <> · <Ltr>{p.code}</Ltr></>}</> : null; };
   const place = (k: string) => [city(k), country(d.destCountry)].filter(Boolean).join(' · ') || null;

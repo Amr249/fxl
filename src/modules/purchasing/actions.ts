@@ -5,10 +5,11 @@ import { z } from 'zod';
 import { requireStaff } from '@/modules/staff/session';
 import { PRICE_CURRENCIES, PURCHASE_STAGES, purchasingDict } from './i18n';
 import { overridePurchaseGate, savePurchaseItem, setPurchaseStage } from './service';
+import { asLocale } from '@/lib/i18n';
 
 export type PurchaseState = { ok?: string; error?: string } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const fields = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string'));
 const text = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
 

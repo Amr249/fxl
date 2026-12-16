@@ -93,7 +93,7 @@ export function LinesTable({ lines, currency, t, locale }: { lines: { id: number
     <Table head={[t.col.item, t.col.qty, t.col.unit, t.col.amount]}>
       {lines.map((l) => (
         <tr key={l.id}>
-          <td className="min-w-48 text-ink">{locale === 'en' ? l.labelEn : l.labelAr}<span className="block text-xs text-muted">{locale === 'en' ? l.labelAr : l.labelEn}</span></td>
+          <td className="min-w-48 text-ink">{locale !== 'ar' ? l.labelEn : l.labelAr}<span className="block text-xs text-muted">{locale !== 'ar' ? l.labelAr : l.labelEn}</span></td>
           <td className="whitespace-nowrap text-body" dir="ltr">{Number(l.qty).toLocaleString('en-US', { maximumFractionDigits: 3 })}</td>
           <td className="text-body"><Money amount={l.unitPrice} currency={currency} /></td>
           <td className="text-ink"><Money amount={l.amount} currency={currency} /></td>

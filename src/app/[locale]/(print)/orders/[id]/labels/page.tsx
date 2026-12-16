@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { countryName } from '@/lib/world';
 import { requireCustomer } from '@/modules/auth/session';
-import { PrintNow } from '@/modules/labels/components';
+import { pick } from '@/lib/i18n';
+import { PrintNow, SharePdf } from '@/modules/labels/components';
 import { labelsDict, WAREHOUSE_ZH } from '@/modules/labels/i18n';
 import { qrPath } from '@/modules/labels/qr';
 import { ordersRepo } from '@/modules/orders/repo';
@@ -47,14 +48,19 @@ export default async function LabelsPage({ params, searchParams }: { params: Pro
   return (
     <div className="min-h-dvh bg-bg py-8 print:bg-white print:py-0" dir="ltr" lang="en">
       <style>{'@page { size: 100mm 150mm; margin: 0; } @media print { html, body { background: #fff !important; } }'}</style>
-      <div className="mx-auto mb-4 flex w-[100mm] justify-end print:hidden"><PrintNow label={t.printBtn} /></div>
+      <div className="mx-auto mb-4 flex w-[100mm] items-start justify-end gap-2 print:hidden">
+        <SharePdf fileName={`FXL-labels-${d.order.orderNo}.pdf`} title={`FXL ${d.order.orderNo}`} widthMm={100} heightMm={150}
+          label={pick(locale, 'مشاركة', 'Share', '分享')} busyLabel={pick(locale, 'جاري التجهيز…', 'Preparing…', '正在生成…')}
+          failLabel={pick(locale, 'تعذّر تجهيز الملف. جرّب الطباعة.', 'Could not make the file. Try Print.', '无法生成文件，请使用打印。')} />
+        <PrintNow label={t.printBtn} />
+      </div>
 
       <div className="mx-auto flex w-[100mm] flex-col gap-4 print:gap-0">
         {Array.from({ length: n }, (_, i) => {
           const no = `${two(i + 1)}/${two(n)}`;
           const qr = qrPath(`FXL|${c.accountCode}|${d.order.orderNo}|${no}`);
           return (
-            <section key={i} className="flex h-[150mm] w-[100mm] break-after-page flex-col overflow-hidden bg-white p-[5mm] font-sans text-black">
+            <section key={i} data-label className="flex h-[150mm] w-[100mm] break-after-page flex-col overflow-hidden bg-white p-[5mm] font-sans text-black">
               {/* eslint-disable-next-line @next/next/no-img-element -- a plain image prints reliably; next/image adds nothing here */}
               <img src="/brand/fxl-logo-primary.svg" alt="FXL" className="mb-[3mm] h-[11mm] w-auto self-start" />
               <div className="flex items-start justify-between gap-[3mm] pb-[2mm]">

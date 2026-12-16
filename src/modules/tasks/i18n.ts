@@ -154,7 +154,7 @@ const en: typeof ar = {
   },
 };
 
-export const tasksDict = (locale: string) => (locale === 'en' ? en : ar);
+export const tasksDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type TasksDict = typeof ar;
 export const put = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 

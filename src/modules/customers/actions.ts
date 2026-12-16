@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fill, getDict } from '@/lib/i18n';
+import { asLocale, fill, getDict, twoLang } from '@/lib/i18n';
 import { toE164 } from '@/lib/phone';
 import { clientInfo } from '@/lib/request';
 import type { Err } from '@/lib/result';
@@ -21,7 +21,7 @@ const profileSchema = z.object({
   fullName: z.string().trim().min(3).max(120),
   companyName: z.string().trim().max(160).optional(),
   otpChannel: z.enum(['whatsapp', 'email']),
-  locale: z.enum(['ar', 'en']),
+  locale: z.enum(['ar', 'en', 'zh']),
 });
 
 const s = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
@@ -42,7 +42,7 @@ const addressSchema = z.object({
 });
 
 async function me(fd: FormData) {
-  const locale: 'ar' | 'en' = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const c = await currentCustomer();
   if (!c) redirect(`/${locale}/sign-in`);
   return { c, locale, t: getDict(locale) };
@@ -105,7 +105,7 @@ export async function sendContactCodeAction(_: ContactState, fd: FormData): Prom
   if (!field.success) return { error: dict(locale).errors.generic };
   const raw = fd.has('value') ? String(fd.get('value') ?? '').slice(0, 160) : null;
   const { ip } = await clientInfo();
-  const r = await startContactCode(c, field.data, raw, { ip, locale });
+  const r = await startContactCode(c, field.data, raw, { ip, locale: twoLang(locale) });
   if (!r.ok) return { error: message(locale, r), field: r.field, value: raw ?? undefined };
   return { ticket: r.value.ticket, sentTo: r.value.sentTo, devCode: r.value.devCode };
 }
@@ -143,7 +143,7 @@ export async function signOutOthersAction(fd: FormData): Promise<ActionResult> {
 // ---------------------------------------------------------------- staff: block / unblock
 
 export async function customerStatusAction(fd: FormData): Promise<ActionResult> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const st = await requireStaff(locale, ['admin', 'support']);
   const id = z.string().uuid().safeParse(fd.get('id'));
   const status = z.enum(['active', 'blocked']).safeParse(fd.get('status'));

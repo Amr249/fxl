@@ -20,7 +20,7 @@ async function moveTask(locale: string, id: string, to: string): Promise<{ error
     const r = await taskStatusAction(fd);
     return r && r.error ? { error: r.error } : { ok: (r && r.ok) || undefined };
   } catch {
-    return { error: locale === 'en' ? 'Could not save, please try again.' : 'تعذّر الحفظ، حاول مرة أخرى.' };
+    return { error: locale !== 'ar' ? 'Could not save, please try again.' : 'تعذّر الحفظ، حاول مرة أخرى.' };
   }
 }
 

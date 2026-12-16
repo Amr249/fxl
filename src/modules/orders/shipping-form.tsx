@@ -25,12 +25,12 @@ export type ShippingReceipt = { id: string; receiptNo: string; cartons: number; 
 const isDest = (c?: string): c is DestCountry => !!c && (DEST_COUNTRIES as readonly string[]).includes(c);
 const n3 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 3 });
 
-export const placeName = (locale: string) => (r: { nameAr: string; nameEn: string }) => (locale === 'en' ? r.nameEn : r.nameAr);
+export const placeName = (locale: string) => (r: { nameAr: string; nameEn: string }) => (locale !== 'ar' ? r.nameEn : r.nameAr);
 
 /** Destination cities grouped by region. */
 export function CityOptions({ cities, locale }: { cities: City[]; locale: string }) {
   const name = placeName(locale);
-  const region = (c: City) => (locale === 'en' && c.regionEn) || c.region || '';
+  const region = (c: City) => (locale !== 'ar' && c.regionEn) || c.region || '';
   const regions = [...new Set(cities.map(region))];
   if (regions.length === 1) return <>{cities.map((c) => <option key={c.id} value={c.id}>{name(c)}</option>)}</>;
   return (
@@ -139,7 +139,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
                       <Icon name="container" size={20} className="mt-0.5 text-primary" />
                       <div>
                         <p className="text-[15px] text-ink"><bdi dir="ltr">{k}</bdi></p>
-                        <p className="text-xs text-muted">{CONTAINER_INFO[k][locale === 'en' ? 'en' : 'ar']} · ≤ <bdi dir="ltr">{CONTAINER_INFO[k].maxKg.toLocaleString('en')} kg</bdi></p>
+                        <p className="text-xs text-muted">{CONTAINER_INFO[k][locale !== 'ar' ? 'en' : 'ar']} · ≤ <bdi dir="ltr">{CONTAINER_INFO[k].maxKg.toLocaleString('en')} kg</bdi></p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2" dir="ltr">

@@ -21,7 +21,7 @@ export default async function StaffTeamPage({ params, searchParams }: { params: 
   const page = Math.max(1, Math.trunc(Number(sp.page)) || 1);
   const q = searchQ(sp.q);
   // the role is stored as a key: the words are also compared with the role names of both languages
-  const roles = q ? [...new Set([d, dict(locale === 'en' ? 'ar' : 'en')].flatMap((x) => Object.entries(x.roles).filter(([, label]) => matches(q, label)).map(([k]) => k)))] : [];
+  const roles = q ? [...new Set([d, dict(locale !== 'ar' ? 'ar' : 'en')].flatMap((x) => Object.entries(x.roles).filter(([, label]) => matches(q, label)).map(([k]) => k)))] : [];
   const [{ rows, total }, seen] = await Promise.all([staffRepo.listPage(page, SIZE, q, roles), staffRepo.lastSeen()]);
   const href = (p: number) => { const u = new URLSearchParams(); if (q) u.set('q', q); if (p > 1) u.set('page', String(p)); const x = u.toString(); return x ? `${base}?${x}` : base; };
   // a page past the end (the list shrank, or a typed number) goes to the last page

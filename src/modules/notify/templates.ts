@@ -2,7 +2,7 @@
 // Pure functions, no database: safe to import from server components and from the outbox sender.
 // What the owner changed (texts, stage names, custom statuses) comes in as `ctx`, loaded by ./overrides.ts.
 import { emailButton, emailShell, esc } from '@/lib/email-layout';
-import { getDict } from '@/lib/i18n';
+import { asLocale, getDict } from '@/lib/i18n';
 import type { IconName } from '@/ui/icons';
 import { eventKey, renderEvent, tplKey, type NotifyCtx } from './custom';
 import { dict, type EventVars, type Part, type Parts } from './i18n';
@@ -24,7 +24,7 @@ export function fmtAmount(total: unknown, currency: unknown) {
 
 function vars(p: Payload, locale: string, ctx?: NotifyCtx): EventVars {
   const t = getDict(locale);
-  const l = locale === 'en' ? 'en' : 'ar';
+  const l = locale !== 'ar' ? 'en' : 'ar';
   const stage = str(p.stage);
   // a tracking update recorded with a custom status is announced by that status' name
   const custom = ctx?.statusLabels[Number(p.statusId)]?.[l];
@@ -155,7 +155,7 @@ export function waTemplate(type: string, payload: unknown, locale: string, custo
   const v = vars(p, locale, ctx);
   const name = waText(customerName?.split(/\s+/)[0], 60);
   const d = describe(t, p, locale, ctx);
-  const button = `${locale === 'en' ? 'en' : 'ar'}/${d.path}`;
+  const button = `${asLocale(locale)}/${d.path}`;
   const mk = (key: WaKey, params: (string | undefined)[]): WaTemplate => ({ key, ...waName(key), params: params.map((x) => waText(x)), button });
   switch (t) {
     case 'order.submitted': return mk('order_received', [name, partText(v.order)]);
@@ -189,7 +189,7 @@ export function portalUrl() {
  * The layout itself (header, footer) is Arabic; with locale "en" the text of the message is English, left to right.
  */
 export function emailHtml(o: { greeting: string; title: string; parts: Parts; url: string; button: string; footer: string; locale?: string }) {
-  const en = o.locale === 'en';
+  const en = o.locale !== 'ar';
   const ltr = (html: string) => (en ? `<span dir="ltr" style="display:block;unicode-bidi:isolate">${html}</span>` : html);
   const body = o.parts.map((x) => (typeof x === 'string' ? esc(x).replace(/\n/g, '<br>') : `<span dir="ltr" style="unicode-bidi:isolate;color:#452874">${esc(x.c)}</span>`)).join('');
   return emailShell({

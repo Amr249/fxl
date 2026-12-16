@@ -113,5 +113,62 @@ const en: typeof ar = {
   },
 };
 
-export const dict = (locale: string) => (locale === 'en' ? en : ar);
+const zh: typeof ar = {
+  common: {
+    destination: '目的地', destCountry: '目的国家', destCity: '目的城市', currency: '币种', notes: '备注', notesLabel: '其他有助于我们的信息',
+    yes: '是', no: '否', customs: '您需要清关服务吗？', customsYes: '需要，由 FXL 清关', customsNo: '不需要，我自行清关',
+    customsHint: '货物抵达沙特阿拉伯和苏丹后，由 FXL 自己的团队办理清关。',
+    customsAway: 'FXL 仅在沙特阿拉伯和苏丹提供清关服务。在该国家，我们将货物送达港口，由您当地的报关行办理清关。',
+    port: '到达港口', noPorts: '该国家暂无已登记的港口，请在备注中填写详情。', files: '附件', noFiles: '暂无文件。',
+    title: '需求详情', budget: '大致预算',
+  },
+  sourcing: {
+    product: '产品', name: '产品名称', nameHint: '例如：办公转椅', specs: '详细规格', specsHint: '尺寸、材质、颜色、质量等级、用途…',
+    qty: '数量', unit: '单位', targetPrice: '目标单价', manufacturing: '生产方式',
+    ready: '现货产品', readyHint: '市场上已有的产品。', custom: '定制 / OEM', customHint: '按您的标志、包装或规格生产。',
+    customisation: '需要定制哪些内容？', customisationHint: '标志、包装、颜色、尺寸、标签…',
+    certificates: '所需认证', certificatesHint: '例如：SASO / SABER、CE、FDA、ISO',
+    references: '参考资料', links: '参考链接', linksHint: '1688、阿里巴巴或任何网站上类似产品的链接（最多 5 个）。', addLink: '添加链接', removeLink: '删除链接',
+    images: '参考图片', samples: '下单前是否需要样品？', samplesYes: '需要，请寄送样品', samplesNo: '不需要样品',
+    neededBy: '需要日期', units: { piece: '件', set: '套', carton: '箱', kg: '千克', ton: '吨', meter: '米', sqm: '平方米', container: '集装箱' },
+  },
+  visit: {
+    trip: '考察', purpose: '考察目的', factories: '工厂考察', factoriesHint: '我们为您预约精选工厂的会面。',
+    fair: '展会', fairHint: '例如：广州的广交会。', both: '工厂和展会', bothHint: '先参观展会，再考察工厂。',
+    city: '中国城市', fairName: '展会名称', fairNameHint: '例如：广交会（Canton Fair）', from: '开始日期', to: '结束日期',
+    travellers: '出行人数', services: '所需服务', interests: '感兴趣的产品或行业', interestsHint: '以便我们为您挑选合适的工厂和展馆。',
+    opts: { translator: '随行翻译', hotel: '酒店预订', pickup: '机场接机', transport: '当地交通', invitation: '签证邀请函' },
+    days: '{n} 天',
+  },
+  car: {
+    vehicle: '车辆', condition: '车况', new: '新车', used: '二手车', usedHint: '二手车进口规定因国家而异；购买前我们会与您一起核实。',
+    make: '品牌', makeHint: '例如：BYD、Geely、Chery', model: '车型', year: '年款', qty: '车辆数量', vin: '车架号（VIN）', vinHint: '17 位字符，如已知请填写。',
+    buying: '购买', purchase: '由谁购买车辆？', fxlBuys: '由 FXL 代我购买', fxlBuysHint: '我们负责寻找、谈判，并从经销商或卖家处购买。',
+    bought: '我已购买', boughtHint: '我们从卖家处提车并安排运输。', seller: '卖家名称', sellerContact: '卖家电话或账号',
+    shipping: '运输', method: '运输方式', container: '集装箱运输', containerHint: '保护性更好；一个集装箱可装一辆或多辆车。',
+    roro: '滚装船（RO-RO）', roroHint: '车辆直接开上专用滚装船；通常费用更低。',
+  },
+  equipment: {
+    item: '设备', description: '设备描述', descriptionHint: '名称、型号、用途以及重要的技术细节。', kind: '类型',
+    machine: '单台机器', machineHint: '单台机器或设备。', line: '生产线', lineHint: '多台设备协同工作。', crane: '起重机', craneHint: '起重机及起重设备。',
+    other: '其他', otherHint: '其他重型设备。', qty: '数量', size: '尺寸和重量', sizeHint: '按货物中最大的一件计，单位为米和吨。',
+    length: '长度（米）', width: '宽度（米）', height: '高度（米）', weight: '重量（吨）',
+    oversize: '尺寸或重量超出标准集装箱；可能需要开顶箱或框架箱，或散货运输。报价中会说明。',
+    status: '采购与检验', purchased: '您已购买该设备了吗？', purchasedYes: '是，已购买', purchasedNo: '否，请帮我购买', supplier: '供应商名称',
+    inspection: '发货前是否需要技术检验？', inspectionYes: '需要，请检验', inspectionNo: '不需要',
+    readyDate: '设备备妥日期', deliverTo: '交付地点', toCity: '城市', toPort: '港口或陆港', attachments: '规格和照片',
+  },
+  errors: {
+    productName: '请输入产品名称。', specs: '请描述产品规格。', qty: '请输入数量。', manufacturing: '请选择生产方式。', customisation: '请描述需要定制的内容。',
+    link: '链接必须以 https:// 开头', samples: '请选择是否需要样品。', purpose: '请选择考察目的。', cnCity: '请选择中国城市。',
+    fromDate: '请选择开始日期。', toDate: '请选择结束日期。', dateOrder: '结束日期不能早于开始日期。', tripLong: '考察时长最多 60 天。',
+    travellers: '请输入出行人数。', interests: '请输入您感兴趣的产品或行业。', condition: '请选择车况。', make: '请输入品牌。',
+    model: '请输入车型。', year: '请输入有效的年款。', vin: '车架号为 17 位字符，不含 I、O、Q。', purchase: '请选择由谁购买车辆。', method: '请选择运输方式。',
+    port: '请选择到达港口。', customs: '请选择是否需要清关。', description: '请描述设备。', kind: '请选择设备类型。', dims: '请输入尺寸（单位：米）。',
+    weight: '请输入重量（单位：吨）。', purchased: '请选择是否已购买。', supplier: '请输入供应商名称。', inspection: '请选择是否需要检验。', deliverTo: '请选择交付地点。',
+    number: '请输入有效的数字。',
+  },
+};
+
+export const dict = (locale: string) => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
 export type SimpleDict = typeof ar;

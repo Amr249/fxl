@@ -44,7 +44,7 @@ Return ONE JSON object only, no text before or after it and no Markdown, with ex
 "strengths": array of 1 to 4 short points.
 "weaknesses": array of 0 to 4 short points.
 "suggestions": array of 2 to 4 short, practical recommendations for the manager and the employee.
-Write every text in ${locale === 'en' ? 'English' : 'Arabic'}. Use only the numbers given, do not invent facts, and keep a fair, professional tone: these are non-binding recommendations.`;
+Write every text in ${locale !== 'ar' ? 'English' : 'Arabic'}. Use only the numbers given, do not invent facts, and keep a fair, professional tone: these are non-binding recommendations.`;
 
 /** Asks the model for the analysis. Null on any failure (the reason is logged, never the key). */
 export async function askReview(facts: unknown, locale: 'ar' | 'en'): Promise<(AiReview & { model: string | null }) | null> {

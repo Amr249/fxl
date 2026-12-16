@@ -9,6 +9,7 @@ import { audit } from '@/modules/notify';
 import { requireStaff } from '@/modules/staff/session';
 import { HANDOFF_DEPTS, handoffDict } from './i18n';
 import { canHandoff, handoffRepo } from './repo';
+import { asLocale } from '@/lib/i18n';
 
 export type HandoffFormState = { ok?: string; error?: string } | null;
 
@@ -24,7 +25,7 @@ const schema = z.object({
  * Sent again, it changes the department, the employee or the note; the first hand-over keeps its date and sender.
  */
 export async function handoffAction(_: HandoffFormState, fd: FormData): Promise<HandoffFormState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const me = await requireStaff(locale, ['support']);
   const d = handoffDict(locale);
   const p = schema.safeParse(Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string')));

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Alert, Choice, Field, FormSection, Input, Select, Textarea } from '@/ui';
 import { SubmitButton, useFormAction } from '@/ui/client';
 import { addEventAction, createShipmentAction, type ShipmentFormState } from './actions';
+import { pick } from '@/lib/i18n';
 import { dict } from './i18n';
 import { MODE_ICON, SHIPMENT_MODES, SHIPMENT_STAGES, stageIndex } from './stages';
 
@@ -39,21 +40,21 @@ export function ShipmentFields({ locale, defaultMode, names }: { locale: string;
       </FormSection>
       <FormSection title={t.info}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t.carrier} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="carrier" maxLength={120} placeholder="Maersk, COSCO, Saudia Cargo" dir="ltr" /></Field>
-          <Field label={t.containerNo} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="containerNo" maxLength={40} placeholder="MSKU1234567" dir="ltr" /></Field>
-          <Field label={t.blNo} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="blNo" maxLength={60} dir="ltr" /></Field>
-          <Field label={t.eta} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input type="date" name="eta" dir="ltr" /></Field>
-          <Field label={`${t.cbm} (${t.cbmUnit})`} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="cbm" inputMode="decimal" dir="ltr" /></Field>
-          <Field label={`${t.weight} (${t.kgUnit})`} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="weightKg" inputMode="decimal" dir="ltr" /></Field>
+          <Field label={t.carrier} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input name="carrier" maxLength={120} placeholder="Maersk, COSCO, Saudia Cargo" dir="ltr" /></Field>
+          <Field label={t.containerNo} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input name="containerNo" maxLength={40} placeholder="MSKU1234567" dir="ltr" /></Field>
+          <Field label={t.blNo} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input name="blNo" maxLength={60} dir="ltr" /></Field>
+          <Field label={t.eta} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input type="date" name="eta" dir="ltr" /></Field>
+          <Field label={`${t.cbm} (${t.cbmUnit})`} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input name="cbm" inputMode="decimal" dir="ltr" /></Field>
+          <Field label={`${t.weight} (${t.kgUnit})`} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input name="weightKg" inputMode="decimal" dir="ltr" /></Field>
         </div>
-        <Field label={t.staff.trackingUrl} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input type="url" name="trackingUrl" maxLength={500} placeholder="https://" dir="ltr" /></Field>
+        <Field label={t.staff.trackingUrl} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input type="url" name="trackingUrl" maxLength={500} placeholder="https://" dir="ltr" /></Field>
       </FormSection>
       <FormSection title={t.staff.firstStage}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t.staff.stage}>
             <Select name="stage" defaultValue="awaiting">{SHIPMENT_STAGES.map((s) => <option key={s} value={s}>{names[s] ?? s}</option>)}</Select>
           </Field>
-          <Field label={t.staff.firstLocation} hint={t.staff.locationHint} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="location" maxLength={160} /></Field>
+          <Field label={t.staff.firstLocation} hint={t.staff.locationHint} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input name="location" maxLength={160} /></Field>
         </div>
       </FormSection>
     </>
@@ -83,15 +84,15 @@ export function AddEventForm({ locale, shipmentId, currentStage, now, stages, st
         </Field>
       </div>
       {offered.length > 0 && (
-        <Field label={t.staff.status} optional={locale === 'en' ? 'optional' : 'اختياري'}>
+        <Field label={t.staff.status} optional={pick(locale, 'اختياري', 'optional', '选填')}>
           <Select name="statusId" defaultValue="" key={stage}>
             <option value="">{t.staff.statusNone}</option>
             {offered.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
           </Select>
         </Field>
       )}
-      <Field label={t.staff.location} hint={t.staff.locationHint} optional={locale === 'en' ? 'optional' : 'اختياري'}><Input name="location" maxLength={160} /></Field>
-      <Field label={t.staff.note} optional={locale === 'en' ? 'optional' : 'اختياري'}><Textarea name="note" maxLength={1000} className="min-h-20" /></Field>
+      <Field label={t.staff.location} hint={t.staff.locationHint} optional={pick(locale, 'اختياري', 'optional', '选填')}><Input name="location" maxLength={160} /></Field>
+      <Field label={t.staff.note} optional={pick(locale, 'اختياري', 'optional', '选填')}><Textarea name="note" maxLength={1000} className="min-h-20" /></Field>
       <Feedback state={state} />
       <div><SubmitButton pending={pending} icon="plus">{t.staff.saveEvent}</SubmitButton></div>
     </form>

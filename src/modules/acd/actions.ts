@@ -8,10 +8,11 @@ import { requireStaff } from '@/modules/staff/session';
 import type { ActionResult } from '@/ui/toast';
 import { ACD_BY, ACD_CURRENCIES, ACD_STATUSES, acdDict } from './i18n';
 import { attachAcdCustomerFiles, attachAcdFiles, moveAcd, removeAcdCustomerFile, removeAcdFile, saveAcd, setAcdBy, unlockAcd } from './service';
+import { asLocale } from '@/lib/i18n';
 
 export type AcdState = { ok?: string; error?: string } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const fields = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string'));
 const uuid = z.string().uuid();
 const text = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);

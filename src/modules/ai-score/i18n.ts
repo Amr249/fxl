@@ -12,7 +12,7 @@ const en: typeof ar = {
   error: 'Could not score right now, try again shortly', cooldown: 'Just scored, wait a minute.',
 };
 
-export const aiScoreDict = (locale: string) => (locale === 'en' ? en : ar);
+export const aiScoreDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type AiScoreDict = typeof ar;
 
 /** 70 and above is good, 40–69 is in between, below 40 is weak. */

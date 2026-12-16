@@ -55,5 +55,5 @@ const en: typeof ar = {
   },
 };
 
-export const containersDict = (locale: string) => (locale === 'en' ? en : ar);
+export const containersDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type ContainersDict = typeof ar;

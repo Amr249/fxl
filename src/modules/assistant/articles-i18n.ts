@@ -9,6 +9,6 @@ const en: typeof ar = {
   name: 'Title', body: 'Text', active: 'Used by the assistant', on: 'On', off: 'Off', updated: 'Last change', by: 'By', system: 'System', find: 'Search the title or the text', empty: 'No articles yet',
   errors: { title: 'Enter the title.', body: 'Enter the text.', long: 'The text is over the limit ({n} characters). Split it into two articles.', notFound: 'Article not found.', generic: 'Could not save. Please try again.' },
 };
-export const articlesDict = (locale: string) => (locale === 'en' ? en : ar);
+export const articlesDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type ArticlesDict = typeof ar;
 export const ARTICLE_MAX = 6000;

@@ -85,7 +85,7 @@ export default async function PortalLayout({ children, params }: { children: Rea
         }
       >
         <header className="sticky top-0 z-20 flex h-[72px] items-center justify-end gap-2 border-b border-line bg-white/90 px-4 backdrop-blur ps-16 sm:px-6 lg:ps-8 lg:pe-8">
-          <LangSwitch locale={locale} label={t.common.language} className="shrink-0" />
+          <LangSwitch locale={locale} className="shrink-0" />
           <Link href={`/${locale}/notifications`} aria-label={n.notifications} className="relative grid size-10 place-items-center rounded-xs border border-line text-ink hover:bg-tint hover:text-primary">
             <Icon name="bell" />
             {counts.unreadNotifications > 0 && <span className="absolute -top-1.5 -end-1.5 min-w-5 rounded-xs bg-accent px-1 text-center text-[11px] leading-5 text-white">{counts.unreadNotifications}</span>}

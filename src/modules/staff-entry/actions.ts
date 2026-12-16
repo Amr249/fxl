@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db';
 import { DEST_COUNTRIES } from '@/lib/countries';
-import { fill, getDict } from '@/lib/i18n';
+import { fill, getDict, asLocale } from '@/lib/i18n';
 import type { Result } from '@/lib/result';
 import { isCountry } from '@/lib/world';
 import type { ClaimFormState } from '@/modules/claims/actions';
@@ -46,7 +46,7 @@ import { entryRepo } from './repo';
 export type NewCustomerState = { error?: string; fields?: Record<string, string>; existing?: { id: string; name: string; code: string } } | null;
 export type EntryShipmentState = { error?: string; fields?: Record<string, string> } | null;
 
-const localeOf = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const localeOf = (fd: FormData) => asLocale(fd.get('locale'));
 const rawFields = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([k, v]) => typeof v === 'string' && v !== '' && !k.startsWith('$')));
 const jsonField = (fd: FormData, name: string): unknown => { try { return JSON.parse(String(fd.get(name) || '[]')); } catch { return []; } };
 const ids = (fd: FormData, name: string) => fd.getAll(name).map(String).filter(isUuid);

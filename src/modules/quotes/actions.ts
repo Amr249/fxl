@@ -4,7 +4,7 @@ import { openShipmentIfReady } from '@/modules/shipments/auto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { currentCustomer } from '@/modules/auth/session';
 import { ORDER_STATUSES, type OrderStatus } from '@/modules/orders/machine';
 import { requireStaff } from '@/modules/staff/session';
@@ -15,7 +15,7 @@ import { acceptQuote, approveQuote, decideCreditSale, ownerScope, QUOTE_CURRENCI
 
 export type FlowState = { ok?: string; error?: string; missing?: string[] } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const uuid = z.string().uuid();
 const msg = (t: ReturnType<typeof dict>, code: string): string => {
   const e = (t.errors as Record<string, string>)[code] ?? (t.staff as unknown as Record<string, unknown>)[code];

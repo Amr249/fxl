@@ -34,7 +34,7 @@ export default async function TaskCalendarPage({ params, searchParams }: { param
   const keep = { who: q.raw.who, project: q.raw.project, priority: q.raw.priority, label: q.raw.label };
   const nav = (mm: string) => `${base}/calendar${qs({ ...keep, m: mm !== today.slice(0, 7) && mm })}`;
   const dayList = (day: string) => `${base}/list${qs({ ...keep, who: q.raw.who || 'me', from: day, to: day })}`;
-  const title = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${first}T00:00:00Z`));
+  const title = new Intl.DateTimeFormat(locale !== 'ar' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${first}T00:00:00Z`));
   const chip = (r: (typeof rows)[number]) => (
     <Link key={r.id} href={`${base}/${r.id}`} title={taskTitle(d, r)}
       dir="auto" className={cx('block truncate rounded-xs px-1.5 py-0.5 text-xs hover:text-primary', r.status === 'done' ? 'bg-success-tint text-success line-through' : r.dueOn < today ? 'bg-danger-tint text-accent-text' : r.priority === 'urgent' || r.priority === 'high' ? 'bg-warning-tint text-warning' : 'bg-tint text-ink')}>

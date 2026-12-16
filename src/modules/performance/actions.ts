@@ -10,13 +10,14 @@ import { perfDict } from './i18n';
 import { lastMonths } from './period';
 import { perfRepo } from './repo';
 import { employeeReview, reviewFacts, reviewRepo } from './review';
+import { asLocale, twoLang } from '@/lib/i18n';
 
 export type AiReviewState = { ok?: string; error?: string } | null;
 const AI_COOLDOWN_MS = 60_000;
 
 /** AI analysis of an employee's month (management only). Advisory: it is stored and shown, nothing else changes. */
 export async function analysePerformanceAction(_: AiReviewState, fd: FormData): Promise<AiReviewState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const me = await requireStaff(locale, []); // no role listed: only admin passes
   const d = perfDict(locale).ai;
   const p = z.object({ id: z.string().uuid(), month: z.string() }).safeParse({ id: fd.get('id'), month: fd.get('month') });
@@ -29,7 +30,7 @@ export async function analysePerformanceAction(_: AiReviewState, fd: FormData): 
     if (last && Date.now() - last.getTime() < AI_COOLDOWN_MS) return { error: d.cooldown };
 
     // the figures are computed again here: nothing from the browser, and nothing but numbers, goes to the model
-    const r = await askReview(reviewFacts(who.role, await employeeReview(who, month)), locale);
+    const r = await askReview(reviewFacts(who.role, await employeeReview(who, month)), twoLang(locale));
     if (!r) return { error: d.error }; // nothing is stored on a failed call
     const { model, ...result } = r;
     const db = await getDb();
@@ -55,7 +56,7 @@ const costSchema = z.object({
 
 /** Direct costs of an order (the accountant and management only). The commission is counted from them. */
 export async function orderCostAction(_: CostState, fd: FormData): Promise<CostState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const me = await requireStaff(locale, ['finance']);
   const d = perfDict(locale).cost;
   const p = costSchema.safeParse({ orderId: fd.get('orderId'), cost: fd.get('cost') ?? '' });

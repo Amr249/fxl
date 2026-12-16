@@ -72,5 +72,5 @@ const en: typeof ar = {
   },
 };
 
-export const perfDict = (locale: string) => (locale === 'en' ? en : ar);
+export const perfDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type PerfDict = typeof ar;

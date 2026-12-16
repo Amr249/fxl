@@ -4,6 +4,7 @@ import { staffBell, staffInbox } from '@/modules/notify/staff-inbox';
 import { describeStaff } from '@/modules/notify/templates';
 import { consoleStaff } from '@/modules/staff/session';
 import { tasksDict } from '@/modules/tasks/i18n';
+import { asLocale } from '@/lib/i18n';
 
 // The open console asks this once a minute (modules/notify/staff-bell-button.tsx): the unread count, and the newest
 // unread notification when it is newer than `after`, to show on screen.
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   const me = await consoleStaff();
   if (!me) return NextResponse.json({ error: 'auth' }, { status: 401 });
   const sp = new URL(req.url).searchParams;
-  const locale = sp.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(sp.get('locale'));
   const unread = await staffBell(me.id);
   const n = unread ? await staffInbox.latest(me.id) : null;
   const B = tasksDict(locale).bell;

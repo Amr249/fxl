@@ -8,6 +8,7 @@ import { toolsFor } from '@/modules/assistant/tools';
 import { stepFrame } from '@/modules/assistant/steps';
 import { allowance } from '@/modules/assistant/usage';
 import { consoleStaff } from '@/modules/staff/session';
+import { asLocale, twoLang } from '@/lib/i18n';
 
 const HISTORY = 12; // messages of the conversation the model is given
 const BUSY = { ar: 'المساعد مشغول الآن، حاول بعد قليل.', en: 'The assistant is busy right now, try again shortly.' };
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
 
   const body = (await req.json().catch(() => null)) as { chatId?: unknown; message?: unknown; locale?: unknown; page?: unknown; steps?: unknown; mode?: unknown } | null;
   const message = typeof body?.message === 'string' ? body.message.trim().slice(0, 4000) : '';
-  const locale = body?.locale === 'en' ? 'en' : 'ar';
+  const locale = asLocale(body?.locale);
   // the page they are on, as a path of this console only
   const page = typeof body?.page === 'string' && /^\/staff(\/[\w-]+)*$/.test(body.page) && body.page.length < 120 ? body.page : null;
   // the tool switched on under the message box: its lookups are offered to the model first
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
   await assistantRepo.add(chatId, me.id, 'user', message);
   const [history, articles] = await Promise.all([assistantRepo.messages(chatId, HISTORY), articleTitles()]);
   const messages: ChatMessage[] = [
-    { role: 'system', content: systemPrompt(user, locale, { articles, page, mode }) },
+    { role: 'system', content: systemPrompt(user, twoLang(locale), { articles, page, mode }) },
     ...history.map((m) => ({ role: m.role === 'assistant' ? 'assistant' as const : 'user' as const, content: m.content.slice(0, 6000) })),
   ];
 
@@ -59,11 +60,11 @@ export async function POST(req: Request) {
       try {
         const r = await answer({ me: user, messages, tools, signal: req.signal, emit: (t) => { sent = true; controller.enqueue(enc.encode(t)); }, onStep: showSteps ? (s) => controller.enqueue(enc.encode(stepFrame(s))) : undefined });
         if (r.text) await assistantRepo.add(id, me.id, 'assistant', r.text, r.model);
-        else controller.enqueue(enc.encode(BUSY[locale]));
+        else controller.enqueue(enc.encode(BUSY[twoLang(locale)]));
       } catch (e) {
         if (!req.signal.aborted) {
           console.error('[assistant]', e instanceof Error ? `${e.name}: ${e.message}` : 'failed');
-          controller.enqueue(enc.encode(`${sent ? '\n\n' : ''}${/free-models-per-day/.test(String(e)) ? USED_UP[locale] : BUSY[locale]}`));
+          controller.enqueue(enc.encode(`${sent ? '\n\n' : ''}${/free-models-per-day/.test(String(e)) ? USED_UP[twoLang(locale)] : BUSY[twoLang(locale)]}`));
         }
       }
       try { controller.close(); } catch { /* the employee stopped the answer */ }

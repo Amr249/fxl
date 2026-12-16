@@ -107,5 +107,5 @@ const en: typeof ar = {
   },
 };
 
-export const dict = (locale: string) => (locale === 'en' ? en : ar);
+export const dict = (locale: string) => (locale === 'ar' ? ar : en);
 export type ModDict = typeof ar;

@@ -44,7 +44,7 @@ export const customStatuses = cache(async (): Promise<CustomStatus[]> => {
 /** Stage names to show in the given language: the owner's name, else the built-in one. */
 export const stageLabels = cache(async (locale: string): Promise<Record<string, string>> => {
   const rows = await stageLabelRows();
-  const en = locale === 'en';
+  const en = locale !== 'ar';
   const built = dict(locale).stages;
   const out: Record<string, string> = {};
   for (const k of SHIPMENT_STAGES) {
@@ -57,7 +57,7 @@ export const stageLabels = cache(async (locale: string): Promise<Record<string, 
 /** The shipments dictionary with the owner's stage names. Use it wherever a stage name is shown. */
 export const shipDict = async (locale: string) => ({ ...dict(locale), stages: await stageLabels(locale) as ReturnType<typeof dict>['stages'] });
 
-export const statusName = (st: Pick<CustomStatus, 'labelAr' | 'labelEn'>, locale: string) => (locale === 'en' ? st.labelEn || st.labelAr : st.labelAr || st.labelEn);
+export const statusName = (st: Pick<CustomStatus, 'labelAr' | 'labelEn'>, locale: string) => (locale !== 'ar' ? st.labelEn || st.labelAr : st.labelAr || st.labelEn);
 
 /** Names of all custom statuses by id (hidden ones too, for old events). */
 export const statusNames = cache(async (locale: string): Promise<Record<number, string>> =>

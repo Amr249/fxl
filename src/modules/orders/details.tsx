@@ -47,11 +47,11 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false, v
   const t = getDict(locale);
   const m = dict(locale);
   const x = m.details;
-  const L = (ar?: string | null, en?: string | null) => (locale === 'en' ? en : ar) || '—';
+  const L = (ar?: string | null, en?: string | null) => (locale === 'ar' ? ar : en) || '—';
   const country = (c?: string | null) => (c ? (t.countries as Record<string, string>)[c] ?? c : '—');
   const modeLabel = (v?: string | null) => (v ? (m.common as Record<string, string>)[v] ?? v : '—');
   const yesNo = (b: boolean) => (b ? x.yes : x.no);
-  const arrow = locale === 'en' ? '→' : '←';
+  const arrow = locale !== 'ar' ? '→' : '←';
   const o = d.order;
   const addr = d.address ? <>{d.address.label || d.address.recipientName} · {L(d.address.cityAr, d.address.cityEn)}{d.address.street ? ` · ${d.address.street}` : d.address.addressText ? ` · ${d.address.addressText}` : ''}</> : null;
   const supplierPay = d.kind === 'shipping' ? supplierPayOf(o.details) : null;
@@ -65,7 +65,7 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false, v
       { label: x.cnCity, value: L(d.shipping.originAr, d.shipping.originEn) },
       { label: x.dest, value: `${L(d.shipping.destAr, d.shipping.destEn)} · ${country(s.destCountry)}` },
       { label: x.mode, value: s.mode ? `${modeLabel(s.mode)}${s.seaMethod ? ' · ' + (s.seaMethod === 'fcl' ? 'FCL' : 'LCL') : ''}` : '—' },
-      ...(d.containers.length ? [{ label: x.containers, value: d.containers.map((k) => `${k.qty} × ${CONTAINER_INFO[k.type as keyof typeof CONTAINER_INFO]?.[locale === 'en' ? 'en' : 'ar'] ?? k.type}`).join('، ') }] : []),
+      ...(d.containers.length ? [{ label: x.containers, value: d.containers.map((k) => `${k.qty} × ${CONTAINER_INFO[k.type as keyof typeof CONTAINER_INFO]?.[locale !== 'ar' ? 'en' : 'ar'] ?? k.type}`).join('، ') }] : []),
       { label: x.delivery, value: s.delivery ? ({ door: x.door, port: x.portToPort, airport: x.airport } as Record<string, string>)[s.delivery] : '—' },
       ...(s.portId ? [{ label: x.port, value: L(d.shipping.portAr, d.shipping.portEn) }] : []),
       ...(addr ? [{ label: sh.address, value: addr }] : []),

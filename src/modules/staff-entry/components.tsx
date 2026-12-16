@@ -63,7 +63,7 @@ export function NewCustomerPanel(props: { d: EntryDict; locale: string; flow: En
         <div className="flex min-h-full flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
             <h2 id={title} className="text-lg text-ink">{d.addCustomer}</h2>
-            <button type="button" onClick={close} aria-label={locale === 'en' ? 'Close' : 'إغلاق'} className="grid size-10 place-items-center rounded-xs text-ink hover:bg-bg"><Icon name="close" /></button>
+            <button type="button" onClick={close} aria-label={locale !== 'ar' ? 'Close' : 'إغلاق'} className="grid size-10 place-items-center rounded-xs text-ink hover:bg-bg"><Icon name="close" /></button>
           </div>
           <div className="p-5"><NewCustomerForm {...props} /></div>
         </div>
@@ -148,7 +148,7 @@ export function StaffShipmentForm({ d, locale, customerId, orders, orderId, quic
       <ShipmentFields locale={locale} names={stageNames} />
       {state?.error && <Alert tone="danger">{state.error}</Alert>}
       <div className="flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <Link href={cancelHref} className="py-3 text-center text-sm text-muted hover:text-primary">{locale === 'en' ? 'Cancel' : 'إلغاء'}</Link>
+        <Link href={cancelHref} className="py-3 text-center text-sm text-muted hover:text-primary">{locale !== 'ar' ? 'Cancel' : 'إلغاء'}</Link>
         <SubmitButton pending={pending} variant="accent" icon="plus">{d.createShipment}</SubmitButton>
       </div>
     </form>

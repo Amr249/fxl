@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getDb } from '@/db';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { audit, notifyStaff } from '@/modules/notify';
 import { requireStaff } from '@/modules/staff/session';
 import { closeFollowUp, syncFollowUpTask } from '@/modules/tasks/auto';
@@ -18,7 +18,7 @@ import { crmRepo } from './repo';
 /** `goto`: the customer left the employee's list (handed to someone else), so the form sends them back to the list. */
 export type CrmState = { ok?: string; error?: string; goto?: string } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 /** The customer file, the list, and the sidebar badge / dashboard reminder. */
 function refresh(locale: string, id: string) {
   revalidatePath(`/${locale}/staff/customers/${id}`);

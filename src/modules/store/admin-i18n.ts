@@ -242,8 +242,8 @@ const en: typeof ar = {
 };
 
 export type StoreAdminDict = typeof ar;
-export const storeAdminDict = (locale: string): StoreAdminDict => (locale === 'en' ? en : ar);
+export const storeAdminDict = (locale: string): StoreAdminDict => (locale === 'ar' ? ar : en);
 /** "Products: {n}" + { n: 3 } */
 export const put = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 /** A store text in the console's language, falling back to Arabic. */
-export const storeText = (v: { ar: string; en?: string; zh?: string } | null | undefined, locale: string) => (v ? (locale === 'en' ? v.en || v.ar : v.ar) : '');
+export const storeText = (v: { ar: string; en?: string; zh?: string } | null | undefined, locale: string) => (v ? (locale !== 'ar' ? v.en || v.ar : v.ar) : '');

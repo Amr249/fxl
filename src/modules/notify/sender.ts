@@ -20,7 +20,7 @@ type Outcome = 'sent' | 'skipped' | 'failed';
 
 const isDev = () => process.env.NODE_ENV !== 'production';
 const list = (v: string | undefined) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-const asLocale = (v: unknown): Locale => (v === 'en' ? 'en' : 'ar');
+const asLocale = (v: unknown): Locale => (v === 'ar' ? 'ar' : v === 'en' || v === 'zh' ? 'en' : 'ar');
 
 async function sendWhatsApp(to: string, tpl: WaTemplate, locale: Locale): Promise<boolean> {
   const e = process.env;
@@ -36,7 +36,7 @@ async function sendWhatsApp(to: string, tpl: WaTemplate, locale: Locale): Promis
     headers: { Authorization: `Bearer ${e.WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       messaging_product: 'whatsapp', to: to.replace(/[^\d]/g, ''), type: 'template',
-      template: { name: tpl.name, language: { code: locale === 'en' ? (e.WHATSAPP_LANG_EN || 'en') : (e.WHATSAPP_LANG_AR || 'ar') }, components },
+      template: { name: tpl.name, language: { code: locale !== 'ar' ? (e.WHATSAPP_LANG_EN || 'en') : (e.WHATSAPP_LANG_AR || 'ar') }, components },
     }),
   }).catch((err) => { console.error('[outbox] whatsapp request failed', err); return null; });
   if (res && !res.ok) console.error('[outbox] whatsapp send failed', res.status, await res.text().catch(() => ''));

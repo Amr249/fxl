@@ -74,7 +74,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
             {inv.notes && <p className="mt-6 whitespace-pre-line rounded-xs bg-bg p-4 text-sm leading-relaxed text-body">{inv.notes}</p>}
           </Card>
 
-          <WaybillCard wb={wb} t={t} en={locale === 'en'} orderNo={d.orderNo} />
+          <WaybillCard wb={wb} t={t} en={locale !== 'ar'} orderNo={d.orderNo} />
 
           <Card title={t.payments}>
             <PaymentsList items={d.payments} t={t} locale={locale} />

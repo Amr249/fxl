@@ -4,7 +4,7 @@ import 'server-only';
 import { inArray, type AnyColumn } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
 import { fmtDate } from '@/lib/format';
-import { getDict } from '@/lib/i18n';
+import { getDict, intlTag } from '@/lib/i18n';
 import { matches } from '@/lib/search';
 import { acdDict } from '@/modules/acd/i18n';
 import { dict as billingDict } from '@/modules/billing/i18n';
@@ -117,7 +117,7 @@ async function loadNames(rows: AuditRow[], locale: string) {
   ]);
 
   const td = tasksDict(locale);
-  const two = (r?: { ar: string; en: string | null }) => (r ? (locale === 'en' ? r.en || r.ar : r.ar) : undefined);
+  const two = (r?: { ar: string; en: string | null }) => (r ? (locale !== 'ar' ? r.en || r.ar : r.ar) : undefined);
   const task = (id: string) => { const t = tasks.get(id); return t && taskTitle(td, { kind: t.kind, title: t.title, customer: customers.get(String(t.customerId))?.name }); };
   /** The current name of a record, or undefined when it no longer exists. */
   const name = (entity: string, id: unknown): string | undefined => {
@@ -222,7 +222,7 @@ function coded(r: AuditRow, key: string, v: string, l: Labels, locale: string): 
   }
 }
 
-const monthName = (m: string, locale: string) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
+const monthName = (m: string, locale: string) => new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : locale !== 'ar' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${m}-01T00:00:00Z`));
 const money = (v: unknown, cur?: unknown) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? undefined
   : `${Number(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2, maximumFractionDigits: 2 })}${typeof cur === 'string' && cur ? ` ${cur}` : ''}`);
 
@@ -238,8 +238,8 @@ function describe(r: AuditRow, n: Names, l: Labels, locale: string): Activity {
   const show = (key: string, v: unknown, c: unknown = cur): string | null => {
     if (v === null || v === undefined || v === '') return null;
     if (Array.isArray(v)) {
-      if (STAFF_KEYS.has(key)) return v.map((x) => n.name('staff', x) ?? a.former).join(locale === 'en' ? ', ' : '، ') || null;
-      if (key === 'files' && v.every((x) => typeof x === 'string' && !UUID.test(x))) return v.join(locale === 'en' ? ', ' : '، ') || null;
+      if (STAFF_KEYS.has(key)) return v.map((x) => n.name('staff', x) ?? a.former).join(locale !== 'ar' ? ', ' : '، ') || null;
+      if (key === 'files' && v.every((x) => typeof x === 'string' && !UUID.test(x))) return v.join(locale !== 'ar' ? ', ' : '، ') || null;
       return ['shipments', 'receipts', 'images', 'photos', 'lines', 'files'].includes(key) ? String(v.length) : null;
     }
     if (isObj(v)) return typeof v.ar === 'string' ? storeText(v as { ar: string; en?: string; zh?: string }, locale) || null : null;
@@ -254,7 +254,7 @@ function describe(r: AuditRow, n: Names, l: Labels, locale: string): Activity {
     if (key === 'categoryId') return n.name('store_category', t) ?? null;
     if (UUID.test(t)) return null;
     if (key === 'commissionRate') return `${Number(t)}%`;
-    if (key === 'loadPort' || key === 'destPort') return portLabel(t, locale === 'en' ? 'en' : 'ar');
+    if (key === 'loadPort' || key === 'destPort') return portLabel(t, locale !== 'ar' ? 'en' : 'ar');
     if (MONEY_KEYS.has(key) && Number.isFinite(Number(t))) return money(t, c) ?? null;
     if (USD_KEYS.has(key)) return money(t, 'USD') ?? null;
     if (key === 'reason' && /^[a-z_]+\.[a-z_]+$/.test(t)) return null; // written by the system, not by a person
@@ -263,7 +263,7 @@ function describe(r: AuditRow, n: Names, l: Labels, locale: string): Activity {
       const known = (l.quotes.reasons as Record<string, string>)[code];
       return known ? [known, ...rest].join(' — ') : t;
     }
-    if (key === 'country' && /^[A-Z]{2}$/.test(t)) return new Intl.DisplayNames([locale === 'en' ? 'en' : 'ar'], { type: 'region' }).of(t) ?? t;
+    if (key === 'country' && /^[A-Z]{2}$/.test(t)) return new Intl.DisplayNames([intlTag(locale)], { type: 'region' }).of(t) ?? t;
     if (key === 'rate') return Number(t) === 1 ? null : String(Number(t));
     if (key === 'model' && r.entity === 'staff') return null; // the AI model's technical name
     if (DAY.test(t)) return fmtDate(t, locale);
@@ -273,8 +273,8 @@ function describe(r: AuditRow, n: Names, l: Labels, locale: string): Activity {
   };
   const trip = (t: unknown) => {
     if (!isObj(t) || !t.destPort) return undefined;
-    const lang = locale === 'en' ? 'en' : 'ar';
-    return [`${portLabel(String(t.loadPort), lang)} ${lang === 'en' ? '→' : '←'} ${portLabel(String(t.destPort), lang)}`, t.carrier && iso(String(t.carrier)), t.departOn && fmtDate(String(t.departOn), locale)].filter(Boolean).join(locale === 'en' ? ', ' : '، ');
+    const lang = locale !== 'ar' ? 'en' : 'ar';
+    return [`${portLabel(String(t.loadPort), lang)} ${lang === 'en' ? '→' : '←'} ${portLabel(String(t.destPort), lang)}`, t.carrier && iso(String(t.carrier)), t.departOn && fmtDate(String(t.departOn), locale)].filter(Boolean).join(locale !== 'ar' ? ', ' : '، ');
   };
 
   // ---- the sentence
@@ -292,9 +292,9 @@ function describe(r: AuditRow, n: Names, l: Labels, locale: string): Activity {
   const orderId = n.orderOf(r, d);
   const day = /^(\d{4}-\d{2}-\d{2}):([A-Z]{3})$/.exec(r.entityId);
   const word = (v: unknown) => (typeof v === 'string' && v ? show('status', v) ?? undefined : undefined);
-  const texts = (list: unknown) => (Array.isArray(list) ? (list as Obj[]).find((x) => x.locale === (locale === 'en' ? 'en' : 'ar')) : undefined);
+  const texts = (list: unknown) => (Array.isArray(list) ? (list as Obj[]).find((x) => x.locale === (locale !== 'ar' ? 'en' : 'ar')) : undefined);
   const renamed = isObj(d.changes) && Array.isArray(d.changes.name) ? d.changes.name[1] : undefined;
-  const stored = [d.title, d.name, renamed, d.receiptNo, d.batchNo, d.number, d.invoiceNo, d.entryNo, d.transferNo, d.voucherNo, d.trackingNo, d.ticketNo, locale === 'en' ? d.nameEn || d.nameAr : d.nameAr, locale === 'en' ? d.labelEn || d.labelAr : d.labelAr]
+  const stored = [d.title, d.name, renamed, d.receiptNo, d.batchNo, d.number, d.invoiceNo, d.entryNo, d.transferNo, d.voucherNo, d.trackingNo, d.ticketNo, locale !== 'ar' ? d.nameEn || d.nameAr : d.nameAr, locale !== 'ar' ? d.labelEn || d.labelAr : d.labelAr]
     .map((v) => show('name', v)).find(Boolean);
   const values: Record<string, string | undefined> = {
     name: r.entity === 'staff_task' && r.action !== 'task.delete' ? live : live ?? (r.entity === 'notification_template' ? undefined : stored ?? undefined),
@@ -341,7 +341,7 @@ function describe(r: AuditRow, n: Names, l: Labels, locale: string): Activity {
   if (Array.isArray(r.diff) && (r.entity === 'crm_stages' || r.entity === 'shipment_stage_labels')) {
     for (const x of r.diff as Obj[]) {
       const k = String(x.key);
-      const name = show('name', locale === 'en' ? x.labelEn : x.labelAr);
+      const name = show('name', locale !== 'ar' ? x.labelEn : x.labelAr);
       const built = (r.entity === 'crm_stages' ? l.crm.stages : l.ship)[k];
       if (name) details.push({ label: built ?? a.what, after: name });
     }
@@ -409,7 +409,7 @@ function when(at: Date, locale: string) {
   const day = ksaDay(at), now = new Date();
   const label = day === ksaDay(now) ? a.today : day === ksaDay(new Date(now.getTime() - 86_400_000)) ? a.yesterday : null;
   if (!label) return fmtDate(at, locale, true);
-  return `${label} ${new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit', ...(locale === 'en' ? {} : { hour12: true }) }).format(at)}`;
+  return `${label} ${new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : locale !== 'ar' ? 'en-GB' : 'ar-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit', ...(locale !== 'ar' ? {} : { hour12: true }) }).format(at)}`;
 }
 
 export async function activity(rows: AuditRow[], locale: string): Promise<Activity[]> {

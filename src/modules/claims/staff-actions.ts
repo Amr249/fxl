@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { kickOutbox } from '@/modules/notify/sender';
 import { requireStaff } from '@/modules/staff/session';
 import type { ClaimFormState } from './actions';
@@ -11,7 +11,7 @@ import { staffUpdateClaim } from './service';
 
 /** Ops and support handle claims; finance marks them paid (admin passes every check). */
 const ROLES = ['ops', 'support', 'finance'] as const;
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const str = (fd: FormData, k: string) => { const v = fd.get(k); return typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined; };
 
 export async function staffClaimAction(_: ClaimFormState, fd: FormData): Promise<ClaimFormState> {

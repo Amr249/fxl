@@ -22,6 +22,7 @@ const PATHS = {
   'search': <><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></>,
   'external-link': <><path d="M14 5H19V10M19 5L11 13M17 14V19H5V7H10"/></>,
   'download': <><path d="M12 4V15M7 10L12 15L17 10M5 19H19"/></>,
+  'share': <><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8L15.8 6.2M8.2 13.2L15.8 17.8"/></>,
   'upload': <><path d="M12 15V4M7 9L12 4L17 9M5 19H19"/></>,
   'filter': <><path d="M4 6H20M7 12H17M10 18H14"/></>,
   'globe': <><circle cx="12" cy="12" r="8"/><path d="M4 12H20M12 4C9 6.5 9 17.5 12 20C15 17.5 15 6.5 12 4"/></>,

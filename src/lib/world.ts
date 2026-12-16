@@ -1,6 +1,8 @@
 // Every country a customer can register from: ISO 3166-1 alpha-2 code → international dialing code.
 // Names are not stored here; they come from the runtime's own region names (Intl.DisplayNames), in Arabic or
 // English. The countries FXL ships to (lib/countries.ts) are a small subset of this list.
+import { intlTag } from '@/lib/i18n';
+
 export const WORLD_DIAL: Record<string, string> = {
   AF: '93', AL: '355', DZ: '213', AS: '1684', AD: '376', AO: '244', AI: '1264', AG: '1268', AR: '54', AM: '374',
   AW: '297', AU: '61', AT: '43', AZ: '994', BS: '1242', BH: '973', BD: '880', BB: '1246', BY: '375', BE: '32',
@@ -34,7 +36,7 @@ export const isCountry = (c: string) => Object.prototype.hasOwnProperty.call(WOR
 /** Country names in a language, keyed by ISO code. Falls back to the code where the runtime has no name. */
 export function worldNames(locale: string): Record<string, string> {
   let names: Intl.DisplayNames | null = null;
-  try { names = new Intl.DisplayNames([locale === 'en' ? 'en' : 'ar'], { type: 'region' }); } catch { /* no ICU data */ }
+  try { names = new Intl.DisplayNames([intlTag(locale)], { type: 'region' }); } catch { /* no ICU data */ }
   const out: Record<string, string> = {};
   for (const c of WORLD_CODES) {
     let n: string | undefined;
@@ -46,5 +48,5 @@ export function worldNames(locale: string): Record<string, string> {
 
 /** One country's name; used where a customer's country may be outside the few the dictionaries name. */
 export function countryName(code: string, locale: string): string {
-  try { return new Intl.DisplayNames([locale === 'en' ? 'en' : 'ar'], { type: 'region' }).of(code) ?? code; } catch { return code; }
+  try { return new Intl.DisplayNames([intlTag(locale)], { type: 'region' }).of(code) ?? code; } catch { return code; }
 }

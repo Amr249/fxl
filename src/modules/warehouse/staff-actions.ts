@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { fill } from '@/lib/i18n';
+import { fill, asLocale } from '@/lib/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import type { ActionResult } from '@/ui/toast';
 import { dict } from './i18n';
@@ -11,7 +11,7 @@ import { waybillDict } from './waybill-i18n';
 
 export type ReceiptFormState = { ok?: string; error?: string; fields?: Record<string, string> } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const fields = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([k, v]) => typeof v === 'string' && v !== '' && !k.startsWith('$')));
 const ids = (fd: FormData, name: string) => fd.getAll(name).map(String).filter((v) => /^[0-9a-f-]{36}$/i.test(v)).slice(0, 30);
 

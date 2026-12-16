@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { currentCustomer } from '@/modules/auth/session';
 import { notifyRepo } from '@/modules/notify/repo';
 import { canonicalType, customerPath } from '@/modules/notify/templates';
+import { asLocale } from '@/lib/i18n';
 
 // Opening a notification: mark it as read, then go to the order / invoice / shipment / ticket it is about.
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request, { params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: raw, id } = await params;
-  const locale = raw === 'en' ? 'en' : 'ar';
+  const locale = asLocale(raw);
   const to = (path: string) => NextResponse.redirect(new URL(`/${locale}/${path}`, req.url), 303);
   const c = await currentCustomer();
   if (!c) return to('sign-in');

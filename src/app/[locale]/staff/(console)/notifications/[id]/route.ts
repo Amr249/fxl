@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { staffInbox } from '@/modules/notify/staff-inbox';
 import { staffPath, type Payload } from '@/modules/notify/templates';
 import { consoleStaff } from '@/modules/staff/session';
+import { asLocale } from '@/lib/i18n';
 
 // Opening a staff notification: mark it as read (the reader's own only), then go to the page it is about.
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request, { params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: raw, id } = await params;
-  const locale = raw === 'en' ? 'en' : 'ar';
+  const locale = asLocale(raw);
   const to = (path: string) => NextResponse.redirect(new URL(`/${locale}/${path}`, req.url), 303);
   const me = await consoleStaff();
   if (!me) return to('staff/sign-in');

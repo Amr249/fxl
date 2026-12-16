@@ -110,5 +110,5 @@ const en: typeof ar = {
   },
 };
 
-export const leadsDict = (locale: string) => (locale === 'en' ? en : ar);
+export const leadsDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type LeadsDict = typeof ar;

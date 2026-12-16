@@ -12,7 +12,7 @@ export const stageRows = cache(async () => {
 /** Stage names to show, in the given language: the name management chose, else the built-in one. */
 export const stageLabels = cache(async (locale: string): Promise<Record<Stage, string>> => {
   const rows = await stageRows();
-  const en = locale === 'en';
+  const en = locale !== 'ar';
   const built = crmDict(locale).stages;
   const out = {} as Record<Stage, string>;
   for (const k of STAGES) {

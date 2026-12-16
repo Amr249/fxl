@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { fill, getDict } from '@/lib/i18n';
+import { asLocale, fill, getDict, twoLang } from '@/lib/i18n';
 import { clientInfo } from '@/lib/request';
 import type { Err } from '@/lib/result';
 import type { FormState } from '@/modules/auth/actions';
@@ -13,7 +13,7 @@ import { dict } from './i18n';
 import { addStaff, requestStaffSignIn, resendStaff, setOwnUsername, setStaffDetails, setStaffPassword, setStaffRole, setStaffSales, setStaffStatus, signInStaffPassword, verifyStaff } from './service';
 import { endStaffSession, getStaffTicket, requireStaff, setStaffTicket, startStaffSession } from './session';
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const authMsg = (locale: string, e: Pick<Err, 'code' | 'vars'>) => {
   const errors = getDict(locale).auth.errors as Record<string, string>;
   return fill(errors[e.code] ?? errors.send, e.vars ?? {});
@@ -28,7 +28,7 @@ export async function staffSignInAction(_: FormState, fd: FormData): Promise<For
   const p = resetSchema.safeParse({ identifier: fd.get('identifier'), channel: fd.get('channel') });
   if (!p.success) return { error: authMsg(locale, { code: 'badId' }), field: 'identifier', values: values(fd) };
   const { ip } = await clientInfo();
-  const r = await requestStaffSignIn(p.data.identifier, p.data.channel, { ip, locale });
+  const r = await requestStaffSignIn(p.data.identifier, p.data.channel, { ip, locale: twoLang(locale) });
   if (!r.ok) return { error: authMsg(locale, r), field: r.field, values: values(fd) };
   await setStaffTicket(r.value.ticket);
   redirect(`/${locale}/staff/verify`);
@@ -64,7 +64,7 @@ export async function staffResendAction(_: FormState, fd: FormData): Promise<For
   if (!ticket) return { error: authMsg(locale, { code: 'noTicket' }) };
   const ch = channelSchema.safeParse(fd.get('channel'));
   const { ip } = await clientInfo();
-  const r = await resendStaff(ticket, ch.success ? ch.data : undefined, { ip, locale });
+  const r = await resendStaff(ticket, ch.success ? ch.data : undefined, { ip, locale: twoLang(locale) });
   if (!r.ok) return { error: authMsg(locale, r) };
   await setStaffTicket(r.value.ticket);
   redirect(`/${locale}/staff/verify`);

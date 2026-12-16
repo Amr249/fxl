@@ -108,7 +108,60 @@ const en: typeof ar = {
   },
 };
 
-export const storeDict = (locale: string) => (locale === 'en' ? en : ar);
+const zh: typeof ar = {
+  title: '产品',
+  sub: '浏览我们从中国供应的设备和产品。选择产品并申请报价，我们的团队会回复您价格和详细信息。',
+  all: '全部',
+  searchLabel: '搜索',
+  searchPlaceholder: '按名称、品牌或型号搜索',
+  search: '搜索',
+  clear: '清除搜索',
+  open: '查看详情',
+  empty: '暂无产品',
+  emptySub: '我们正在准备产品列表。请稍后再来查看；如果您在寻找特定产品，也可以联系我们。',
+  noResults: '没有匹配的产品',
+  noResultsSub: '请尝试其他关键词或选择其他类别。',
+  showAll: '显示全部产品',
+  back: '全部产品',
+  brand: '品牌',
+  model: '型号',
+  category: '类别',
+  features: '产品特点',
+  specs: '规格参数',
+  spec: '规格',
+  value: '数值',
+  catalog: '供应商目录',
+  catalogOpen: '打开完整目录',
+  image: '图片 {n}',
+  noImage: '暂无图片',
+  quoteTitle: '申请报价',
+  quoteSub: '产品没有固定价格。请填写您需要的数量，我们的团队将为您准备报价。',
+  quantity: '数量',
+  note: '备注',
+  optional: '选填',
+  notePlaceholder: '例如：目的港、所需规格、需要的时间',
+  send: '提交申请',
+  sent: '我们已收到您的申请，团队会尽快与您联系并提供报价。',
+  openRequest: '您已有该产品的报价申请正在处理中。待我们回复后，您可以再提交新的申请。',
+  myRequests: '报价申请',
+  productRequests: '您之前对该产品的申请',
+  noRequests: '您尚未申请该产品的报价。',
+  product: '产品',
+  date: '日期',
+  statusLabel: '状态',
+  status: { new: '新申请', answered: '已回复', closed: '已关闭' },
+  errors: {
+    generic: '申请提交失败，请重试。',
+    quantity: '请输入数量，须为 1 或以上的整数。',
+    quantityMax: '数量过大。请输入较小的数字，并在备注中说明详情。',
+    note: '备注过长（最多 1000 个字符）。',
+    product: '该产品目前不可用。',
+    open: '您已有该产品的报价申请正在处理中。',
+    tooMany: '您今天提交的申请过多。请明天再试或联系客户支持。',
+  },
+};
+
+export const storeDict = (locale: string) => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
 export type StoreDict = typeof ar;
 
 const has = (v: string | undefined | null): v is string => typeof v === 'string' && v.trim() !== '';
@@ -116,13 +169,13 @@ const has = (v: string | undefined | null): v is string => typeof v === 'string'
 /** A product / category text in the page's language; Arabic when that language is missing. */
 export function storeText(t: StoreText | null | undefined, locale: string): string {
   if (!t) return '';
-  return (locale === 'en' && has(t.en) ? t.en : t.ar) ?? '';
+  return (locale === 'zh' && has(t.zh) ? t.zh : locale !== 'ar' && has(t.en) ? t.en : t.ar) ?? '';
 }
 
 /** Features or specification lines in the page's language; the Arabic list when the other one is empty. */
 export function storeList<T extends string | StoreSpec>(l: { ar: T[]; en?: T[] } | null | undefined, locale: string): T[] {
   if (!l) return [];
-  return (locale === 'en' && l.en?.length ? l.en : l.ar) ?? [];
+  return (locale !== 'ar' && l.en?.length ? l.en : l.ar) ?? [];
 }
 
 /** Specification lines grouped by `group`, in the order the groups first appear ("" = lines without a group). */

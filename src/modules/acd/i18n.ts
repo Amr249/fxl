@@ -65,5 +65,5 @@ const en: typeof ar = {
   },
 };
 
-export const acdDict = (locale: string) => (locale === 'en' ? en : ar);
+export const acdDict = (locale: string) => (locale === 'ar' ? ar : en);
 export type AcdDict = typeof ar;

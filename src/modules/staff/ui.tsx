@@ -58,7 +58,7 @@ export function QueueList({ items, empty, icon = 'package' }: {
 export function since(d: Date | string | null | undefined, locale: string) {
   if (!d) return '—';
   const mins = Math.max(0, Math.round((Date.now() - new Date(d).getTime()) / 60_000));
-  const rtf = new Intl.RelativeTimeFormat(locale === 'en' ? 'en' : 'ar-u-nu-latn', { numeric: 'auto', style: 'short' });
+  const rtf = new Intl.RelativeTimeFormat(locale !== 'ar' ? 'en' : 'ar-u-nu-latn', { numeric: 'auto', style: 'short' });
   if (mins < 60) return rtf.format(-mins, 'minute');
   if (mins < 48 * 60) return rtf.format(-Math.round(mins / 60), 'hour');
   return rtf.format(-Math.round(mins / 1440), 'day');

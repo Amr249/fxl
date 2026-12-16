@@ -76,7 +76,7 @@ export default async function FinanceEntriesPage({ params, searchParams }: { par
           </Select>
           <Select name="category" defaultValue={filter.categoryId ?? ''} aria-label={e.category} className="h-10 text-sm">
             <option value="">{e.allCategories}</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{locale === 'en' ? c.nameEn : c.nameAr}</option>)}
+            {categories.map((c) => <option key={c.id} value={c.id}>{locale !== 'ar' ? c.nameEn : c.nameAr}</option>)}
           </Select>
           <Select name="status" defaultValue={filter.status ?? ''} aria-label={t.statusLabel} className="h-10 text-sm">
             <option value="">{e.allStatuses}</option>

@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { z } from 'zod';
-import { getDict } from '@/lib/i18n';
+import { getDict, asLocale, pick } from '@/lib/i18n';
 import type { Result } from '@/lib/result';
 import { currentCustomer } from '@/modules/auth/session';
 import type { ActionResult } from '@/ui/toast';
@@ -16,7 +16,7 @@ import { cancelOrder, createCustomsOrder, createPurchaseOrder, createShippingOrd
 export type FormState = { error?: string; ok?: string; fields?: Record<string, string> } | null;
 export type ShippingState = FormState;
 
-const localeOf = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const localeOf = (fd: FormData) => asLocale(fd.get('locale'));
 // the shipping form also asks for the supplier's payment details: their messages come last, so a request's own message wins
 const messages = (locale: string): Record<string, string> => ({ ...payDict(locale).errors, ...(getDict(locale).shipping.errors as Record<string, string>), ...dict(locale).errors });
 
@@ -112,6 +112,6 @@ export async function cancelOrderAction(fd: FormData): Promise<ActionResult> {
   const customer = await customerOr(locale);
   const id = String(fd.get('orderId'));
   // not this customer's order, or past the stage a customer may cancel at
-  if (!(await cancelOrder(customer.id, id))) return { error: locale === 'en' ? 'Could not complete this action.' : 'تعذّر تنفيذ هذا الإجراء.' };
+  if (!(await cancelOrder(customer.id, id))) return { error: pick(locale, 'تعذّر تنفيذ هذا الإجراء.', 'Could not complete this action.', '无法完成此操作。') };
   revalidatePath(`/${locale}/orders/${id}`);
 }

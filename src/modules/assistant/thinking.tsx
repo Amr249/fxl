@@ -45,7 +45,7 @@ const CSS = `
 /** `startedAt` is when the question was sent; `ms` is how long it took until the answer began (empty while working). */
 export function Thinking({ locale, steps, working, startedAt, ms }: { locale: string; steps: Step[]; working: boolean; startedAt?: number; ms?: number }) {
   const t = dict(locale);
-  const name = (k: string) => sourceOf(k)[locale === 'en' ? 1 : 0];
+  const name = (k: string) => sourceOf(k)[locale !== 'ar' ? 1 : 0];
   const [toggled, setToggled] = useState<boolean | null>(null);
   const [live, setLive] = useState(0);
   useEffect(() => {

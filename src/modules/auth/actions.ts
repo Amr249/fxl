@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { fill, getDict } from '@/lib/i18n';
+import { asLocale, fill, getDict, twoLang } from '@/lib/i18n';
 import { clientInfo } from '@/lib/request';
 import type { Err } from '@/lib/result';
 import { channelSchema, password as passwordRule, resetSchema, signInSchema, signUpSchema, verifySchema } from './schema';
@@ -10,7 +10,7 @@ import { endSession, getTicket, setTicket, startSession } from './session';
 
 export type FormState = { error?: string; field?: string; values?: Record<string, string> } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const message = (locale: string, e: Pick<Err, 'code' | 'vars'>) => {
   const m = (getDict(locale).auth.errors as Record<string, string>)[e.code] ?? getDict(locale).auth.errors.send;
   return fill(m, e.vars ?? {});
@@ -37,7 +37,7 @@ export async function resetAction(_: FormState, fd: FormData): Promise<FormState
   const p = resetSchema.safeParse({ identifier: fd.get('identifier'), channel: fd.get('channel') });
   if (!p.success) return { error: message(locale, { code: 'badId' }), field: 'identifier', values: values(fd) };
   const { ip } = await clientInfo();
-  const r = await requestReset(p.data.identifier, p.data.channel, { ip, locale });
+  const r = await requestReset(p.data.identifier, p.data.channel, { ip, locale: twoLang(locale) });
   if (!r.ok) return { error: message(locale, r), field: r.field, values: values(fd) };
   await setTicket(r.value.ticket);
   redirect(`/${locale}/verify`);
@@ -53,7 +53,7 @@ export async function signUpAction(_: FormState, fd: FormData): Promise<FormStat
     return { error: message(locale, { code }), field, values: values(fd) };
   }
   const { ip } = await clientInfo();
-  const r = await requestSignUp(p.data, { ip, locale });
+  const r = await requestSignUp(p.data, { ip, locale: twoLang(locale) });
   if (!r.ok) return { error: message(locale, r), field: r.field, values: values(fd) };
   await setTicket(r.value.ticket);
   redirect(`/${locale}/verify`);
@@ -84,7 +84,7 @@ export async function resendAction(_: FormState, fd: FormData): Promise<FormStat
   if (!ticket) return { error: message(locale, { code: 'noTicket' }) };
   const ch = channelSchema.safeParse(fd.get('channel'));
   const { ip } = await clientInfo();
-  const r = await resend(ticket, ch.success ? ch.data : undefined, { ip, locale });
+  const r = await resend(ticket, ch.success ? ch.data : undefined, { ip, locale: twoLang(locale) });
   if (!r.ok) return { error: message(locale, r) };
   await setTicket(r.value.ticket);
   redirect(`/${locale}/verify`);

@@ -136,7 +136,7 @@ export default async function StaffApprovalsPage({ params, searchParams }: { par
                   <span className="block text-xs text-muted">{fmtDate(e.day, locale)}</span>
                 </td>
                 <td className="text-body">
-                  {(locale === 'en' ? e.categoryEn : e.categoryAr) ?? '—'}
+                  {(locale !== 'ar' ? e.categoryEn : e.categoryAr) ?? '—'}
                   {e.costType && <span className="block text-xs text-muted">{f.costType[e.costType] ?? e.costType}{e.containerNo ? <> · <bdi dir="ltr">{e.containerNo}</bdi></> : null}{e.orderNo ? <> · <bdi dir="ltr">{e.orderNo}</bdi></> : null}</span>}
                 </td>
                 <td className="max-w-72 text-body"><span className="line-clamp-2">{e.description}</span>{e.party && <span className="block text-xs text-muted">{e.party}</span>}</td>

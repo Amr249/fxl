@@ -20,7 +20,7 @@ export default async function VoucherPrintPage({ params }: { params: Promise<{ l
   const t = dict(locale);
   const v = r.voucher;
   const receipt = v.kind === 'receipt';
-  const name = (ar: string, en: string) => (locale === 'en' ? en : ar);
+  const name = (ar: string, en: string) => (locale === 'ar' ? ar : en);
   const rows: [string, React.ReactNode][] = [
     [receipt ? t.vouchers.partyIn : t.vouchers.partyOut, v.party ?? r.customerName ?? '—'],
     ...(r.customerCode ? [[t.col.customer, <><bdi dir="ltr">{r.customerCode}</bdi> · {r.customerName}</>] as [string, React.ReactNode]] : []),

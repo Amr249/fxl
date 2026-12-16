@@ -32,7 +32,7 @@ export default async function ReportsPage({ params, searchParams }: { params: Pr
     <>
       <PageHead title={d.title} sub={d.sub}
         action={<>
-          <ButtonLink href={`/api/staff/reports/export?${query}&locale=${locale === 'en' ? 'en' : 'ar'}`} target="_blank" prefetch={false} variant="outline" size="sm" icon="download">{d.excel}</ButtonLink>
+          <ButtonLink href={`/api/staff/reports/export?${query}&locale=${locale !== 'ar' ? 'en' : 'ar'}`} target="_blank" prefetch={false} variant="outline" size="sm" icon="download">{d.excel}</ButtonLink>
           <ButtonLink href={`${base}/print?${query}`} target="_blank" variant="outline" size="sm" icon="document">{d.pdf}</ButtonLink>
         </>} />
 

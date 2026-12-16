@@ -41,11 +41,11 @@ export async function InspectionDetails({ orderId, type, locale, staff }: { orde
           { label: t.quantity, value: d.quantity ? <Ltr>{num(d.quantity)}</Ltr> : '—' },
           { label: t.supplierName, value: d.supplierName ? <bdi>{d.supplierName}</bdi> : '—' },
           { label: t.supplierContact, value: d.supplierContact ? <Ltr>{d.supplierContact}</Ltr> : '—' },
-          { label: t.supplierCity, value: city ? (locale === 'en' ? city.nameEn : city.nameAr) : '—' },
+          { label: t.supplierCity, value: city ? (locale !== 'ar' ? city.nameEn : city.nameAr) : '—' },
           { label: t.poRef, value: d.poRef ? <Ltr>{d.poRef}</Ltr> : '—' },
           { label: t.type, value: d.inspectionType ? t.types[d.inspectionType] : '—' },
           { label: t.readyDate, value: fmtDate(d.readyDate ? `${d.readyDate}T12:00:00Z` : null, locale) },
-          { label: t.checks, value: d.checks?.length ? d.checks.map((c) => t.checkLabels[c] ?? c).join(locale === 'en' ? ', ' : '، ') : '—' },
+          { label: t.checks, value: d.checks?.length ? d.checks.map((c) => t.checkLabels[c] ?? c).join(locale !== 'ar' ? ', ' : '، ') : '—' },
         ]} />
         {!!files.length && (
           <div className="mt-6 flex flex-col gap-3">

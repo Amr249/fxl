@@ -9,12 +9,13 @@ import { opsDict } from './ops-i18n';
 import { addReceiptPhotos, consolidateReceipts, dissolveBatch, saveReceiptLines, saveWaybill, setReceiptCheck, setReceiptCondition, setReceiptOrder, setReceiptsReady, shipBatch } from './ops-service';
 import { checkSchema, conditionSchema, forOrderSchema, lineSchema, photosSchema, shipBatchSchema, statementSchema, waybillSchema, type LineInput } from './schema';
 import { waybillDict } from './waybill-i18n';
+import { asLocale } from '@/lib/i18n';
 
 /** `at` changes on every success, so a form can reset its uploader. */
 export type OpsState = { ok?: string; error?: string; at?: number } | null;
 export type WaybillState = { ok?: string; error?: string; fields?: Record<string, string> } | null;
 
-const loc = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const strings = (fd: FormData) => Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string'));
 const uuids = (fd: FormData, name: string, max = 1000) => fd.getAll(name).map(String).filter((v) => /^[0-9a-f-]{36}$/i.test(v)).slice(0, max);
 

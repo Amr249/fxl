@@ -1,5 +1,6 @@
 'use client';
 
+import { pick } from '@/lib/i18n';
 import { dict as ordersDict } from '@/modules/orders/i18n';
 import { useMemo, useState } from 'react';
 import { Alert, Button, Choice, Field, FormSection, IconButton, Input, Select, Textarea } from '@/ui';
@@ -56,7 +57,7 @@ export function RespondForm({ locale, orderId }: { locale: string; orderId: stri
       <Field label={t.response} hint={t.responseHint}>
         <Textarea name="message" required minLength={5} maxLength={4000} />
       </Field>
-      <Field label={t.attach} optional={locale === 'en' ? 'optional' : 'اختياري'}>
+      <Field label={t.attach} optional={pick(locale, 'اختياري', 'optional', '选填')}>
         <FileUpload name="files" orderId={orderId} locale={locale} kind="other" />
       </Field>
       <Feedback state={state} />
@@ -88,7 +89,7 @@ export function QuoteResponse({ locale, orderId, quoteId }: { locale: string; or
         <div className="[&_label]:bg-white">
           <Choice name="reason" cols={1} options={Object.entries(t.reasons).map(([value, label]) => ({ value, label }))} />
         </div>
-        <Field label={t.rejectDetails} hint={t.rejectDetailsHint} optional={reason === 'other' ? undefined : locale === 'en' ? 'optional' : 'اختياري'}>
+        <Field label={t.rejectDetails} hint={t.rejectDetailsHint} optional={reason === 'other' ? undefined : pick(locale, 'اختياري', 'optional', '选填')}>
           <Textarea name="details" maxLength={1000} required={reason === 'other'} className="bg-white" />
         </Field>
         <Feedback state={rState} />
@@ -147,7 +148,7 @@ export function StaffQuoteAnswer({ locale, orderId, quoteId }: { locale: string;
   const [answer, setAnswer] = useState<'accept' | 'reject'>('accept');
   const [reason, setReason] = useState('');
   const [state, onSubmit, pending] = useFormAction(staffAnswerQuoteAction, null);
-  const choose = locale === 'en' ? '-- Choose --' : '-- اختر --';
+  const choose = pick(locale, '-- اختر --', '-- Choose --', '-- 请选择 --');
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       <Hidden locale={locale} orderId={orderId} />
@@ -173,7 +174,7 @@ export function StaffQuoteAnswer({ locale, orderId, quoteId }: { locale: string;
           {BEHALF_CHANNELS.map((x) => <option key={x} value={x}>{b.channels[x]}</option>)}
         </Select>
       </Field>
-      <Field label={b.note} hint={b.noteHint} optional={answer === 'reject' && reason === 'other' ? undefined : locale === 'en' ? 'optional' : 'اختياري'}>
+      <Field label={b.note} hint={b.noteHint} optional={answer === 'reject' && reason === 'other' ? undefined : pick(locale, 'اختياري', 'optional', '选填')}>
         <Textarea name="note" maxLength={500} className="min-h-20" />
       </Field>
       <Feedback state={state} />
@@ -191,7 +192,7 @@ export function StaffMoveForm({ locale, orderId, targets }: { locale: string; or
       <Hidden locale={locale} orderId={orderId} />
       <Field label={t.moveTo}>
         <Select name="to" required defaultValue="">
-          <option value="" disabled>{locale === 'en' ? '-- Choose --' : '-- اختر --'}</option>
+          <option value="" disabled>{pick(locale, '-- اختر --', '-- Choose --', '-- 请选择 --')}</option>
           {targets.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
         </Select>
       </Field>
@@ -268,7 +269,7 @@ export function QuoteEditor({ locale, orderId, initial, initialDiscount = '', de
         <div className="flex flex-wrap gap-2">
           {Object.entries(t.preset).map(([k, [ar, en]]) => (
             <button key={k} type="button" onClick={() => addPreset(ar, en)} className="rounded-xs bg-bg px-3 py-1.5 text-xs text-ink hover:bg-tint hover:text-primary">
-              + {locale === 'en' ? en : ar}
+              + {locale === 'ar' ? ar : en}
             </button>
           ))}
         </div>
@@ -304,7 +305,7 @@ export function QuoteEditor({ locale, orderId, initial, initialDiscount = '', de
           <p className="flex items-baseline gap-3 text-ink"><span className="text-sm text-muted">{off > 0 ? t.listPrice : t.subtotal}</span><span className={off > 0 ? 'text-base text-body tabular-nums' : 'text-2xl text-accent tabular-nums'} dir="ltr">{fmt(listTotal)} {currency}</span></p>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <Field label={t.discount} optional={locale === 'en' ? 'optional' : 'اختياري'} className="w-44">
+          <Field label={t.discount} optional={pick(locale, 'اختياري', 'optional', '选填')} className="w-44">
             <Input name="discount" dir="ltr" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} placeholder="0.00" aria-invalid={off > 0 && total <= 0} />
           </Field>
           {off > 0 && <p className="flex items-baseline gap-3 text-ink"><span className="text-sm text-muted">{t.afterDiscount}</span><span className="text-2xl text-accent tabular-nums" dir="ltr">{fmt(total)} {currency}</span></p>}

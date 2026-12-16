@@ -30,7 +30,7 @@ export function OrdersTable({ rows, t, locale, empty }: { rows: OrderRow[]; t: D
         {rows.map((r) => (
           <tr key={r.id}>
             <td className="whitespace-nowrap"><Link href={href(r)} className="text-ink hover:text-primary"><bdi dir="ltr">{r.orderNo}</bdi></Link></td>
-            <td>
+            <td className="whitespace-nowrap">
               <span className="flex items-center gap-2 text-body">
                 <Icon name={TYPE_ICON[r.type] ?? 'package'} size={16} className="shrink-0 text-primary" />
                 {type(r.type)}

@@ -7,13 +7,14 @@ import { requireStaff } from '@/modules/staff/session';
 import type { ActionResult } from '@/ui/toast';
 import { deleteArticle, saveArticle } from './articles';
 import { ARTICLE_MAX, articlesDict } from './articles-i18n';
+import { asLocale } from '@/lib/i18n';
 
 export type ArticleState = { ok?: string; error?: string; field?: string } | null;
 const uuid = z.string().uuid();
 
 /** Adds an article, or saves an existing one (with `id`). Management only. */
 export async function articleSaveAction(_: ArticleState, fd: FormData): Promise<ArticleState> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const me = await requireStaff(locale, ['admin']);
   const t = articlesDict(locale);
   const id = String(fd.get('id') ?? '');
@@ -37,7 +38,7 @@ export async function articleSaveAction(_: ArticleState, fd: FormData): Promise<
 }
 
 export async function articleDeleteAction(fd: FormData): Promise<ActionResult> {
-  const locale = fd.get('locale') === 'en' ? 'en' : 'ar';
+  const locale = asLocale(fd.get('locale'));
   const me = await requireStaff(locale, ['admin']);
   const t = articlesDict(locale);
   const id = uuid.safeParse(fd.get('id'));

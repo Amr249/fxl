@@ -19,7 +19,17 @@ const en: typeof ar = {
   left: '{no} recorded. Complete the waybill and the photos; a task for it is in your tasks.', photos: 'Photos of the goods',
   errors: { shippingMark: 'Enter the shipping mark.', mode: 'Choose sea or air.', description: 'Enter the product name.', cbm: 'Enter the volume (CBM).', receivedOn: 'The date is not valid.' },
 };
-export const waybillDict = (locale: string) => (locale === 'en' ? en : ar);
+const zh: typeof en = {
+  title: '进仓单', open: '查看进仓单', print: '打印', back: '返回', tab: '等待进仓单或照片',
+  mark: '唛头', mode: '运输方式', modes: { sea: '海运', air: '空运' }, choose: '请选择',
+  pieces: '件数', phone: '联系电话（供应商）', sizes: '箱规（厘米）', sizesPh: '177×116×176', receivedOn: '收货日期',
+  goods: '品名', save: '保存进仓单',
+  has: '进仓单已完成', needs: '进仓单缺失', hasPhotos: '照片已上传', needsPhotos: '照片缺失', sent: '已发送给客户',
+  saved: '进仓单已保存。', savedSent: '进仓单已保存，并已连同照片发送给客户。', photosSent: '照片已上传，并已连同进仓单发送给客户。',
+  left: '{no} 已登记。请补全进仓单和货物照片，相关任务已加入您的任务列表。', photos: '货物照片',
+  errors: { shippingMark: '请填写唛头。', mode: '请选择海运或空运。', description: '请填写品名。', cbm: '请填写体积 (CBM)。', receivedOn: '日期无效。' },
+};
+export const waybillDict = (locale: string) => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
 
 /** The paper slip's own labels (Chinese and Arabic), the warehouse phones and its note, the same in both languages of the portal. */
 export const SLIP = {

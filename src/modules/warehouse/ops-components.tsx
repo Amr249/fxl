@@ -26,7 +26,7 @@ type Shot = { id: string; name: string; mime: string };
  */
 export function PhotoCapture({ name, customerId, locale }: { name: string; customerId: string; locale: string }) {
   const d = opsDict(locale);
-  const e = locale === 'en' ? UPLOAD_ERR.en : UPLOAD_ERR.ar;
+  const e = locale !== 'ar' ? UPLOAD_ERR.en : UPLOAD_ERR.ar;
   const [shots, setShots] = useState<Shot[]>([]);
   const [busy, setBusy] = useState(0);
   const [error, setError] = useState<string | null>(null);

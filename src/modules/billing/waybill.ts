@@ -21,7 +21,7 @@ const volKg = (cbm: unknown, mode: string | null | undefined) => {
 
 export async function deriveWaybill(orderId: string, locale: string): Promise<Waybill> {
   const db = await getDb();
-  const en = locale === 'en';
+  const en = locale !== 'ar';
   const g = getDict(locale);
   const wb = dict(locale).wb;
   const country = (c: string | null | undefined) => (c ? ((g.countries as Record<string, string>)[c] ?? c) : '');

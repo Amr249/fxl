@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import Link from '@/ui/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { LANG_NAMES, LOCALES, type Locale } from '@/lib/i18n';
 import { cx, Icon, TabLinks, type IconName } from './index';
 import { RAIL_COOKIE, closedCookie } from './shell-cookies';
 
@@ -180,13 +181,38 @@ export function SectionTabs({ locale, groups }: { locale: string; groups: NavGro
   return <div className="mb-6"><TabLinks tabs={tabs.map((x) => ({ href: `/${locale}/${x.href}`, label: x.label, active: path === `/${locale}/${x.href}` }))} /></div>;
 }
 
-/** Same page in the other language. */
-export function LangSwitch({ locale, label, className }: { locale: string; label: string; className?: string }) {
+/** Language menu: the same page in another language. `locales` limits the choice (the staff system has no Chinese). */
+export function LangSwitch({ locale, locales = LOCALES, className }: { locale: string; label?: string; locales?: readonly Locale[]; className?: string }) {
   const path = usePathname();
-  const other = locale === 'en' ? 'ar' : 'en';
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const current = LANG_NAMES[locale as Locale] ?? LANG_NAMES.ar;
   return (
-    <Link href={path.replace(/^\/(ar|en)/, `/${other}`)} className={cx('inline-flex h-10 items-center gap-2 rounded-xs border border-line px-3 text-sm text-ink hover:bg-tint hover:text-primary', className)}>
-      <Icon name="globe" size={18} />{label}
-    </Link>
+    <div ref={box} className={cx('relative', className)}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
+        className="inline-flex h-10 items-center gap-2 rounded-xs border border-line px-3 text-sm text-ink hover:bg-tint hover:text-primary">
+        <Icon name="globe" size={18} />{current}<Icon name="chevron-down" size={14} />
+      </button>
+      {open && (
+        <ul role="menu" className="absolute end-0 top-full z-40 mt-1 min-w-36 rounded-xs border border-line bg-white py-1 shadow-lg">
+          {locales.map((l) => (
+            <li key={l} role="none">
+              <Link role="menuitem" href={path.replace(/^\/(ar|en|zh)(?=\/|$)/, `/${l}`)} lang={l} onClick={() => setOpen(false)} aria-current={l === locale ? 'true' : undefined}
+                className={cx('flex h-10 items-center px-4 text-sm', l === locale ? 'bg-tint text-primary' : 'text-ink hover:bg-bg')}>
+                {LANG_NAMES[l]}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

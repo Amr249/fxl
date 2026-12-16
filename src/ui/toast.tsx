@@ -13,9 +13,9 @@ type Item = { id: number; kind: Kind; text: string };
 const EVENT = 'fxl:toast';
 
 const fallback = (kind: Kind) => {
-  const en = window.location.pathname.startsWith('/en');
-  if (kind === 'success') return en ? 'Done successfully.' : 'تمت العملية بنجاح.';
-  return en ? 'Something went wrong. Please try again.' : 'تعذّر تنفيذ العملية. حاول مرة أخرى.';
+  const l = window.location.pathname.slice(1, 3);
+  if (kind === 'success') return l === 'zh' ? '操作成功。' : l === 'en' ? 'Done successfully.' : 'تمت العملية بنجاح.';
+  return l === 'zh' ? '出现问题，请重试。' : l === 'en' ? 'Something went wrong. Please try again.' : 'تعذّر تنفيذ العملية. حاول مرة أخرى.';
 };
 
 /** Shows a message; with no text, a general "done" or "failed" in the page's language. */
@@ -39,7 +39,7 @@ export function Toaster() {
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);
   }, []);
-  const en = typeof window !== 'undefined' && window.location.pathname.startsWith('/en');
+  const en = typeof window !== 'undefined' && /^\/(en|zh)(\/|$)/.test(window.location.pathname);
   return (
     <div aria-live="polite" className="pointer-events-none fixed bottom-4 left-4 z-[100] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2 print:hidden">
       {items.map((i) => (

@@ -47,7 +47,7 @@ export function lastMonths(n = 12, now = new Date()) {
 /** "ديسمبر 2026" / "December 2026", Latin digits. */
 export function monthLabel(ym: string, locale: string) {
   const [y, m] = ym.split('-').map(Number);
-  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+  return new Intl.DateTimeFormat(locale !== 'ar' ? 'en-GB' : 'ar-u-nu-latn-ca-gregory', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
 }
 
 /** The given month and the ones before it, newest first. */

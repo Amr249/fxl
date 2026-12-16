@@ -149,13 +149,13 @@ export function AddressForm({ t, locale, cities }: { t: Dict; locale: string; ci
             <option value="SA">{t.countries.SA}</option><option value="SD">{t.countries.SD}</option>
           </Select>
         </Field>
-        <Field label={a.label} optional={t.common.optional}><Input name="label" placeholder={locale === 'en' ? 'Warehouse, Office…' : 'المستودع، المكتب…'} /></Field>
+        <Field label={a.label} optional={t.common.optional}><Input name="label" placeholder={locale !== 'ar' ? 'Warehouse, Office…' : 'المستودع، المكتب…'} /></Field>
         <Field label={a.recipient}><Input name="recipientName" required /></Field>
         <Field label={a.deliveryPhone}><Input name="phone" type="tel" dir="ltr" className="text-start" required /></Field>
         <Field label={a.city}>
           <Select name="cityId" defaultValue="" required>
             <option value="">{t.common.choose}</option>
-            {regions.map((r) => <optgroup key={r} label={r}>{list.filter((c) => (c.region ?? '') === r).map((c) => <option key={c.id} value={c.id}>{locale === 'en' ? c.nameEn : c.nameAr}</option>)}</optgroup>)}
+            {regions.map((r) => <optgroup key={r} label={r}>{list.filter((c) => (c.region ?? '') === r).map((c) => <option key={c.id} value={c.id}>{locale !== 'ar' ? c.nameEn : c.nameAr}</option>)}</optgroup>)}
           </Select>
         </Field>
         {country === 'SA' ? (

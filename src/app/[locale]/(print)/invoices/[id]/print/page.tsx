@@ -46,7 +46,7 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ l
 
   const t = dict(locale);
   const p = t.printPage, f = t.wb.f;
-  const en = locale === 'en';
+  const en = locale !== 'ar';
   const inv = d.invoice, c = d.customer;
   const seller = sellerInfo();
   const bank = bankDetails();

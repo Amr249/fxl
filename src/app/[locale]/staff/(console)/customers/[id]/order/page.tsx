@@ -36,7 +36,7 @@ export default async function StaffNewOrderPage({ params, searchParams }: { para
             <StaffOrderForm key={type} d={d} locale={locale} customerId={c.id} type={type} cities={cities} ports={ports}
               fields={orderFields(type, locale, t.countries as Record<string, string>, { hasAddresses: addresses.length > 0, company: c.companyName })}
               addresses={addresses.map((a) => ({ id: a.id, country: a.country, label: a.label || a.recipientName }))}
-              containerLabels={Object.fromEntries(CONTAINER_TYPES.map((k) => [k, CONTAINER_INFO[k][locale === 'en' ? 'en' : 'ar']]))} />
+              containerLabels={Object.fromEntries(CONTAINER_TYPES.map((k) => [k, CONTAINER_INFO[k][locale !== 'ar' ? 'en' : 'ar']]))} />
           </Card>
         )}
       </div>

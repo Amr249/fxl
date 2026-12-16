@@ -8,10 +8,11 @@ import { requireStaff } from '@/modules/staff/session';
 import { dict } from './i18n';
 import { inspectionSchema, reportSchema } from './schema';
 import { addInspectionReport, createInspectionOrder } from './service';
+import { asLocale } from '@/lib/i18n';
 
 export type InspectionFormState = { error?: string; ok?: string; fields?: Record<string, string> } | null;
 
-const localeOf = (fd: FormData) => (fd.get('locale') === 'en' ? 'en' : 'ar');
+const localeOf = (fd: FormData) => asLocale(fd.get('locale'));
 const isId = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 const ids = (fd: FormData, name: string) => fd.getAll(name).map(String).filter(isId);
 /** Riyadh business day (UTC+3). */

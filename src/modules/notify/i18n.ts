@@ -29,6 +29,8 @@ const claimPaid = (v: EventVars) => v.claimStatus === 'approved' || v.claimStatu
 // purchase.stage carries the stage code in `result` (modules/purchasing)
 const arPurchaseStage: Record<string, string> = { at_factory: 'لدى المصنع', preparing: 'قيد التجهيز', ready: 'جاهز', sent_to_warehouse: 'مرسل للمستودع', received: 'مستلم' };
 const enPurchaseStage: Record<string, string> = { at_factory: 'at the factory', preparing: 'being prepared', ready: 'ready', sent_to_warehouse: 'sent to the warehouse', received: 'received' };
+const zhClaimStatus: Record<string, string> = { submitted: '待审核', under_review: '审核中', approved: '已批准', rejected: '已拒绝', paid: '已支付赔偿' };
+const zhPurchaseStage: Record<string, string> = { at_factory: '在工厂', preparing: '备货中', ready: '已备妥', sent_to_warehouse: '已发往仓库', received: '已收货' };
 
 const arEvents: Record<string, Sentence> = {
   'order.submitted': { title: 'استلمنا طلبك', text: (v) => [...(v.order ? ['استلمنا طلبك ', v.order] : ['استلمنا طلبك']), '، وسيرسل لك فريقنا عرض السعر في أقرب وقت.'] },
@@ -79,6 +81,31 @@ const enEvents: Record<string, Sentence> = {
   'acd.approved': { title: 'ACD certificate approved', text: (v) => ['The ACD certificate', ...opt(v.order, ' for order ', v.order!), ' was approved. You can find it on the order page.'] },
   'purchase.stage': { title: 'Purchase update', text: (v) => ['Your purchase order', ...opt(v.order, ' ', v.order!), ...(v.result ? [' is now ', enPurchaseStage[v.result] ?? v.result, '.'] : [' moved to a new stage.'])] },
   _: { title: 'New update', text: () => ['You have a new update in your FXL portal account.'] },
+};
+
+const zhEvents: Record<string, Sentence> = {
+  'order.submitted': { title: '已收到您的订单', text: (v) => ['我们已收到您的订单', ...opt(v.order, ' ', v.order!), '，我们的团队将尽快向您发送报价。'] },
+  'order.needs_action': { title: '您的订单需要处理', text: (v) => ['您的订单', ...opt(v.order, ' ', v.order!, ' '), '需要您处理', ...(v.note ? ['：', v.note] : ['。请打开订单查看所需内容。'])] },
+  'order.status': { title: '订单状态更新', text: (v) => v.status ? ['您的订单', ...opt(v.order, ' ', v.order!, ' '), '当前状态为“', v.status, '”。'] : ['您的订单', ...opt(v.order, ' ', v.order!, ' '), '已更新。'] },
+  'quote.sent': { title: '您的报价已准备好', text: (v) => [...opt(v.order, '订单 ', v.order!, ' 的'), '报价已准备好', ...opt(v.amount, '：', v.amount!), '。请在门户中查看并确认。'] },
+  'quote.accepted': { title: '已确认报价', text: (v) => ['您已确认', ...opt(v.order, '订单 ', v.order!, ' 的'), '报价。我们的团队正在准备发货。'] },
+  'quote.rejected': { title: '已拒绝报价', text: (v) => ['我们已记录您拒绝了', ...opt(v.order, '订单 ', v.order!, ' 的'), '报价。如需了解详情，我们很乐意与您沟通。'] },
+  'invoice.issued': { title: '新发票', text: (v) => [...(v.invoice ? ['发票 ', v.invoice, ' '] : ['一张新发票']), '已开具', ...opt(v.amount, '，金额 ', v.amount!), ...opt(v.order, '（订单 ', v.order!, '）'), '。您可以在门户中付款。'] },
+  'payment.received': { title: '已收到付款', text: (v) => ['我们已收到您', ...opt(v.invoice, '针对发票 ', v.invoice!, ' 的'), '付款', ...opt(v.amount, '，金额 ', v.amount!), '。谢谢！'] },
+  'payment.rejected': { title: '付款未确认', text: (v) => ['我们无法确认您', ...opt(v.invoice, '针对发票 ', v.invoice!, ' 的'), '付款', ...(v.note ? ['：', v.note] : ['。请检查付款凭证并重新上传。'])] },
+  'shipment.stage': { title: '您的货运状态已更新', text: (v) => ['您的货物', ...opt(v.tracking ?? v.order, ' ', (v.tracking ?? v.order)!, ' '), v.stage ? `当前状态为：${v.stage}。` : '状态已更新。'] },
+  'ticket.reply': { title: '您的工单有新回复', text: (v) => ['FXL 已回复您的工单', ...opt(v.ticket, ' ', v.ticket!), ...opt(v.subject, `“${v.subject}”`), '。'] },
+  'warehouse.received': { title: '您的货物已到达我们的中国仓库', text: (v) => ['我们的中国仓库已收到', ...opt(v.supplier, `来自 ${v.supplier} 的`), ...(v.cartons ? [' ', v.cartons, ' 箱货物'] : ['您的货物']), ...opt(v.receipt, '（', v.receipt!, '）'), '。请在门户中查看照片并申请发货。'] },
+  'warehouse.waybill': { title: '您的运单和照片已准备好', text: (v) => ['您的货物', ...opt(v.cartons, '（', v.cartons!, ' 箱）'), '已到达我们的中国仓库。运单', ...opt(v.receipt, ' ', v.receipt!, ' '), '和照片已上传至门户。'] },
+  'warehouse.packed': { title: '您的货物有新照片', text: (v) => ['我们已添加您货物', v.result === 'after_packing' ? '包装后' : v.result === 'before_packing' ? '包装前' : '', '的照片', ...opt(v.receipt, '（', v.receipt!, '）'), '。请在门户中查看。'] },
+  'inspection.report': { title: '验货报告已出', text: (v) => [...opt(v.order, '订单 ', v.order!, ' 的'), '验货报告已出', v.result === 'pass' ? '：合格。' : v.result === 'fail' ? '：不合格。' : v.result === 'partial' ? '：部分合格。' : '。', '请打开订单查看详情和照片。'] },
+  'supplier_payment.recorded': { title: '供应商付款更新', text: (v) => v.result === 'failed'
+    ? ['向您的供应商', ...opt(v.order, '（订单 ', v.order!, '）'), '的付款', ...opt(v.amount, ' ', v.amount!), '未能完成。我们的团队正在处理，并会与您联系。']
+    : ['我们已向您的供应商付款', ...opt(v.amount, ' ', v.amount!), ...opt(v.order, '（订单 ', v.order!, '）'), '。转账凭证可在订单页面查看。'] },
+  'claim.status': { title: '索赔更新', text: (v) => ['您的索赔', ...opt(v.claim, ' ', v.claim!, ' '), ...(v.claimStatus ? ['当前状态：', zhClaimStatus[v.claimStatus] ?? v.claimStatus] : ['已更新']), ...opt(v.amount && claimPaid(v), '，金额 ', v.amount!), '。', ...opt(v.note, v.note!)] },
+  'acd.approved': { title: 'ACD 证书已批准', text: (v) => [...opt(v.order, '订单 ', v.order!, ' 的'), 'ACD 证书已获批准。您可以在订单页面找到它。'] },
+  'purchase.stage': { title: '采购更新', text: (v) => ['您的采购订单', ...opt(v.order, ' ', v.order!, ' '), ...(v.result ? ['当前状态：', zhPurchaseStage[v.result] ?? v.result, '。'] : ['已进入新阶段。'])] },
+  _: { title: '新动态', text: () => ['您的 FXL 门户账户有新的动态。'] },
 };
 
 // Staff alerts (email to STAFF_NOTIFY_EMAIL, optional WhatsApp)
@@ -170,6 +197,51 @@ const enStaff: Record<string, Sentence> = {
   'supplier_payment.recorded': { title: "Payment to your customer's supplier", text: (v) => [v.result === 'failed' ? 'The payment to the supplier failed' : 'A payment to the supplier was recorded', ...opt(v.amount, ' (', v.amount!, ')'), ...opt(v.order, ' for order ', v.order!), '.'] },
   _: { title: 'Portal alert', text: () => ['Something new in the client portal needs a look.'] },
 };
+const who = (v: EventVars) => (v.customer ? `${v.customer} ` : '客户');
+const zhStaff: Record<string, Sentence> = {
+  'order.submitted': { title: '新订单待报价', text: (v) => ['新订单', ...opt(v.order, ' ', v.order!), ...opt(v.customer, `（${v.customer}）`), '正在等待报价。'] },
+  'ticket.message': { title: '新的支持消息', text: (v) => ['工单', ...opt(v.ticket, ' ', v.ticket!), ...opt(v.subject, `“${v.subject}”`), '收到新消息', ...opt(v.customer, `（来自 ${v.customer}）`), '。'] },
+  'ticket.new': { title: '新的支持工单', text: (v) => [who(v), '提交了新工单', ...opt(v.ticket, ' ', v.ticket!), ...opt(v.subject, `“${v.subject}”`), '。'] },
+  'payment.receipt': { title: '待审核的转账凭证', text: (v) => [who(v), '上传了', ...opt(v.invoice, '发票 ', v.invoice!, ' 的'), '转账凭证', ...opt(v.amount, '（', v.amount!, '）'), '。'] },
+  'invoice.drafts': { title: '待审核的运费发票草稿', text: () => ['已为即将到港的集装箱生成运费发票草稿，请审核并批准。'] },
+  'invoice.request': { title: '发票待审批', text: (v) => [...(v.invoice ? ['发票 ', v.invoice] : ['一张新发票']), ...opt(v.amount, '（金额 ', v.amount!, '）'), ...opt(v.order, '（订单 ', v.order!, '）'), '正在等待会计或管理层审批。'] },
+  'invoice.approved': { title: '发票已批准，可以发送', text: (v) => [...(v.invoice ? ['发票 ', v.invoice] : ['该发票']), ...opt(v.order, '（订单 ', v.order!, '）'), '已获批准。请在其页面发送给客户。'] },
+  'quote.accepted': { title: '报价已确认', text: (v) => ['客户已确认', ...opt(v.order, '订单 ', v.order!, ' 的'), '报价。'] },
+  'quote.rejected': { title: '报价已拒绝', text: (v) => ['客户拒绝了', ...opt(v.order, '订单 ', v.order!, ' 的'), '报价', ...opt(v.note, `：${v.note}`), '。'] },
+  'claim.new': { title: '新的损坏 / 丢失索赔', text: (v) => [who(v), '提交了新的索赔', ...opt(v.claim, ' ', v.claim!), ...opt(v.tracking, '（货物 ', v.tracking!, '）'), ...opt(v.amount, '，金额 ', v.amount!), '。'] },
+  'expense.approved': { title: '费用已批准', text: (v) => ['管理层已批准费用', ...opt(v.entry, ' ', v.entry!), ...opt(v.amount, '（', v.amount!, '）'), '。', ...opt(v.note, `备注：${v.note}`)] },
+  'expense.rejected': { title: '费用被拒绝', text: (v) => ['管理层拒绝了费用', ...opt(v.entry, ' ', v.entry!), ...opt(v.amount, '（', v.amount!, '）'), ...(v.note ? [`。原因：${v.note}`] : []), '。您可以修改后重新提交。'] },
+  'admin.daily_summary': { title: '每日汇总', text: (v) => (v.lines ?? []).flatMap((l, i) => (i ? ['\n', l] : [l])) },
+  'customer.assigned': { title: '分配给您的客户', text: (v) => [!v.count || v.count === 1 ? '有一位客户已分配给您' : `有 ${v.count} 位客户已分配给您`, '。'] },
+  'credit.decided': { title: '赊销审批结果', text: (v) => [v.result === 'approved' ? '管理层已批准' : '管理层已拒绝', ...opt(v.order, '订单 ', v.order!, ' 的'), '赊销', ...opt(v.result === 'approved' && v.count, `（${v.count} 天）`), '。', ...opt(v.note, `备注：${v.note}`)] },
+  'store.quote_request': { title: '产品报价申请', text: (v) => [v.customer ? `${v.customer} ` : '有客户', '申请了', v.product ? `“${v.product}”` : '一款商城产品', '的报价', ...opt(v.count, '，数量：', { c: String(v.count) }), '。', ...opt(v.note, `客户备注：${v.note}`)] },
+  'ticket.reopened': { title: '工单已重新打开', text: (v) => [who(v), '重新打开了工单', ...opt(v.ticket, ' ', v.ticket!), ...opt(v.subject, `“${v.subject}”`), '。'] },
+  'customer.new': { title: '新客户', text: (v) => [v.customer ? `${v.customer} 开通了账户。` : '有新客户开通了账户。'] },
+  'order.customer_reply': { title: '客户已回复您的问题', text: (v) => [who(v), '已提交', ...opt(v.order, '订单 ', v.order!, ' '), '所需的信息。订单可以审核了。'] },
+  'order.cancelled': { title: '客户取消了订单', text: (v) => [who(v), '取消了订单', ...opt(v.order, ' ', v.order!), '。'] },
+  'packing.updated': { title: '新的装箱单', text: (v) => [who(v), '更新了', ...opt(v.order, '订单 ', v.order!, ' 的'), '装箱单。'] },
+  'documents.uploaded': { title: '客户上传了新文件', text: (v) => [who(v), '上传了', ...opt(v.order, '订单 ', v.order!, ' 的'), '文件。'] },
+  'order.handoff': { title: '订单已移交运营', text: (v) => ['订单', ...opt(v.order, ' ', v.order!), ...opt(v.customer, `（${v.customer}）`), ' 已移交运营团队。', ...opt(v.note, `备注：${v.note}`)] },
+  'quote.approval': { title: '报价待您审批', text: (v) => [...opt(v.order, '订单 ', v.order!, ' 的'), '一份含折扣或低价的报价', ...opt(v.amount, '（', v.amount!, '）'), '正在等待管理层审批。'] },
+  'quote.decided': { title: '您的报价审批结果', text: (v) => [v.result === 'approved' ? '管理层已批准报价，并已发送给客户' : '管理层拒绝了报价', ...opt(v.order, '，订单 ', v.order!), '。', ...opt(v.note, `备注：${v.note}`)] },
+  'credit.requested': { title: '赊销待您审批', text: (v) => ['有一笔赊销申请', ...opt(v.order, '（订单 ', v.order!, '）'), ...opt(v.count, `，期限 ${v.count} 天`), '。', ...opt(v.note, `原因：${v.note}`)] },
+  'expense.submitted': { title: '费用待您审批', text: (v) => ['费用', ...opt(v.entry, ' ', v.entry!), ...opt(v.amount, '（', v.amount!, '）'), ' 正在等待管理层审批。'] },
+  'payment.received': { title: '付款已确认', text: (v) => ['一笔付款', ...opt(v.customer, `（来自 ${v.customer}）`), ...opt(v.amount, '，金额 ', v.amount!), ...opt(v.invoice, '，发票 ', v.invoice!), '，已确认。'] },
+  'payment.rejected': { title: '付款凭证被拒绝', text: (v) => ['付款凭证', ...opt(v.customer, `（来自 ${v.customer}）`), ...opt(v.invoice, '，发票 ', v.invoice!), '，已被拒绝。', ...opt(v.note, `原因：${v.note}`)] },
+  'invoice.overdue': { title: '发票已逾期', text: (v) => [...(v.invoice ? ['发票 ', v.invoice] : ['一张发票']), ...opt(v.customer, `（${v.customer}）`), ' 已超过付款期限', ...opt(v.amount, '，余额 ', v.amount!), '。'] },
+  'container.late': { title: '集装箱延误', text: (v) => ['集装箱', ...opt(v.container, ' ', v.container!, ' '), '已超过备货截止日期，仍未发出。'] },
+  'claim.status': { title: '索赔更新', text: (v) => ['索赔', ...opt(v.claim, ' ', v.claim!), ...opt(v.customer, `（${v.customer}）`), ...(v.claimStatus ? [' 当前状态：', zhClaimStatus[v.claimStatus] ?? v.claimStatus] : [' 已更新']), '。'] },
+  'order.status': { title: '订单状态已变更', text: (v) => ['订单', ...opt(v.order, ' ', v.order!), ...opt(v.customer, `（${v.customer}）`), ...(v.status ? [' 当前状态为“', v.status, '”'] : [' 已更新']), '。'] },
+  'order.needs_action': { title: '已向客户索取信息', text: (v) => ['订单', ...opt(v.order, ' ', v.order!), ...opt(v.customer, `（${v.customer}）`), ' 正在等待客户提供信息', ...opt(v.note, `：${v.note}`), '。'] },
+  'warehouse.waybill': { title: '客户货物的运单和照片', text: (v) => ['运单', ...opt(v.receipt, ' ', v.receipt!), ...opt(v.customer, `（${v.customer}）`), ' 及照片已发送给客户。'] },
+  'warehouse.received': { title: '货物已到达仓库', text: (v) => [...opt(v.customer, `${v.customer} 的`), '货物已到达中国仓库', ...opt(v.receipt, '，收货单 ', v.receipt!), ...opt(v.cartons, '，箱数：', v.cartons!), '。'] },
+  'shipment.stage': { title: '客户货运更新', text: (v) => ['货物', ...opt(v.tracking, ' ', v.tracking!), ...opt(v.customer, `（${v.customer}）`), ...(v.stage ? [' 当前状态为“', v.stage, '”'] : [' 已更新']), '。'] },
+  'purchase.stage': { title: '采购订单更新', text: (v) => ['采购订单', ...opt(v.order, ' ', v.order!), ...opt(v.customer, `（${v.customer}）`), ...(v.result ? [' 当前状态：', zhPurchaseStage[v.result] ?? v.result] : [' 已进入新阶段']), '。'] },
+  'acd.approved': { title: 'ACD 证书已批准', text: (v) => [...opt(v.order, '订单 ', v.order!, ' '), ...opt(v.customer, `（${v.customer}）`), ...opt(v.order || v.customer, '的'), 'ACD 证书已获批准。'] },
+  'inspection.report': { title: '验货报告已出', text: (v) => [...opt(v.order, '订单 ', v.order!, ' '), ...opt(v.customer, `（${v.customer}）`), ...opt(v.order || v.customer, '的'), '验货报告已出。'] },
+  'supplier_payment.recorded': { title: '客户的供应商付款', text: (v) => [v.result === 'failed' ? '向供应商的付款失败' : '已登记一笔向供应商的付款', ...opt(v.amount, '（', v.amount!, '）'), ...opt(v.order, '，订单 ', v.order!), '。'] },
+  _: { title: '门户提醒', text: () => ['客户门户中有新内容需要查看。'] },
+};
 
 const ar = {
   title: 'الإشعارات',
@@ -222,7 +294,32 @@ const en: typeof ar = {
   staff: enStaff,
 };
 
-export const dict = (locale: string) => (locale === 'en' ? en : ar);
+const zh: typeof ar = {
+  title: '通知',
+  sub: '您的订单、货运、发票和支持工单的所有动态，集中在一处。',
+  find: '订单号、货运号或通知内容', markAll: '全部标为已读',
+  allRead: '所有通知均已读',
+  tabAll: '全部',
+  tabUnread: '未读',
+  empty: '暂无通知',
+  emptySub: '您的订单或货运一有变化，我们就会在这里通知您。',
+  emptyUnread: '没有未读通知',
+  unread: '新',
+  open: '打开',
+  newer: '较新',
+  older: '较早',
+  page: '第 {n} 页',
+  hello: '{name}，您好：',
+  helloNoName: '您好：',
+  openPortal: '在门户中打开',
+  footer: '您收到此消息是因为您订阅了 FXL 客户门户提醒。您可以在账户页面更改通知方式。',
+  staffFooter: '来自 FXL 客户门户的内部提醒。',
+  brand: 'FXL Logistics',
+  events: zhEvents,
+  staff: zhStaff,
+};
+
+export const dict = (locale: string) => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
 export type NotifyDict = typeof ar;
 /** Words for the raw codes some events carry, for the owner-edited texts (./custom.ts). */
-export const codeLabels = { ar: { claim: arClaimStatus, purchase: arPurchaseStage }, en: { claim: enClaimStatus, purchase: enPurchaseStage } };
+export const codeLabels = { ar: { claim: arClaimStatus, purchase: arPurchaseStage }, en: { claim: enClaimStatus, purchase: enPurchaseStage }, zh: { claim: zhClaimStatus, purchase: zhPurchaseStage } };

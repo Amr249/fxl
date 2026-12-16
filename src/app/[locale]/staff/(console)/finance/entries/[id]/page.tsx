@@ -27,7 +27,7 @@ export default async function FinanceEntryPage({ params }: { params: Promise<{ l
     r.receiptFileId ? filesByIds([r.receiptFileId]) : Promise.resolve([]),
   ]);
   const receipt = files.map((f) => ({ id: f.id, name: f.name, size: f.size, mime: f.mime }));
-  const name = (ar: string | null, en: string | null) => (locale === 'en' ? en : ar) ?? '—';
+  const name = (ar: string | null, en: string | null) => (locale === 'ar' ? ar : en) ?? '—';
   const canCancel = !open && (!expense || st.role === 'admin');
 
   return (

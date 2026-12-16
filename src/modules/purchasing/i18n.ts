@@ -31,5 +31,19 @@ const en: typeof ar = {
   },
 };
 
-export const purchasingDict = (locale: string) => (locale === 'en' ? en : ar);
+const zh: typeof en = {
+  label: '代购', title: '采购阶段', notStarted: '未开始',
+  stages: { at_factory: '在工厂', preparing: '备货中', ready: '已备好', sent_to_warehouse: '已发往仓库', received: '已收货' },
+  waiting: '等待付款及会计确认', overridden: '经管理层特批已开始采购',
+  startAnyway: '仍然开始', stage: '阶段', note: '备注', optional: '选填', move: '更新阶段',
+  items: '产品', factory: '工厂', link: '产品链接', qty: '数量', price: '单价', currency: '币种',
+  save: '保存', saved: '已保存', auto: '仓库收货',
+  errors: {
+    invalid: '请检查信息后重试。', denied: '您无权执行此操作。', notFound: '未找到该记录。',
+    gate: '发票付款并经会计确认后才能开始采购。', state: '当前订单状态不允许此操作。', same: '订单已处于该阶段。',
+    url: '链接无效。', generic: '保存失败，请重试。',
+  },
+};
+
+export const purchasingDict = (locale: string) => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
 export type PurchasingDict = typeof ar;
