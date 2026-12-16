@@ -1,0 +1,55 @@
+// Texts of the password-reset-by-email-link screens (customers: ar/en/zh; staff: ar/en).
+const ar = {
+  forgotTitle: 'نسيت كلمة المرور؟',
+  forgotSub: 'اكتب بريدك أو رقم جوالك المسجّل، ونرسل إلى بريدك رابطاً لتعيين كلمة مرور جديدة.',
+  staffForgotSub: 'اكتب اسم المستخدم أو بريد العمل، ونرسل إلى بريدك رابطاً لتعيين كلمة مرور جديدة.',
+  identifier: 'البريد الإلكتروني أو رقم الجوال', staffIdentifier: 'اسم المستخدم أو بريد العمل',
+  send: 'أرسل الرابط',
+  sentTitle: 'تحقق من بريدك',
+  sent: 'إذا كان الحساب مسجّلاً ومرتبطاً ببريد إلكتروني فقد أرسلنا إليه رابطاً لتعيين كلمة مرور جديدة. الرابط صالح لمدة 30 دقيقة ولمرة واحدة.',
+  noEmail: 'لم يصلك البريد؟ تحقق من مجلد الرسائل غير المرغوبة، أو تواصل مع فريق فليكس.',
+  staffNoEmail: 'لم يصلك البريد؟ تأكد أن بريدك مسجّل في حسابك، أو اطلب من الإدارة تغيير كلمة المرور.',
+  newTitle: 'كلمة مرور جديدة', newSub: '8 أحرف على الأقل. بعد الحفظ يُسجَّل خروجك من كل الأجهزة.',
+  password: 'كلمة المرور الجديدة', save: 'حفظ كلمة المرور',
+  badTitle: 'الرابط غير صالح', bad: 'انتهت صلاحية الرابط أو استُخدم من قبل. اطلب رابطاً جديداً.', again: 'اطلب رابطاً جديداً',
+  done: 'تم حفظ كلمة المرور الجديدة. سجّل الدخول بها الآن.',
+  back: 'العودة لتسجيل الدخول', forgot: 'نسيت كلمة المرور؟',
+  rate: 'طلبات كثيرة. حاول بعد قليل.', sendFail: 'تعذّر إرسال البريد الآن. حاول مرة أخرى.', empty: 'اكتب بياناتك أولاً.',
+};
+type T = typeof ar;
+const en: T = {
+  forgotTitle: 'Forgot your password?',
+  forgotSub: 'Enter your registered email or mobile number and we will email you a link to set a new password.',
+  staffForgotSub: 'Enter your username or work email and we will email you a link to set a new password.',
+  identifier: 'Email or mobile number', staffIdentifier: 'Username or work email',
+  send: 'Send the link',
+  sentTitle: 'Check your email',
+  sent: 'If the account exists and has an email, we sent it a link to set a new password. The link is valid for 30 minutes and works once.',
+  noEmail: 'No email? Check your spam folder, or contact the FXL team.',
+  staffNoEmail: 'No email? Make sure your email is on your account, or ask an admin to change your password.',
+  newTitle: 'New password', newSub: 'At least 8 characters. After saving, you are signed out on every device.',
+  password: 'New password', save: 'Save password',
+  badTitle: 'This link is not valid', bad: 'The link has expired or was already used. Ask for a new one.', again: 'Ask for a new link',
+  done: 'Your new password is saved. Sign in with it now.',
+  back: 'Back to sign-in', forgot: 'Forgot your password?',
+  rate: 'Too many requests. Try again shortly.', sendFail: 'We could not send the email now. Try again.', empty: 'Fill in your details first.',
+};
+const zh: T = {
+  forgotTitle: '忘记密码？',
+  forgotSub: '输入您注册的邮箱或手机号，我们会向您的邮箱发送设置新密码的链接。',
+  staffForgotSub: '输入用户名或工作邮箱，我们会向您的邮箱发送设置新密码的链接。',
+  identifier: '邮箱或手机号', staffIdentifier: '用户名或工作邮箱',
+  send: '发送链接',
+  sentTitle: '请查看您的邮箱',
+  sent: '如果该账户存在并绑定了邮箱，我们已发送设置新密码的链接。链接 30 分钟内有效，且只能使用一次。',
+  noEmail: '没有收到？请检查垃圾邮件文件夹，或联系 FXL 团队。',
+  staffNoEmail: '没有收到？请确认账户中登记了邮箱，或请管理员修改密码。',
+  newTitle: '设置新密码', newSub: '至少 8 个字符。保存后，所有设备都会退出登录。',
+  password: '新密码', save: '保存密码',
+  badTitle: '链接无效', bad: '链接已过期或已被使用。请重新获取链接。', again: '重新获取链接',
+  done: '新密码已保存，请使用新密码登录。',
+  back: '返回登录', forgot: '忘记密码？',
+  rate: '请求过多，请稍后再试。', sendFail: '暂时无法发送邮件，请重试。', empty: '请先填写信息。',
+};
+export const resetDict = (locale: string): T => (locale === 'ar' ? ar : locale === 'zh' ? zh : en);
+export type ResetDict = T;

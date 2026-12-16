@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 const PORTAL = /^\/(ar|en|zh)\/(dashboard|orders|shipments|invoices|documents|support|notifications|account|products)(\/|$)/;
 const AUTH = /^\/(ar|en|zh)\/(sign-in|sign-up)(\/|$)/;
 const STAFF = /^\/(ar|en|zh)\/staff(\/|$)/;
-const STAFF_AUTH = /^\/(ar|en|zh)\/staff\/(sign-in|verify)(\/|$)/;
+const STAFF_AUTH = /^\/(ar|en|zh)\/staff\/(sign-in|verify|forgot-password|reset-password)(\/|$)/;
 // Shared by customers and staff (each is checked on the page itself).
 const SHARED = /^\/(ar|en|zh)\/invoices\/[^/]+\/print(\/|$)/;
 

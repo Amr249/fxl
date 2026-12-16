@@ -106,7 +106,7 @@ export function OtpRequestForm({ t, locale, action, label, title, idLabel, idHin
 }
 
 /** Mobile number or email + password. The code is only for a new account or a forgotten password. */
-export function SignInForm({ t, locale, initial }: { t: Dict; locale: string; initial?: FormState }) {
+export function SignInForm({ t, locale, initial, notice }: { t: Dict; locale: string; initial?: FormState; notice?: string }) {
   const [state, onSubmit, pending] = useFormAction<FormState>(signInAction, initial ?? null);
   const v = state?.values ?? {};
   const a = dict(locale);
@@ -115,6 +115,7 @@ export function SignInForm({ t, locale, initial }: { t: Dict; locale: string; in
   return (
     <>
       <AuthHeader label={a.label} title={a.signInTitle} />
+      {notice && <Status>{notice}</Status>}
       <form onSubmit={onSubmit} className="grid gap-4" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <AuthField label={t.auth.identifier}>

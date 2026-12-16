@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Link from '@/ui/link';
 import { Alert, Checkbox, Field, Input, Select } from '@/ui';
 import { SubmitButton, useFormAction } from '@/ui/client';
 import { PasswordInput } from '@/ui/password';
@@ -12,11 +13,12 @@ import type { StaffDict } from './i18n';
 
 const ROLES = ['admin', 'ops', 'finance', 'support', 'pricing'] as const;
 
-export function StaffSignInForm({ d, locale }: { d: StaffDict; locale: string }) {
+export function StaffSignInForm({ d, locale, notice, forgot }: { d: StaffDict; locale: string; notice?: string; forgot: string }) {
   const [state, onSubmit, pending] = useFormAction<FormState>(staffPasswordSignInAction, null);
   return (
     <>
       <AuthHeader label={d.auth.label} title={d.auth.signInTitle} />
+      {notice && <Status>{notice}</Status>}
       <form onSubmit={onSubmit} className="grid gap-4" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <AuthField label={d.auth.username}>
@@ -25,6 +27,7 @@ export function StaffSignInForm({ d, locale }: { d: StaffDict; locale: string })
         <AuthField label={d.auth.password}>
           <AuthPassword name="password" autoComplete="current-password" aria-label={d.auth.password} show={d.auth.showPassword} hide={d.auth.hidePassword} required />
         </AuthField>
+        <Link className="-mt-1 justify-self-start text-[13px] text-primary underline-offset-4 hover:underline" href={`/${locale}/staff/forgot-password`}>{forgot}</Link>
         <AuthSubmit pending={pending}>{d.auth.signIn}</AuthSubmit>
         {state?.error && <Status error>{state.error}</Status>}
       </form>
