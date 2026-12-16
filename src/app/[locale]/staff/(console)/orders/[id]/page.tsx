@@ -28,8 +28,9 @@ import { MissingDocs } from '@/modules/orders/missing-docs';
 import { orderDocsView, RequiredDocsCard } from '@/modules/orders/required-docs-card';
 import { entryDict } from '@/modules/staff-entry/i18n';
 import { requireStaff, runsOps } from '@/modules/staff/session';
-import { Badge, Button, ButtonLink, Card, Field, InfoGrid, Input, Money, PageHead, StatusBadge, TextLink } from '@/ui';
-import { labelsDict } from '@/modules/labels/i18n';
+import { Badge, ButtonLink, Card, InfoGrid, Money, PageHead, StatusBadge, TextLink } from '@/ui';
+import { LabelsCard } from '@/modules/labels/card';
+import { labelsOf } from '@/modules/labels/saved';
 
 export default async function StaffOrderPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
@@ -207,16 +208,7 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ loc
             <HandoffCard locale={locale} orderId={o.id} {...handoff} />
             {o.type === 'shipping' && !['cancelled', 'rejected'].includes(o.status) && (
               // the customer's carton labels with the QR code: staff print and share the same sheet
-              <Card title={labelsDict(locale).card}>
-                <form action={`/${locale}/staff/orders/${o.id}/labels`} target="_blank" className="flex flex-col gap-3">
-                  <Field label={labelsDict(locale).cartons}><Input name="n" type="number" min={1} max={500} required inputMode="numeric" dir="ltr" className="text-start" /></Field>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label={labelsDict(locale).kg}><Input name="kg" type="number" min={0} step="any" inputMode="decimal" dir="ltr" className="text-start" /></Field>
-                    <Field label={labelsDict(locale).cbm}><Input name="cbm" type="number" min={0} step="any" inputMode="decimal" dir="ltr" className="text-start" /></Field>
-                  </div>
-                  <Button type="submit" variant="primary" size="sm" icon="download" full>{labelsDict(locale).print}</Button>
-                </form>
-              </Card>
+              <LabelsCard locale={locale} orderId={o.id} side="staff" saved={labelsOf(o.details)} savedAt={fmtDate(labelsOf(o.details)?.at, locale, true)} labelsHref={`/${locale}/staff/orders/${o.id}/labels`} />
             )}
             <CreditSaleCard locale={locale} orderId={o.id} status={o.status} me={me} />
             <PurchaseStaffCard locale={locale} orderId={o.id} me={me} />

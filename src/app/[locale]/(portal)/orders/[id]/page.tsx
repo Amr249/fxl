@@ -18,6 +18,8 @@ import { quotesRepo } from '@/modules/quotes/repo';
 import { ModeIcon, StageBadge } from '@/modules/shipments/components';
 import { shipmentsRepo } from '@/modules/shipments/repo';
 import { labelsDict } from '@/modules/labels/i18n';
+import { LabelsCard } from '@/modules/labels/card';
+import { labelsOf } from '@/modules/labels/saved';
 import { entryDict } from '@/modules/staff-entry/i18n';
 import { Alert, Badge, Button, Card, Field, Input, PageHead, StatusBadge, TextLink } from '@/ui';
 
@@ -114,17 +116,9 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
 
           <aside className="flex flex-col gap-5">
             {o.type === 'shipping' && !['cancelled', 'rejected'].includes(o.status) && (
-              <Card title={lb.card}>
-                <form action={`/${locale}/orders/${o.id}/labels`} target="_blank" className="flex flex-col gap-3">
-                  <Field label={lb.cartons}><Input name="n" type="number" min={1} max={500} required inputMode="numeric" dir="ltr" className="text-start" /></Field>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Field label={lb.kg}><Input name="kg" type="number" min={0} step="any" inputMode="decimal" dir="ltr" className="text-start" /></Field>
-                    <Field label={lb.cbm}><Input name="cbm" type="number" min={0} step="any" inputMode="decimal" dir="ltr" className="text-start" /></Field>
-                  </div>
-                  <Button type="submit" variant="primary" size="sm" icon="download" full>{lb.print}</Button>
-                  <a href={`/${locale}/orders/${o.id}/supplier`} target="_blank" className="text-center text-sm text-primary underline hover:text-accent-text">{lb.supplier}</a>
-                </form>
-              </Card>
+              <LabelsCard locale={locale} orderId={o.id} side="customer" saved={labelsOf(o.details)} savedAt={fmtDate(labelsOf(o.details)?.at, locale, true)} labelsHref={`/${locale}/orders/${o.id}/labels`}>
+                <a href={`/${locale}/orders/${o.id}/supplier`} target="_blank" className="text-center text-sm text-primary underline hover:text-accent-text">{lb.supplier}</a>
+              </LabelsCard>
             )}
             <Card title={t.history}>
               <StatusHistory rows={d.history} locale={locale} />

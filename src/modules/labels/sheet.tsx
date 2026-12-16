@@ -4,6 +4,7 @@ import { pick } from '@/lib/i18n';
 import { PrintNow, SharePdf } from './components';
 import { labelsDict, WAREHOUSE_ZH } from './i18n';
 import { qrPath } from './qr';
+import { labelsOf } from './saved';
 import type { ordersRepo } from '@/modules/orders/repo';
 
 // One 100 × 150 mm label per carton (the common thermal label size), for the supplier to print and stick on.
@@ -30,9 +31,11 @@ export function LabelsSheet({ locale, d, c, sp }: { locale: string; d: Detail; c
   if (d.order.type !== 'shipping') notFound();
   const t = labelsDict(locale);
 
-  const n = Math.floor(num(sp.n, MAX));
+  // the numbers saved on the order; numbers in the address bar (old links) still work
+  const saved = labelsOf(d.order.details);
+  const n = Math.floor(num(sp.n ?? String(saved?.n ?? ''), MAX));
   if (!n) notFound();
-  const kg = num(sp.kg, 1e7), cbm = num(sp.cbm, 1e5);
+  const kg = num(sp.n ? sp.kg : String(saved?.kg ?? ''), 1e7), cbm = num(sp.n ? sp.cbm : String(saved?.cbm ?? ''), 1e5);
   const pad = String(n).length < 2 ? 2 : String(n).length;
   const two = (x: number) => String(x).padStart(pad, '0');
   const s = d.ship;
