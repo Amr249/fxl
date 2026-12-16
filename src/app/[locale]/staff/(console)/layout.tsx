@@ -1,3 +1,4 @@
+export { generateMetadata } from '../layout';
 import Link from '@/ui/link';
 import { getDict, STAFF_LOCALES } from '@/lib/i18n';
 import { acdDict } from '@/modules/acd/i18n';

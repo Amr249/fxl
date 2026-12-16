@@ -17,7 +17,7 @@ export const staffRepo = {
   /** Sign-in name: the username, or the work email. */
   async findByLogin(login: string) {
     const db = await getDb();
-    const [u] = await db.select().from(s.staffUsers).where(or(eq(s.staffUsers.username, login), eq(s.staffUsers.email, login))).limit(1);
+    const [u] = await db.select().from(s.staffUsers).where(or(sql`lower(${s.staffUsers.username}) = ${login}`, sql`lower(${s.staffUsers.email}) = ${login}`)).limit(1);
     return u ?? null;
   },
   async usernameTaken(username: string, exceptId?: string) {

@@ -9,7 +9,7 @@ const ar = {
   roles: { admin: 'الإدارة', ops: 'العمليات والشحن', finance: 'المحاسب', support: 'المبيعات وخدمة العملاء', pricing: 'محدّث الأسعار' } as Record<string, string>,
   auth: {
     label: 'دخول الموظفين',
-    username: 'اسم المستخدم', password: 'كلمة المرور', showPassword: 'إظهار كلمة المرور', hidePassword: 'إخفاء كلمة المرور', signIn: 'دخول',
+    username: 'اسم المستخدم أو الإيميل', password: 'كلمة المرور', showPassword: 'إظهار كلمة المرور', hidePassword: 'إخفاء كلمة المرور', signIn: 'دخول',
     signInTitle: 'دخول فريق فليكس', signInSub: 'سجّل الدخول برمز يصلك على بريد العمل أو واتساب. الدخول متاح لحسابات الموظفين المفعّلة فقط.',
     identifier: 'بريد العمل أو رقم الجوال', identifierHint: 'مثال: name@fxl.sa أو 0547014904',
     verifyTitle: 'أدخل رمز التحقق', verifyGeneric: 'إذا كان الحساب مسجّلاً ومفعّلاً فقد أرسلنا رمزاً من 6 أرقام. صلاحيته 5 دقائق.',
@@ -38,7 +38,7 @@ const ar = {
   search: { clear: 'مسح البحث', none: 'لا توجد نتائج مطابقة', noneSub: 'جرّب كلمة أخرى أو امسح البحث.' },
   errors: {
     self: 'لا يمكنك تغيير صلاحيتك أو إيقاف حسابك بنفسك.', notFound: 'لم نجد هذا السجل.', emailTaken: 'هذا البريد مسجّل لموظف آخر.',
-    phoneTaken: 'هذا الرقم مسجّل لموظف آخر.', phone: 'رقم الجوال غير صحيح.', email: 'البريد الإلكتروني غير صحيح.', name: 'اكتب الاسم.', badLogin: 'اسم المستخدم أو كلمة المرور غير صحيحة.', locked: 'محاولات كثيرة. حاول بعد {n} دقيقة.',
+    phoneTaken: 'هذا الرقم مسجّل لموظف آخر.', phone: 'رقم الجوال غير صحيح.', email: 'البريد الإلكتروني غير صحيح.', name: 'اكتب الاسم.', badLogin: 'اسم المستخدم أو الإيميل أو كلمة المرور غير صحيحة.', locked: 'محاولات كثيرة. حاول بعد {n} دقيقة.',
     username: 'اسم المستخدم: 3 إلى 32 حرفاً إنجليزياً صغيراً أو أرقام.', usernameTaken: 'اسم المستخدم مستخدَم لموظف آخر.', password: 'كلمة المرور 8 أحرف على الأقل.', generic: 'تعذّر الحفظ، حاول مرة أخرى.',
   } as Record<string, string>,
   ticketStatus: { open: 'مفتوحة', answered: 'تم الرد', resolved: 'محلولة', closed: 'مغلقة' } as Record<string, string>,
@@ -56,7 +56,7 @@ const en: typeof ar = {
   roles: { admin: 'Management', ops: 'Operations & shipping', finance: 'Accountant', support: 'Sales & customer service', pricing: 'Price updater' },
   auth: {
     label: 'Staff sign-in',
-    username: 'Username', password: 'Password', showPassword: 'Show password', hidePassword: 'Hide password', signIn: 'Sign in',
+    username: 'Username or email', password: 'Password', showPassword: 'Show password', hidePassword: 'Hide password', signIn: 'Sign in',
     signInTitle: 'FXL team sign-in', signInSub: 'Sign in with a code sent to your work email or WhatsApp. Only active staff accounts can sign in.',
     identifier: 'Work email or mobile number', identifierHint: 'e.g. name@fxl.sa or 0547014904',
     verifyTitle: 'Enter the code', verifyGeneric: 'If the account exists and is active, we sent a 6-digit code. It is valid for 5 minutes.',
@@ -85,7 +85,7 @@ const en: typeof ar = {
   search: { clear: 'Clear search', none: 'No matching results', noneSub: 'Try another word or clear the search.' },
   errors: {
     self: 'You cannot change your own role or disable your own account.', notFound: 'Record not found.', emailTaken: 'This email belongs to another staff member.',
-    phoneTaken: 'This number belongs to another staff member.', phone: 'Invalid mobile number.', email: 'Invalid email address.', name: 'Enter the name.', badLogin: 'Wrong username or password.', locked: 'Too many attempts. Try again in {n} minutes.',
+    phoneTaken: 'This number belongs to another staff member.', phone: 'Invalid mobile number.', email: 'Invalid email address.', name: 'Enter the name.', badLogin: 'Wrong username, email or password.', locked: 'Too many attempts. Try again in {n} minutes.',
     username: 'Username: 3 to 32 lowercase letters or digits.', usernameTaken: 'This username belongs to another staff member.', password: 'Password must be at least 8 characters.', generic: 'Could not save, please try again.',
   },
   ticketStatus: { open: 'Open', answered: 'Answered', resolved: 'Resolved', closed: 'Closed' },

@@ -1,4 +1,5 @@
-import { PrintNow } from '@/modules/labels/components';
+import { PrintNow, SharePdf } from '@/modules/labels/components';
+import { pick } from '@/lib/i18n';
 import { ksaDay } from '@/modules/crm/dates';
 import Link from '@/ui/link';
 import type { Photo, ReceiptRow } from './repo';
@@ -12,8 +13,8 @@ export function WaybillSheet({ r, accountCode, photos, locale, back }: { r: Rece
   const images = photos.filter((p) => p.mime.startsWith('image/'));
   /** One box of the slip: the printed label and what was written in it. On a phone the boxes stand under each other. */
   const cell = ([zh, ar]: readonly [string, string], v: string, wide = false) => (
-    <div className={`flex border-b border-e border-line ${wide ? 'sm:col-span-2 print:col-span-2' : ''}`}>
-      <dt className={`shrink-0 border-e border-line p-2.5 ${wide ? 'w-[42%] sm:w-[21%] print:w-[21%]' : 'w-[42%]'}`}><span lang="zh" className="block text-[12px] leading-snug text-accent-text">{zh}</span><span lang="ar" className="block text-[11px] leading-snug text-body">{ar}</span></dt>
+    <div className={`flex border-b border-e border-line ${wide ? 'sm:col-span-2 print:col-span-2 [.pdf-wide_&]:col-span-2' : ''}`}>
+      <dt className={`shrink-0 border-e border-line p-2.5 ${wide ? 'w-[42%] sm:w-[21%] print:w-[21%] [.pdf-wide_&]:w-[21%]' : 'w-[42%]'}`}><span lang="zh" className="block text-[12px] leading-snug text-accent-text">{zh}</span><span lang="ar" className="block text-[11px] leading-snug text-body">{ar}</span></dt>
       <dd className="flex min-w-0 flex-1 items-center p-2.5 text-[15px] text-ink"><bdi className="min-w-0 break-words">{v}</bdi></dd>
     </div>
   );
@@ -22,16 +23,21 @@ export function WaybillSheet({ r, accountCode, photos, locale, back }: { r: Rece
       <style>{'@page { size: A5 landscape; margin: 6mm; } @media print { html, body { background: #fff !important; } }'}</style>
       <div className="mx-auto mb-4 flex max-w-[198mm] items-center justify-between print:hidden">
         <Link href={back} className="text-sm text-primary hover:text-accent-text">{t.back}</Link>
-        <PrintNow label={t.print} />
+        <span className="flex items-start gap-2">
+          <SharePdf fit fileName={`FXL-waybill-${r.receiptNo}.pdf`} title={`FXL ${r.receiptNo}`} widthMm={210} heightMm={148}
+            label={pick(locale, 'مشاركة PDF', 'Share PDF', '分享 PDF')} busyLabel={pick(locale, 'جاري التجهيز…', 'Preparing…', '正在生成…')}
+            failLabel={pick(locale, 'تعذّر تجهيز الملف، حاول مرة ثانية.', 'Could not make the file, try again.', '无法生成文件，请重试。')} />
+          <PrintNow label={t.print} />
+        </span>
       </div>
-      <article dir="ltr" className="mx-auto w-full max-w-[198mm] border-[3px] border-primary bg-white p-4 text-left">
+      <article data-pdf data-pdf-wide dir="ltr" className="mx-auto w-full max-w-[198mm] border-[3px] border-primary bg-white p-4 text-left">
         <header className="mb-3 flex items-center justify-between gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a plain image prints reliably */}
           <img src="/brand/fxl-logo-primary.svg" alt="FXL" className="h-9 w-auto" />
           <h1 className="sr-only">{t.title}</h1>
           <span className="text-[20px] tabular-nums text-accent-text">{r.receiptNo}</span>
         </header>
-        <dl className="grid border-s border-t border-line sm:grid-cols-2 print:grid-cols-2">
+        <dl className="grid border-s border-t border-line sm:grid-cols-2 print:grid-cols-2 [.pdf-wide_&]:grid-cols-2">
           {cell(SLIP.code, accountCode)}{cell(SLIP.date, ksaDay(r.receivedAt))}
           {cell(SLIP.mark, r.shippingMark ?? '')}{cell(SLIP.phone, r.contactPhone ?? '')}
           {cell(SLIP.pcs, num(r.pieces))}{cell(SLIP.kg, num(r.weightKg))}
@@ -53,7 +59,7 @@ export function WaybillSheet({ r, accountCode, photos, locale, back }: { r: Rece
               <li key={p.id} className="break-inside-avoid">
                 <a href={`/api/files/${p.id}`} target="_blank" rel="noopener">
                   {/* eslint-disable-next-line @next/next/no-img-element -- private file, served by /api/files after the session check */}
-                  <img src={`/api/files/${p.id}`} alt={p.name} className="max-h-[120mm] w-full rounded-xs bg-white object-contain" />
+                  <img data-pdf src={`/api/files/${p.id}`} alt={p.name} className="max-h-[120mm] w-full rounded-xs bg-white object-contain" />
                 </a>
               </li>
             ))}
