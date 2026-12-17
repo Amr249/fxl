@@ -70,7 +70,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
   const portKinds = mode === 'air' ? ['air'] : ['sea', 'dry'];
   const arrival = ports.filter((p) => p.country === country && portKinds.includes(p.kind));
   const fcl = mode === 'sea' && seaMethod === 'fcl';
-  const lcl = mode === 'sea' && seaMethod === 'lcl'; // a shared container: only the packing list is required (required-docs.ts)
+  const lcl = mode === 'sea' && seaMethod === 'lcl'; // a shared container: the packing list is the only document asked for (required-docs.ts)
   const containers = CONTAINER_TYPES.filter((k) => boxes[k] > 0).map((k) => ({ type: k, qty: boxes[k] }));
   const myAddresses = addresses.filter((a) => a.country === country);
   const rTot = receipts.reduce((a, r) => ({ cartons: a.cartons + r.cartons, kg: a.kg + Number(r.weightKg ?? 0), cbm: a.cbm + Number(r.cbm ?? 0) }), { cartons: 0, kg: 0, cbm: 0 });
@@ -207,7 +207,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
 
         <FormSection title={`03 · ${m.customs.docs}`}>
           {lcl ? <Alert tone="info">{m.docs.lclDocsHint}</Alert> : <p className="-mt-2 text-xs text-muted">{m.docs.requiredHint}</p>}
-          <OrderDocs locale={locale} country={country} customerId={staff?.customerId} required={!lcl} skipPacking errors={state?.fields} />
+          {!lcl && <OrderDocs locale={locale} country={country} customerId={staff?.customerId} required skipPacking errors={state?.fields} />}
 
           <Group label={`${s.packing} *`} error={err('packingMethod')}>
             <PickChoice name="packingMethod" value={packing} onPick={setPacking} options={[

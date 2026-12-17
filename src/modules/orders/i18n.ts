@@ -34,7 +34,7 @@ const ar = {
     terms: 'شروط الشحن', termsAir: 'الجوي: الوزن المحتسب هو الأعلى بين الوزن الفعلي والحجمي (1 م³ = 167 كجم)، بحد أدنى 45 كجم، ولا يُقبل أي كرتون يزيد ضلعه عن 120 سم.', termsSea: 'البحري: الحد الأدنى 1 م³ للطلب، وكل البضاعة في المتر الواحد يجب أن تكون من نفس الفئة الجمركية.',
   },
   docs: {
-    title: 'المستندات المطلوبة', requiredHint: 'المعلّم بـ (*) مطلوب لإرسال الطلب.', lclDocsHint: 'حاوية مشتركة (LCL): المطلوب منك قائمة التعبئة فقط. شهادة المنشأ وبوليصة الشحن وشهادة ACD والفاتورة التجارية تجهّزها فليكس بعد الشحن، وفاتورة الشراء غير مطلوبة. تقدر ترفقها إذا عندك.', manualHint: 'بعد إرسال الطلب افتح أداة قائمة التعبئة من صفحة الطلب وأدخل الكراتين والأصناف. لا تُنشأ الشحنة قبل إكمالها.', contactHint: 'فريق فليكس يتواصل مع المورد ويضيف قائمة التعبئة قبل إنشاء الشحنة.', packingTemplate: 'قالب قائمة التعبئة (Excel)',
+    title: 'المستندات المطلوبة', requiredHint: 'المعلّم بـ (*) مطلوب لإرسال الطلب.', lclDocsHint: 'حاوية مشتركة (LCL): المطلوب منك قائمة التعبئة فقط. شهادة المنشأ وبوليصة الشحن وشهادة ACD والفاتورة التجارية تجهّزها فليكس بعد الشحن، وفاتورة الشراء غير مطلوبة.', manualHint: 'بعد إرسال الطلب افتح أداة قائمة التعبئة من صفحة الطلب وأدخل الكراتين والأصناف. لا تُنشأ الشحنة قبل إكمالها.', contactHint: 'فريق فليكس يتواصل مع المورد ويضيف قائمة التعبئة قبل إنشاء الشحنة.', packingTemplate: 'قالب قائمة التعبئة (Excel)',
     missing: 'هذه المستندات مطلوبة ولم تُرفق بعد:', forShipment: 'لا يمكن إنشاء الشحنة قبل إرفاق هذه المستندات:', forAcd: 'لا يمكن تقديم شهادة ACD قبل إرفاق هذه المستندات:', sep: '، ',
   },
   customs: {
@@ -150,7 +150,7 @@ const en: typeof ar = {
     terms: 'Shipping terms', termsAir: 'Air: chargeable weight is the higher of actual and volumetric weight (1 CBM = 167 kg), minimum 45 kg; no carton side over 120 cm.', termsSea: 'Sea: minimum 1 CBM per order, and all goods in the same CBM must be in the same customs category.',
   },
   docs: {
-    title: 'Required documents', requiredHint: 'Items marked (*) are required to send the request.', lclDocsHint: 'Shared container (LCL): only the packing list is needed from you. FXL prepares the certificate of origin, bill of lading, ACD certificate and commercial invoice after shipping, and the purchase invoice is not needed. You may attach them if you have them.', manualHint: 'After sending, open the packing list tool from the order page and enter the cartons and items. The shipment is not created before it is complete.', contactHint: 'The FXL team contacts the supplier and adds the packing list before the shipment is created.', packingTemplate: 'Packing list template (Excel)',
+    title: 'Required documents', requiredHint: 'Items marked (*) are required to send the request.', lclDocsHint: 'Shared container (LCL): only the packing list is needed from you. FXL prepares the certificate of origin, bill of lading, ACD certificate and commercial invoice after shipping, and the purchase invoice is not needed.', manualHint: 'After sending, open the packing list tool from the order page and enter the cartons and items. The shipment is not created before it is complete.', contactHint: 'The FXL team contacts the supplier and adds the packing list before the shipment is created.', packingTemplate: 'Packing list template (Excel)',
     missing: 'These documents are required and not attached yet:', forShipment: 'The shipment cannot be created before these documents are attached:', forAcd: 'The ACD certificate cannot be submitted before these documents are attached:', sep: ', ',
   },
   customs: {
@@ -266,7 +266,7 @@ const zh: typeof en = {
     terms: '运输条款', termsAir: '空运：计费重量取实际重量与体积重量中的较大者（1 CBM = 167 kg），最低 45 kg；任何纸箱单边不得超过 120 cm。', termsSea: '海运：每单最低 1 CBM，且同一立方米内的所有货物必须属于同一海关类别。',
   },
   docs: {
-    title: '所需单据', requiredHint: '标有 (*) 的为提交申请的必填项。', lclDocsHint: '拼柜 (LCL)：您只需提供装箱单。原产地证、提单、ACD 证书和商业发票由 FXL 在发货后办理，无需采购发票。如有也可上传。', manualHint: '提交后，请在订单页面打开装箱单工具，录入纸箱和货品。装箱单完成前不会创建货运。', contactHint: 'FXL 团队将联系供应商，并在创建货运前添加装箱单。', packingTemplate: '装箱单模板（Excel）',
+    title: '所需单据', requiredHint: '标有 (*) 的为提交申请的必填项。', lclDocsHint: '拼柜 (LCL)：您只需提供装箱单。原产地证、提单、ACD 证书和商业发票由 FXL 在发货后办理，无需采购发票。', manualHint: '提交后，请在订单页面打开装箱单工具，录入纸箱和货品。装箱单完成前不会创建货运。', contactHint: 'FXL 团队将联系供应商，并在创建货运前添加装箱单。', packingTemplate: '装箱单模板（Excel）',
     missing: '以下单据为必需，但尚未上传：', forShipment: '上传以下单据之前无法创建货运：', forAcd: '上传以下单据之前无法提交 ACD 证书：', sep: '、',
   },
   customs: {
