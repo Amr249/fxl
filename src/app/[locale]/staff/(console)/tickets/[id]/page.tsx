@@ -52,7 +52,7 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
           {chatItems ? (
-            <StaffChat items={chatItems} ticketId={tk.id} locale={locale} customerName={r.customer.fullName} closed={tk.status === 'closed'} />
+            <StaffChat items={chatItems} ticketId={tk.id} customerId={r.customer.id} locale={locale} customerName={r.customer.fullName} closed={tk.status === 'closed'} />
           ) : (<>
           <Card><TicketThread messages={messages} t={t} locale={locale} viewer="staff" customerName={r.customer.fullName} /></Card>
           <Card>

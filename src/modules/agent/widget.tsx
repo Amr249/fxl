@@ -2,7 +2,7 @@
 // The customer agent in the portal: a round button above the WhatsApp button, and a chat panel (full screen on phones).
 // Talks to POST /api/agent (plain-text stream, chat id in x-chat-id) and reads a conversation from GET /api/agent/chats/<id>,
 // which also gives the buttons to show under the last answer (choices, uploads, product cards, the confirm card).
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Link from '@/ui/link';
 import { Icon, IconButton, cx } from '@/ui';
@@ -50,6 +50,7 @@ export function AgentWidget({ locale }: { locale: string }) {
   const [chat, setChat] = useState<ChatState | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [live, setLive] = useState<string | null>(null); // the answer being written
+  const [handoverAt, setHandoverAt] = useState<number | null>(null); // the hand-over notice sits after this many messages
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,9 +93,10 @@ export function AgentWidget({ locale }: { locale: string }) {
   const load = useCallback(async (id: string) => {
     const res = await fetch(`/api/agent/chats/${id}`, { headers: { accept: 'application/json' } }).catch(() => null);
     if (!res?.ok) { if (res?.status === 404) { sessionStorage.removeItem(KEY); setChat(null); setMsgs([]); } return; }
-    const j = (await res.json()) as { chat: ChatState; messages: { role: Msg['role']; text: string }[]; staff: { author: string; name: string | null; body: string }[] };
+    const j = (await res.json()) as { chat: ChatState; messages: { role: Msg['role']; text: string }[]; staff: { author: string; name: string | null; body: string; file: { id: string; name: string } | null }[] };
     setChat(j.chat);
-    setMsgs([...j.messages, ...j.staff.map((m) => ({ role: m.author === 'staff' ? 'staff' as const : 'user' as const, text: m.body, name: m.name }))]);
+    setHandoverAt(j.chat.status === 'human' ? j.messages.length : null);
+    setMsgs([...j.messages, ...j.staff.map((m) => ({ role: m.author === 'staff' ? 'staff' as const : 'user' as const, text: [m.body, m.file && `[📎 ${m.file.name.replace(/[[\]]/g, '')}](/api/files/${m.file.id})`].filter(Boolean).join('\n\n'), name: m.name })).filter((m) => m.text)]);
   }, []);
 
   // reopen the conversation of this tab
@@ -338,8 +340,18 @@ export function AgentWidget({ locale }: { locale: string }) {
                     </div>
                   </div>
                 )}
-                {msgs.map((m, i) => <Bubble key={i} m={m} t={t} />)}
-                {live ? <Bubble m={{ role: 'assistant', text: live }} t={t} /> : busy && (
+                {msgs.map((m, i) => <Fragment key={i}>
+                  <Bubble m={m} t={t} />
+                  {human && i === (handoverAt ?? msgs.length) - 1 && <div className="rounded-xs bg-tint p-3 text-sm text-ink">
+                    {t.human(chat?.ticketNo ?? null)}
+                    {!chat?.staffJoined && <button type="button" onClick={() => void backToAi()} className="mt-2 block text-primary underline">{t.backToAi}</button>}
+                  </div>}
+                </Fragment>)}
+                {human && (handoverAt ?? 0) === 0 && <div className="rounded-xs bg-tint p-3 text-sm text-ink">
+                    {t.human(chat?.ticketNo ?? null)}
+                    {!chat?.staffJoined && <button type="button" onClick={() => void backToAi()} className="mt-2 block text-primary underline">{t.backToAi}</button>}
+                  </div>}
+                {live ? <Bubble m={{ role: 'assistant', text: live }} t={t} /> : busy && !human && (
                   <p role="status" className="flex items-center gap-2 text-sm text-muted">
                     <Face size={26} moving />{t.thinking}
                     <span aria-hidden className="flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full bg-primary/60" style={{ animationDelay: `${i * 150}ms` }} />)}</span>
@@ -411,12 +423,6 @@ export function AgentWidget({ locale }: { locale: string }) {
                       </div>
                     )}
                   </>
-                )}
-                {human && (
-                  <div className="rounded-xs bg-tint p-3 text-sm text-ink">
-                    {t.human(chat?.ticketNo ?? null)}
-                    {!chat?.staffJoined && <button type="button" onClick={() => void backToAi()} className="mt-2 block text-primary underline">{t.backToAi}</button>}
-                  </div>
                 )}
                 {error && <p role="alert" className="rounded-xs bg-danger-tint p-2 text-sm text-accent-text">{error}</p>}
               </div>

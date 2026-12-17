@@ -77,13 +77,15 @@ export async function customerReply(customer: { id: string; fullName: string }, 
   if (!fileIds) return err('files', undefined, 'files');
   const at = new Date();
   const db = await getDb();
+  // a chat the assistant handed over: staff were told once, at the hand-over; the conversation itself goes on without a ping per message
+  const [fromAgent] = await db.select({ id: s.agentChats.id }).from(s.agentChats).where(eq(s.agentChats.ticketId, r.ticket.id)).limit(1);
   await db.transaction(async (tx) => {
     await insertMessages(tx, { ticketId: r.ticket.id, author: 'customer', authorId: customer.id, body: v.body, files: fileIds, at });
     await tx.update(tickets).set({ status: 'open', lastMessageAt: at }).where(eq(tickets.id, r.ticket.id));
     await notifyStaff(tx, 'ticket.message', {
       kind: r.ticket.status === 'resolved' ? 'reopened' : 'reply', ticketId: r.ticket.id, ticketNo: r.ticket.ticketNo, subject: r.ticket.subject,
       customerId: customer.id, customerName: customer.fullName, orderId: r.ticket.orderId, orderNo: r.orderNo, preview: v.body.slice(0, 280),
-    }, { also: [r.ticket.assignedTo] });
+    }, { also: [r.ticket.assignedTo], bell: !fromAgent || r.ticket.status === 'resolved' });
   });
   return ok({ id: r.ticket.id });
 }
