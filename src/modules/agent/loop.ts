@@ -35,7 +35,7 @@ export async function answer(ctx: ToolCtx, userText: string, emit: (t: string) =
     emit(reply);
     return;
   }
-  await agentRepo.add(ctx.chat.id, 'user', [{ type: 'text', text: userText }], userText.startsWith('[upload]') ? '' : userText);
+  await agentRepo.add(ctx.chat.id, 'user', [{ type: 'text', text: userText }], userText.startsWith('[upload]') && !userText.startsWith('[upload] attached') ? '' : userText.replace(/\[upload\] attached: /, '📎 '));
   // a new message: the buttons of the last answer are gone, except the upload buttons, which stay until the request is sent
   const was = ctx.chat.ui as { upload?: string[]; uploadOrder?: { id: string; orderNo: string } } | null;
   const keep = was?.upload;

@@ -35,7 +35,7 @@ const GUIDE: Record<AgentService, string> = {
 - mode: sea, air or land (needed). portId: arrival port or airport (find_place in importCountry; needed for sea or air). blNo: bill of lading / airway bill number.
 - arrivalDate (YYYY-MM-DD, needed), goodsDescription (needed), goodsValue (number, needed), currency USD, CNY, SAR or SDG.
 - needsDelivery: yes or no (delivery to their address after clearance); addressId from my_addresses when yes.
-Documents (request_upload): supplier_invoice, packing, origin, bl.`,
+Documents (the customer attaches them with the clip button): commercial invoice, packing list, certificate of origin, B/L.`,
   purchase: `Buying on behalf (FXL buys the products in China for the customer). Fields:
 - items: list of {name, description, productUrl, qty} (never ask for a target price); each item needs a name and a link or a description (at least one item).
 - budget (number), currency USD, CNY, SAR or SDG.
@@ -50,15 +50,15 @@ Documents (request_upload): supplier_invoice, packing, origin, bl.`,
 - productName, specs (description and specifications), qty, unit (piece, set, carton, kg, ton, meter, sqm, container): needed.
 - manufacturing: ready (existing product) or custom (made to order, then customisation is needed). samples: yes or no (needed).
 - Optional: targetPrice (number) and currency, certificates, links (up to 5 web links), destCountry (${COUNTRIES}) and destCityId, neededBy (YYYY-MM-DD).
-Pictures or spec files: request_upload kind product.`,
+Pictures or spec files: the customer attaches them with the clip button.`,
   inspection: `Quality inspection of goods at the supplier in China. Fields, all needed unless said:
 - products (what to inspect), quantity, supplierName, supplierContact (phone or WeChat), supplierCityId (find_place china_city).
 - inspectionType: pre_shipment, during_production or loading. checks: list of quantity, appearance, specs, packaging, function (at least one).
 - readyDate (YYYY-MM-DD, when the goods are ready). Optional: poRef (order number with the supplier).`,
   supplier_payment: `FXL pays the customer's Chinese supplier for them. Fields:
-- beneficiary (who receives), method: bank, alipay or wechat. For bank: bankName, accountNo, swift (needed), bankAddress. For alipay/wechat: walletId, or a QR picture (request_upload kind supplier_qr).
+- beneficiary (who receives), method: bank, alipay or wechat. For bank: bankName, accountNo, swift (needed), bankAddress. For alipay/wechat: walletId, or a QR picture (attached with the clip button).
 - amount (number, needed), currency USD, CNY, SAR or SDG. purpose (what the payment is for, needed). Optional: dueDate (YYYY-MM-DD).
-- The supplier's invoice must be uploaded (request_upload kind supplier_invoice).`,
+- The supplier's invoice must be attached with the clip button.`,
   visit: `A visit to factories or a trade fair in China with FXL's help. Fields, all needed unless said:
 - purpose: factories, fair or both. fairName (when a fair). cnCityId (find_place china_city).
 - fromDate and toDate (YYYY-MM-DD, under 60 days). travellers (number). interests (what they want to see or buy).

@@ -12,7 +12,7 @@ import { addressesOf, answerableQuote, customerHabits, customerOwner, earlierDra
 import { checkPlaces, draftPatch, mergeDraft, missing, summary, UPLOAD_KINDS, type Draft } from './draft';
 import { AGENT_SERVICES, checkServicePlaces, formatProblems, isAgentService, serviceGuide, serviceMissing, serviceName, serviceSummary } from './services';
 import { searchKnowledge } from './knowledge';
-import { readUpload } from './read-file';
+import { kindOfReading, readOne, readUpload } from './read-file';
 import { agentRepo, type AgentUi, type ChatRow } from './repo';
 import { ordersRepo as ordersRepoForAddress } from '@/modules/orders/repo';
 
@@ -240,6 +240,35 @@ const TOOLS: Record<string, Tool> = {
     run: async (ctx, { kind }: { kind: (typeof UPLOAD_KINDS)[number] }) => readUpload(ctx.customer.id, ctx.chat.draft as Draft, kind),
   },
 
+  read_attached: {
+    def: {
+      name: 'read_attached',
+      description: 'Read every file the customer attached with the clip button (an "[upload] attached:" message), all at once: what each one is (packing list, invoice, certificate of origin, payment QR, B/L, product picture…) and what it says. Each file is then kept with the request as that kind of document. Call it right after such a message.',
+      input_schema: obj({}),
+    },
+    input: z.object({}),
+    run: async (ctx) => {
+      const d = ctx.chat.draft as Draft;
+      const inbox = (d.inbox ?? []).slice(-10);
+      if (!inbox.length) return { error: 'no_file', note: 'No new attached file to read.' };
+      const read = await Promise.all(inbox.map((f) => readOne(ctx.customer.id, f.id, null, d)));
+      const files = { ...(d.files ?? {}) };
+      const out = inbox.map((f, i) => {
+        const r = read[i];
+        const kind = kindOfReading(r.reading);
+        files[kind] = [...(files[kind] ?? []).filter((x) => x.id !== f.id), f].slice(-5);
+        return { file: f.name, keptAs: kind, ...(r.reading ? { reading: r.reading } : { error: r.error ?? 'unreadable' }) };
+      });
+      const next: Draft = { ...d, files, inbox: [] };
+      ctx.chat.draft = next as Record<string, unknown>;
+      await agentRepo.setDraft(ctx.chat.id, next);
+      return {
+        files: out,
+        note: 'Tell the customer in a few short lines what each file is and what you read. When preparing a request, fill it from them (update_shipping_draft or update_request), without overwriting what the customer said; ask which is right when they differ. Say which documents are still missing, if any. Check possiblyRestricted items with search_knowledge. A file that could not be read is still kept; ask for a PDF, a clear picture or Excel only if its details matter. Figures are never a price or a promise.',
+      };
+    },
+  },
+
   start_request: {
     def: {
       name: 'start_request',
@@ -251,8 +280,8 @@ const TOOLS: Record<string, Tool> = {
       if (ctx.chat.orderId) return { error: 'already_sent', note: 'This chat already sent its request. The customer starts the next one in a new chat (the "new chat" button).' };
       const d = ctx.chat.draft as Draft;
       const next: Draft = isAgentService(type)
-        ? { key: d.key, files: d.files, service: type, form: d.service === type ? d.form ?? {} : {} }
-        : (d.service ? { key: d.key, files: d.files } : d);
+        ? { key: d.key, files: d.files, inbox: d.inbox, service: type, form: d.service === type ? d.form ?? {} : {} }
+        : (d.service ? { key: d.key, files: d.files, inbox: d.inbox } : d);
       ctx.chat.draft = next as Record<string, unknown>;
       await agentRepo.setDraft(ctx.chat.id, next);
       if (!isAgentService(type)) return { type, missing: missing(next), note: 'Fill it with update_shipping_draft, one answer at a time.' };

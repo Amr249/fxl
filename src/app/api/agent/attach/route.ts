@@ -11,18 +11,23 @@ export async function POST(req: Request) {
   const me = await currentCustomer();
   if (!me) return NextResponse.json({ error: 'auth' }, { status: 401 });
   const b = (await req.json().catch(() => null)) as { chatId?: unknown; kind?: unknown; fileId?: unknown } | null;
+  const auto = b?.kind === 'auto'; // the clip button: several files of any kind, sorted when the assistant reads them
   const kind = (UPLOAD_KINDS as readonly string[]).includes(String(b?.kind)) ? (String(b?.kind) as UploadKind) : null;
   const ok = (v: unknown) => typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v);
-  if (!kind || !ok(b?.chatId) || !ok(b?.fileId)) return NextResponse.json({ error: 'invalid' }, { status: 400 });
+  if ((!kind && !auto) || !ok(b?.chatId) || !ok(b?.fileId)) return NextResponse.json({ error: 'invalid' }, { status: 400 });
   const chat = await agentRepo.chat(me.id, b!.chatId as string);
-  if (!chat || chat.orderId) return NextResponse.json({ error: 'invalid' }, { status: 400 });
+  if (!chat || (chat.orderId && !auto)) return NextResponse.json({ error: 'invalid' }, { status: 400 });
   const db = await getDb();
   const [f] = await db.select({ id: s.files.id, name: s.files.name }).from(s.files)
     .where(and(eq(s.files.id, b!.fileId as string), eq(s.files.customerId, me.id), isNull(s.files.orderId), isNull(s.files.deletedAt))).limit(1);
   if (!f) return NextResponse.json({ error: 'invalid' }, { status: 400 });
   const d = chat.draft as Draft;
+  if (auto) {
+    await agentRepo.setDraft(chat.id, { ...d, inbox: [...(d.inbox ?? []).filter((x) => x.id !== f.id), { id: f.id, name: f.name }].slice(-10) });
+    return NextResponse.json({ ok: true, name: f.name });
+  }
   const files = { ...(d.files ?? {}) };
-  files[kind] = [...(files[kind] ?? []).filter((x) => x.id !== f.id), { id: f.id, name: f.name }].slice(-5);
+  files[kind!] = [...(files[kind!] ?? []).filter((x) => x.id !== f.id), { id: f.id, name: f.name }].slice(-5);
   await agentRepo.setDraft(chat.id, { ...d, files });
   return NextResponse.json({ ok: true, name: f.name });
 }

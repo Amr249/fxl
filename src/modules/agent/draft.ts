@@ -54,6 +54,8 @@ export type DraftPatch = z.infer<typeof draftPatch>;
 
 export type Draft = Omit<DraftPatch, never> & {
   key?: string; files?: Partial<Record<UploadKind, DraftFile[]>>;
+  /** Files attached with the clip button, not read yet: read_attached reads them and files each under its kind. */
+  inbox?: DraftFile[];
   /** A request other than shipping (services.ts) and its answers; unset = shipping. */
   service?: string; form?: Record<string, unknown>;
 };

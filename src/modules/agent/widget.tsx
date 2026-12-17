@@ -57,6 +57,8 @@ export function AgentWidget({ locale }: { locale: string }) {
   const [query, setQuery] = useState('');
   const [ack, setAck] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
+  /** Files picked with the clip button, sent together with the next message. */
+  const [staged, setStaged] = useState<File[]>([]);
   /** Files added in this window to an existing request, per order and kind (the tick on its button). */
   const [orderUploads, setOrderUploads] = useState<Record<string, number>>({});
   const listRef = useRef<HTMLDivElement>(null);
@@ -108,7 +110,7 @@ export function AgentWidget({ locale }: { locale: string }) {
     return () => clearInterval(tick);
   }, [open, chat?.status, chat?.id, load]);
 
-  async function send(text: string, shown = true) {
+  async function send(text: string, shown = true, chatId?: string) {
     const message = text.trim();
     if (!message || busy) return;
     setError(null);
@@ -122,13 +124,13 @@ export function AgentWidget({ locale }: { locale: string }) {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
-      const res = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId: chat?.id, message, locale }), signal: ctrl.signal });
+      const res = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId: chatId ?? chat?.id, message, locale }), signal: ctrl.signal });
       if (!res.ok) {
         const code = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'failed';
         setError(t.errors[code] ?? t.errors.failed);
         return;
       }
-      if (res.headers.get('content-type')?.includes('application/json')) { if (chat) await load(chat.id); return; } // went to the employee
+      if (res.headers.get('content-type')?.includes('application/json')) { const cid = chatId ?? chat?.id; if (cid) await load(cid); return; } // went to the employee
       const id = res.headers.get('x-chat-id');
       if (id) sessionStorage.setItem(KEY, id);
       const reader = res.body!.getReader();
@@ -179,6 +181,61 @@ export function AgentWidget({ locale }: { locale: string }) {
     } finally {
       setUploading(null);
     }
+  }
+
+  /** The clip button: every picked file is uploaded, kept with this chat, and sent in one message the assistant reads at once. */
+  async function sendWithFiles() {
+    if (!staged.length || busy || uploading) return;
+    const text = input.trim();
+    setError(null);
+    setUploading('attach');
+    try {
+      let id = chat?.id;
+      if (!id) {
+        const r = await fetch('/api/agent/chats', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: text || staged.map((f) => f.name).join('، ') }) });
+        const j = (await r.json().catch(() => ({}))) as { id?: string };
+        if (!r.ok || !j.id) throw new Error('chat');
+        id = j.id;
+        sessionStorage.setItem(KEY, id);
+      }
+      const done: string[] = [];
+      const failed: string[] = [];
+      for (const file of staged) {
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('kind', 'other');
+          const up = await fetch('/api/files', { method: 'POST', body: fd });
+          const f = (await up.json().catch(() => ({}))) as { id?: string; name?: string };
+          if (!up.ok || !f.id) throw new Error('upload');
+          const at = await fetch('/api/agent/attach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId: id, kind: 'auto', fileId: f.id }) });
+          if (!at.ok) throw new Error('attach');
+          done.push(f.name ?? file.name);
+        } catch {
+          failed.push(file.name);
+        }
+      }
+      setStaged([]);
+      if (failed.length) setError(t.someFailed(failed.join('، ')));
+      if (!done.length) { if (text) await send(text, true, id); return; }
+      setMsgs((m) => [...m, { role: 'user', text: `${text ? `${text}\n` : ''}📎 ${done.join('، ')}` }]);
+      setUploading(null);
+      await send(`${text ? `${text}\n` : ''}[upload] attached: ${done.join(', ')}`, false, id);
+    } catch {
+      setError(t.uploadFailed);
+    } finally {
+      setUploading(null);
+    }
+  }
+
+  function pick(list: FileList | null) {
+    const files = [...(list ?? [])];
+    if (!files.length) return;
+    setStaged((s) => {
+      const all = [...s, ...files];
+      if (all.length > 10) setError(t.tooMany);
+      return all.slice(0, 10);
+    });
   }
 
   async function confirm() {
@@ -372,15 +429,34 @@ export function AgentWidget({ locale }: { locale: string }) {
               )}
               </div>
 
-              <form className="border-t border-line p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
+              <form className="border-t border-line p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]" onSubmit={(e) => { e.preventDefault(); void (staged.length ? sendWithFiles() : send(input)); }}>
+                {staged.length > 0 && (
+                  <ul className="mb-2 flex flex-wrap gap-1.5">
+                    {staged.map((f, i) => (
+                      <li key={`${f.name}-${i}`} className="inline-flex max-w-full items-center gap-1 rounded-xs border border-line bg-bg py-1 ps-2 pe-1 text-xs text-ink">
+                        <span className="truncate" dir="auto">{f.name}</span>
+                        <button type="button" aria-label={t.removeFile} title={t.removeFile} disabled={!!uploading} onClick={() => setStaged((s) => s.filter((_, j) => j !== i))}
+                          className="grid size-6 shrink-0 place-items-center rounded-xs text-muted hover:text-danger"><Icon name="close" size={14} /></button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <div className="flex items-end gap-2">
+                  {chat?.status !== 'human' && (
+                    <label aria-label={t.attach} title={t.attach}
+                      className={cx('grid size-11 shrink-0 cursor-pointer place-items-center rounded-xs text-body hover:bg-bg hover:text-primary', (busy || uploading) && 'pointer-events-none opacity-50')}>
+                      <svg viewBox="0 0 24 24" className="size-[22px] fill-none stroke-current" strokeWidth={1.5} aria-hidden><path d="M20 11.5l-8.1 8.1a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" /></svg>
+                      <input type="file" multiple className="sr-only" accept=".pdf,.png,.jpg,.jpeg,.webp,.xls,.xlsx,.csv,.doc,.docx,image/*"
+                        onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
+                    </label>
+                  )}
                   <textarea ref={inputRef} value={input} rows={1} maxLength={4000} placeholder={t.placeholder} enterKeyHint={touch ? 'enter' : 'send'} dir="auto"
                     onChange={(e) => { setInput(e.target.value); const el = e.target; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 160)}px`; }}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !touch && !e.nativeEvent.isComposing) { e.preventDefault(); void send(input); } }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !touch && !e.nativeEvent.isComposing) { e.preventDefault(); void (staged.length ? sendWithFiles() : send(input)); } }}
                     className="max-h-40 min-h-11 flex-1 resize-none rounded-xs border border-line px-3 py-2.5 text-base outline-none focus:border-primary sm:text-sm" />
                   {busy
                     ? <IconButton name="close" label={t.stop} tone="tint" onClick={() => abortRef.current?.abort()} />
-                    : <IconButton type="submit" name="send" label={t.send} tone="primary" disabled={!input.trim() || busy} />}
+                    : <IconButton type="submit" name="send" label={uploading === 'attach' ? t.uploading : t.send} tone="primary" disabled={(!input.trim() && !staged.length) || busy || !!uploading} />}
                 </div>
                 <p className="mt-1 text-center text-[11px] text-muted">{t.disclaimer}</p>
               </form>
