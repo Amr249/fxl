@@ -14,7 +14,7 @@ import { PAY_CURRENCIES, PAY_METHODS } from '@/modules/services/supplier-payment
 // and checks; the request is created when the customer presses "Confirm" (app/api/agent/confirm).
 
 /** Documents the customer uploads in the chat, by kind. Set by the upload (app/api/agent/attach), never by the model. */
-export const UPLOAD_KINDS = ['packing', 'supplier_invoice', 'purchase_invoice', 'origin', 'supplier_qr'] as const;
+export const UPLOAD_KINDS = ['packing', 'supplier_invoice', 'purchase_invoice', 'origin', 'supplier_qr', 'bl', 'product'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 export type DraftFile = { id: string; name: string };
 
@@ -52,7 +52,11 @@ export const draftPatch = z.object({
 }).partial().strict();
 export type DraftPatch = z.infer<typeof draftPatch>;
 
-export type Draft = Omit<DraftPatch, never> & { key?: string; files?: Partial<Record<UploadKind, DraftFile[]>> };
+export type Draft = Omit<DraftPatch, never> & {
+  key?: string; files?: Partial<Record<UploadKind, DraftFile[]>>;
+  /** A request other than shipping (services.ts) and its answers; unset = shipping. */
+  service?: string; form?: Record<string, unknown>;
+};
 
 /** Applies a patch: null removes a field. Uploaded files and the send key are kept as they are. */
 export function mergeDraft(d: Draft, p: DraftPatch): Draft {

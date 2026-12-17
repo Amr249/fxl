@@ -5,10 +5,13 @@ import { getDb, schema as s } from '@/db';
 import { asLocale, getDict } from '@/lib/i18n';
 import { toInput, type Draft } from '@/modules/agent/draft';
 import { agentRepo } from '@/modules/agent/repo';
+import { createServiceRequest, isAgentService } from '@/modules/agent/services';
 import { currentCustomer } from '@/modules/auth/session';
 import { dict as ordersDict } from '@/modules/orders/i18n';
 import { createShippingOrder } from '@/modules/orders/service';
 import { dict as payDict } from '@/modules/services/supplier-payment/i18n';
+import { dict as simpleDict } from '@/modules/services/simple/i18n';
+import { dict as inspDict } from '@/modules/services/inspection/i18n';
 
 const SENT = {
   ar: (no: string, link: string) => `✅ تم إرسال طلبك **${no}** إلى فليكس للتسعير. سيصلك عرض السعر في البوابة. [افتح الطلب](${link})`,
@@ -23,15 +26,20 @@ export async function POST(req: Request) {
   if (!me) return NextResponse.json({ error: 'auth' }, { status: 401 });
   const b = (await req.json().catch(() => null)) as { chatId?: unknown; prohibitedAck?: unknown; locale?: unknown } | null;
   const locale = asLocale(b?.locale);
-  const t: Record<string, string> = { ...payDict(locale).errors, ...(getDict(locale).shipping.errors as Record<string, string>), ...ordersDict(locale).errors };
+  const t: Record<string, string> = { ...inspDict(locale).errors, ...simpleDict(locale).errors, ...payDict(locale).errors, ...(getDict(locale).shipping.errors as Record<string, string>), ...ordersDict(locale).errors };
   const chat = typeof b?.chatId === 'string' && /^[0-9a-f-]{36}$/i.test(b.chatId) ? await agentRepo.chat(me.id, b.chatId) : null;
   if (!chat) return NextResponse.json({ error: t.invalid ?? 'invalid' }, { status: 400 });
   if (chat.orderId) return NextResponse.json({ ok: true, orderId: chat.orderId });
   if (b?.prohibitedAck !== true) return NextResponse.json({ error: t.prohibited ?? 'prohibited' }, { status: 400 });
 
-  const v = toInput(chat.draft as Draft, true);
-  if (!v.ok) return NextResponse.json({ error: t[v.code] ?? t.invalid ?? v.code }, { status: 400 });
-  const r = await createShippingOrder(me, v.input, v.docs);
+  const d = chat.draft as Draft;
+  let r;
+  if (isAgentService(d.service)) r = await createServiceRequest(me, d.service, d);
+  else {
+    const v = toInput(d, true);
+    if (!v.ok) return NextResponse.json({ error: t[v.code] ?? t.invalid ?? v.code }, { status: 400 });
+    r = await createShippingOrder(me, v.input, v.docs);
+  }
   if (!r.ok) return NextResponse.json({ error: t[r.code] ?? t.invalid ?? r.code }, { status: 400 });
 
   const db = await getDb();

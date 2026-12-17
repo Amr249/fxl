@@ -6,11 +6,15 @@ import { getDb, schema as s } from '@/db';
 import { getDict } from '@/lib/i18n';
 import { ordersRepo } from '@/modules/orders/repo';
 import { visibleCategories, visibleProducts } from '@/modules/store/catalog';
+import { REJECT_REASONS } from '@/modules/quotes/service';
 import { createTicket } from '@/modules/support/service';
+import { addressesOf, answerableQuote, customerHabits, customerOwner, earlierDraft, needsMe, ownOrder, shipmentEvents, workingHours } from './account';
 import { checkPlaces, draftPatch, mergeDraft, missing, summary, UPLOAD_KINDS, type Draft } from './draft';
+import { AGENT_SERVICES, checkServicePlaces, formatProblems, isAgentService, serviceGuide, serviceMissing, serviceName, serviceSummary } from './services';
 import { searchKnowledge } from './knowledge';
 import { readUpload } from './read-file';
 import { agentRepo, type AgentUi, type ChatRow } from './repo';
+import { ordersRepo as ordersRepoForAddress } from '@/modules/orders/repo';
 
 // What the customer agent can look at and do. Every tool works for the signed-in customer only: their own orders, their own
 // draft, FXL's public information. Nothing here sends a request: the customer does that with the confirm button.
@@ -19,6 +23,8 @@ export type ToolCtx = {
   customer: { id: string; fullName: string; accountCode: string };
   chat: ChatRow;
   locale: string;
+  /** Automatic tests (app/api/agent/eval): tools that would alert staff or record a gap only pretend to. */
+  dryRun?: boolean;
   /** Where staff open the conversation (staff address + path). */
   staffLink: string;
 };
@@ -56,7 +62,7 @@ const TOOLS: Record<string, Tool> = {
       const sv = getDict(ctx.locale).services as Record<string, string[]>;
       return {
         services: Object.entries(sv).filter(([k]) => k !== 'support').map(([key, [name, line]]) => ({ key, name, line })),
-        note: 'Only international shipping requests can be prepared in this chat for now. For the other services, give the customer the link to start it in the portal: /orders/new or hand them to an employee.',
+        note: 'Every one of these requests can be prepared in this chat: call start_request with its type (shipping, customs, purchase, transport, sourcing, inspection, supplier_payment, visit, car, equipment).',
       };
     },
   },
@@ -97,7 +103,7 @@ const TOOLS: Record<string, Tool> = {
   },
 
   get_order: {
-    def: { name: 'get_order', description: 'One of the customer\'s requests by its number (e.g. SH-2612-8194): status, history and shipment.', input_schema: obj({ orderNo: { type: 'string' } }, ['orderNo']) },
+    def: { name: 'get_order', description: 'One of the customer\'s requests by its number (as my_orders or the customer gives it): status, history, what FXL asked (needs action), the quote waiting for an answer, and the shipment with its real tracking events.', input_schema: obj({ orderNo: { type: 'string' } }, ['orderNo']) },
     input: z.object({ orderNo: z.string().trim().min(3).max(40) }),
     run: async (ctx, { orderNo }: { orderNo: string }) => {
       const db = await getDb();
@@ -106,12 +112,16 @@ const TOOLS: Record<string, Tool> = {
       const d = await ordersRepo.detail(ctx.customer.id, o.id);
       if (!d) return { error: 'not_found' };
       const st = getDict(ctx.locale).orders.status as Record<string, string>;
-      const [ship] = await db.select({ trackingNo: s.shipments.trackingNo, stage: s.shipments.stage, eta: s.shipments.eta }).from(s.shipments).where(eq(s.shipments.orderId, o.id)).limit(1);
+      const [shipment, quote] = await Promise.all([shipmentEvents(o.id, ctx.locale), d.order.status === 'quote_ready' ? answerableQuote(o.id) : null]);
+      const asked = d.order.status === 'needs_action' ? [...d.history].reverse().find((h) => h.toStatus === 'needs_action')?.note ?? null : null;
       return {
         orderNo: d.order.orderNo, type: d.order.type, status: st[d.order.status] ?? d.order.status, created: d.order.createdAt.toISOString().slice(0, 10),
         destination: ctx.locale === 'ar' ? d.destAr : d.destEn, origin: ctx.locale === 'ar' ? d.originAr : d.originEn, mode: d.ship?.mode, seaMethod: d.ship?.seaMethod,
         history: d.history.slice(-6).map((h) => ({ status: st[h.toStatus] ?? h.toStatus, at: h.createdAt.toISOString().slice(0, 10) })),
-        shipment: ship ? { trackingNo: ship.trackingNo, stage: ship.stage, eta: ship.eta ? String(ship.eta).slice(0, 10) : null } : null,
+        whatFxlAsked: asked,
+        quote: quote ? { total: Number(quote.total), currency: quote.currency, validUntil: quote.validUntil?.toISOString().slice(0, 10) ?? null, fxlNote: quote.notes } : null,
+        shipment,
+        note: shipment ? 'Shipment facts come only from these events; never guess where it is or when it arrives beyond the eta given.' : undefined,
         link: `/${ctx.locale}/orders/${o.id}`,
       };
     },
@@ -180,6 +190,7 @@ const TOOLS: Record<string, Tool> = {
     input: z.object({ fields: draftPatch }),
     run: async (ctx, { fields }: { fields: z.infer<typeof draftPatch> }) => {
       if (ctx.chat.orderId) return { error: 'already_sent', note: 'This chat already sent its request. Start a new request in a new chat.' };
+      if ((ctx.chat.draft as Draft).service) return { error: 'other_request', note: 'This chat is preparing another request type. Call start_request with type shipping first if the customer wants shipping instead.' };
       const next = mergeDraft(ctx.chat.draft as Draft, fields);
       const wrong = await checkPlaces(next);
       if (wrong) return { error: 'place', note: wrong };
@@ -190,12 +201,12 @@ const TOOLS: Record<string, Tool> = {
   },
 
   get_shipping_draft: {
-    def: { name: 'get_shipping_draft', description: 'The shipping request prepared so far in this chat, the files the customer uploaded, and what is still missing.', input_schema: obj({}) },
+    def: { name: 'get_shipping_draft', description: 'The request prepared so far in this chat (shipping or another type), the files the customer uploaded, and what is still missing.', input_schema: obj({}) },
     input: z.object({}),
     run: async (ctx) => {
       const d = ctx.chat.draft as Draft;
       const { key: _key, ...fields } = d;
-      return { request: fields, missing: missing(d), sent: !!ctx.chat.orderId };
+      return { type: d.service ?? 'shipping', request: fields, missing: isAgentService(d.service) ? serviceMissing(d.service, d) : missing(d), sent: !!ctx.chat.orderId };
     },
   },
 
@@ -229,6 +240,136 @@ const TOOLS: Record<string, Tool> = {
     run: async (ctx, { kind }: { kind: (typeof UPLOAD_KINDS)[number] }) => readUpload(ctx.customer.id, ctx.chat.draft as Draft, kind),
   },
 
+  start_request: {
+    def: {
+      name: 'start_request',
+      description: 'Choose the kind of request this chat prepares: shipping (international shipping from China), customs, purchase (buying on behalf), transport (inside one country), sourcing, inspection, supplier_payment, visit (factories / fair in China), car, equipment. Returns the fields that request needs. Shipping is then filled with update_shipping_draft, every other kind with update_request. Changing the kind clears the answers of the other kind (uploaded files stay).',
+      input_schema: obj({ type: { type: 'string', enum: ['shipping', ...AGENT_SERVICES] } }, ['type']),
+    },
+    input: z.object({ type: z.enum(['shipping', ...AGENT_SERVICES]) }),
+    run: async (ctx, { type }: { type: string }) => {
+      if (ctx.chat.orderId) return { error: 'already_sent', note: 'This chat already sent its request. The customer starts the next one in a new chat (the "new chat" button).' };
+      const d = ctx.chat.draft as Draft;
+      const next: Draft = isAgentService(type)
+        ? { key: d.key, files: d.files, service: type, form: d.service === type ? d.form ?? {} : {} }
+        : (d.service ? { key: d.key, files: d.files } : d);
+      ctx.chat.draft = next as Record<string, unknown>;
+      await agentRepo.setDraft(ctx.chat.id, next);
+      if (!isAgentService(type)) return { type, missing: missing(next), note: 'Fill it with update_shipping_draft, one answer at a time.' };
+      return { type, name: serviceName(type, ctx.locale), fields: serviceGuide(type), missing: serviceMissing(type, next), note: 'Fill it with update_request, one question at a time. Ids of cities and ports come from find_place, addresses from my_addresses.' };
+    },
+  },
+
+  update_request: {
+    def: {
+      name: 'update_request',
+      description: 'Save the customer\'s answers into the request (other than shipping) chosen with start_request. Field names are the ones start_request listed. Send only what you learned; null clears a field. Returns what is still missing, or the values that are wrong (nothing is saved then).',
+      input_schema: obj({ fields: { type: 'object', description: 'Field name to value, as listed by start_request.' } }, ['fields']),
+    },
+    input: z.object({ fields: z.record(z.string().max(40), z.unknown()) }),
+    run: async (ctx, { fields }: { fields: Record<string, unknown> }) => {
+      if (ctx.chat.orderId) return { error: 'already_sent' };
+      const d = ctx.chat.draft as Draft;
+      if (!isAgentService(d.service)) return { error: 'no_request', note: 'Call start_request first (for shipping use update_shipping_draft).' };
+      const form = { ...(d.form ?? {}) };
+      for (const [k, v] of Object.entries(fields)) { if (v === null || v === undefined || v === '') delete form[k]; else form[k] = v; }
+      const next: Draft = { ...d, form };
+      const bad = formatProblems(d.service, next);
+      if (bad.length) return { saved: false, wrong: bad, note: 'Nothing was saved. Correct these values (ask the customer if needed).' };
+      const wrong = await checkServicePlaces(form);
+      if (wrong) return { saved: false, error: 'place', note: wrong };
+      for (const k of ['addressId', 'dropoffAddressId']) {
+        if (typeof form[k] === 'string' && !(await ordersRepoForAddress.addressOwned(ctx.customer.id, form[k] as string))) return { saved: false, error: 'address', note: `${k} is not one of the customer's addresses: use my_addresses.` };
+      }
+      ctx.chat.draft = next as Record<string, unknown>;
+      await agentRepo.setDraft(ctx.chat.id, next);
+      return { saved: true, missing: serviceMissing(d.service, next) };
+    },
+  },
+
+  my_addresses: {
+    def: { name: 'my_addresses', description: 'The customer\'s saved delivery addresses (for customs delivery and transport). If they have none, they add one in the portal: /account.', input_schema: obj({}) },
+    input: z.object({}),
+    run: async (ctx) => ({ addresses: await addressesOf(ctx.customer.id) }),
+  },
+
+  customer_profile: {
+    def: {
+      name: 'customer_profile',
+      description: 'What the customer usually chooses (destination, China city, sea or air, delivery, suppliers from their last requests) and their unfinished requests (drafts in the portal and requests begun in earlier chats). Call it when the customer starts a new request, before asking questions.',
+      input_schema: obj({}),
+    },
+    input: z.object({}),
+    run: async (ctx) => ({
+      ...(await customerHabits(ctx.customer.id, ctx.chat.id, ctx.locale)),
+      note: 'Suggest the usual choices as one question ("the same as last time: …?") and save them only after the customer agrees. Mention an unfinished request and offer to continue it (continue_earlier_request for a chat; the link for a portal draft).',
+    }),
+  },
+
+  continue_earlier_request: {
+    def: { name: 'continue_earlier_request', description: 'Bring the request begun in one of the customer\'s earlier chats (chatId from customer_profile) into this chat, with its answers and files, to continue it here.', input_schema: obj({ chatId: { type: 'string' } }, ['chatId']) },
+    input: z.object({ chatId: z.string().uuid() }),
+    run: async (ctx, { chatId }: { chatId: string }) => {
+      if (ctx.chat.orderId) return { error: 'already_sent' };
+      const old = await earlierDraft(ctx.customer.id, chatId);
+      if (!old) return { error: 'not_found' };
+      const next: Draft = { ...old, key: (ctx.chat.draft as Draft).key };
+      ctx.chat.draft = next as Record<string, unknown>;
+      await agentRepo.setDraft(ctx.chat.id, next);
+      const { key: _k, ...fields } = next;
+      return { continued: true, type: next.service ?? 'shipping', request: fields, missing: isAgentService(next.service) ? serviceMissing(next.service, next) : missing(next) };
+    },
+  },
+
+  what_needs_me: {
+    def: {
+      name: 'what_needs_me',
+      description: 'Everything waiting for the customer: requests where FXL asked them something, quotes waiting for their answer, unpaid invoices, documents missing on their shipping requests, support replies. Use it for "what do I need to do?" and when they ask about their account in general.',
+      input_schema: obj({}),
+    },
+    input: z.object({}),
+    run: async (ctx) => ({ ...(await needsMe(ctx.customer.id, ctx.locale)), note: 'Amounts here are FXL\'s own figures for this customer: quote them exactly. Payment is made from the invoice page.' }),
+  },
+
+  upload_to_order: {
+    def: {
+      name: 'upload_to_order',
+      description: 'Show upload buttons that add documents straight to one of the customer\'s existing requests (for missing documents or what FXL asked for). Kinds as in request_upload. The file is saved on that request and FXL is told; after the upload you get an "[upload]" message.',
+      input_schema: obj({ orderNo: { type: 'string' }, kinds: { type: 'array', items: { type: 'string', enum: [...UPLOAD_KINDS] } } }, ['orderNo', 'kinds']),
+    },
+    input: z.object({ orderNo: z.string().trim().min(3).max(40), kinds: z.array(z.enum(UPLOAD_KINDS)).min(1).max(5) }),
+    run: async (ctx, { orderNo, kinds }: { orderNo: string; kinds: string[] }) => {
+      const o = await ownOrder(ctx.customer.id, orderNo);
+      if (!o) return { error: 'not_found', note: 'No request with this number in this customer\'s account.' };
+      if (['cancelled', 'rejected', 'completed'].includes(o.status)) return { error: 'closed', note: 'This request is closed; documents cannot be added here.' };
+      await setUi(ctx, { upload: [...new Set(kinds)], uploadOrder: { id: o.id, orderNo: o.orderNo } });
+      return { shown: true, note: `The buttons add files to ${o.orderNo}.` };
+    },
+  },
+
+  quote_decision: {
+    def: {
+      name: 'quote_decision',
+      description: 'When the customer says they accept or reject the quote of one of their requests: shows a card with the quote and one button. Only the customer\'s press answers FXL; you cannot. For a rejection give the reason: price_high, found_other, timing, changed_plans or other (then details are needed).',
+      input_schema: obj({
+        orderNo: { type: 'string' }, decision: { type: 'string', enum: ['accept', 'reject'] },
+        reason: { type: 'string', enum: [...REJECT_REASONS] }, details: { type: 'string', description: 'The customer\'s own words about the reason.' },
+      }, ['orderNo', 'decision']),
+    },
+    input: z.object({ orderNo: z.string().trim().min(3).max(40), decision: z.enum(['accept', 'reject']), reason: z.enum(REJECT_REASONS).optional(), details: z.string().trim().max(1000).optional() }),
+    run: async (ctx, v: { orderNo: string; decision: 'accept' | 'reject'; reason?: string; details?: string }) => {
+      const o = await ownOrder(ctx.customer.id, v.orderNo);
+      if (!o) return { error: 'not_found' };
+      if (o.status !== 'quote_ready') return { error: 'state', note: 'This request has no quote waiting for an answer.' };
+      const q = await answerableQuote(o.id);
+      if (!q) return { error: 'expired', note: 'The quote is no longer valid. Offer to hand the customer to an employee for a new quote.' };
+      if (v.decision === 'reject' && !v.reason) return { error: 'reason', note: 'Ask why: price_high, found_other, timing, changed_plans or other.' };
+      if (v.reason === 'other' && !v.details) return { error: 'details', note: 'Ask the customer for the reason in their words.' };
+      await setUi(ctx, { quote: { orderId: o.id, orderNo: o.orderNo, quoteId: q.id, total: Number(q.total), currency: q.currency, validUntil: q.validUntil?.toISOString().slice(0, 10) ?? null, decision: v.decision, reason: v.reason, details: v.details } });
+      return { shown: true, note: v.decision === 'accept' ? 'The card is shown. Accepting creates the invoice. Ask the customer to press the button; do not say it is accepted.' : 'The card is shown. Ask the customer to press the button; do not say it is rejected.' };
+    },
+  },
+
   prepare_confirmation: {
     def: {
       name: 'prepare_confirmation',
@@ -239,6 +380,14 @@ const TOOLS: Record<string, Tool> = {
     run: async (ctx) => {
       if (ctx.chat.orderId) return { error: 'already_sent' };
       const d = ctx.chat.draft as Draft;
+      if (isAgentService(d.service)) {
+        const left = serviceMissing(d.service, d);
+        if (left.length) return { complete: false, missing: left, guide: serviceGuide(d.service) };
+        const wrong = await checkServicePlaces(d.form ?? {});
+        if (wrong) return { error: 'place', note: wrong };
+        await setUi(ctx, { confirm: await serviceSummary(d.service, d, ctx.locale) });
+        return { complete: true, note: 'The confirm card is shown. Ask the customer to check it, tick the box and press Confirm. Do not say it was sent.' };
+      }
       const left = missing(d);
       if (left.length) return { complete: false, missing: left };
       const wrong = await checkPlaces(d);
@@ -257,15 +406,30 @@ const TOOLS: Record<string, Tool> = {
     input: z.object({ reason: z.string().trim().min(2).max(300), summary: z.string().trim().min(5).max(3000) }),
     run: async (ctx, { reason, summary: sum }: { reason: string; summary: string }) => {
       if (ctx.chat.ticketId) return { done: true, note: 'Already with an employee.' };
+      if (ctx.dryRun) return { done: true, ticketNo: 'TK-TEST', employee: null, note: 'It went to the FXL team. Tell the customer an employee will reply in this chat.' };
+      // the customer's own employee gets it when they have one; otherwise the team, and the first to reply takes it
+      const owner = await customerOwner(ctx.customer.id);
+      const hours = workingHours();
       const r = await createTicket(ctx.customer, {
         subject: `المساعد الذكي: ${reason}`.slice(0, 160), category: 'other', files: [],
-        body: `${sum}\n\n— حوّل المساعد الذكي هذه المحادثة إلى موظف. المحادثة كاملة: ${ctx.staffLink}`.slice(0, 5000),
-      }, undefined, { type: 'agent.handoff', payload: { chatId: ctx.chat.id, subject: reason.slice(0, 120), preview: sum.slice(0, 280) } });
+        body: `${sum}\n\n— حوّل المساعد الذكي هذه المحادثة إلى موظف${hours.open ? '' : ' (خارج أوقات العمل)'}. المحادثة كاملة: ${ctx.staffLink}`.slice(0, 5000),
+      }, undefined, { type: 'agent.handoff', payload: { chatId: ctx.chat.id, subject: reason.slice(0, 120), preview: sum.slice(0, 280), ...(owner ? { staffId: owner.id, result: 'owner' } : {}) } });
       if (!r.ok) return { error: 'failed', note: 'Could not reach the team. Give the customer the support page link: /support/new' };
+      if (owner) {
+        const db = await getDb();
+        await db.update(s.tickets).set({ assignedTo: owner.id }).where(eq(s.tickets.id, r.value.id));
+      }
       ctx.chat.ticketId = r.value.id;
       ctx.chat.status = 'human';
       await agentRepo.update(ctx.chat.id, { ticketId: r.value.id, status: 'human' });
-      return { done: true, ticketNo: r.value.ticketNo, note: 'Tell the customer an FXL employee will reply in this chat (working hours), and that they can keep writing here.' };
+      return {
+        done: true, ticketNo: r.value.ticketNo, employee: owner ? owner.name : null, workingHours: hours.hours, openNow: hours.open, nextOpen: hours.nextOpen,
+        note: [
+          owner ? `It went to the customer's own FXL employee, ${owner.name}: say so by name.` : 'It went to the FXL team.',
+          hours.open ? 'Tell the customer the employee will reply in this chat and that they can keep writing here.'
+            : `It is now outside FXL's official working hours (${hours.hours}). Tell the customer that plainly, that the employee will reply in this chat when work starts again (${hours.nextOpen}), and that they can keep writing here.`,
+        ].join(' '),
+      };
     },
   },
 
@@ -276,7 +440,7 @@ const TOOLS: Record<string, Tool> = {
       input_schema: obj({ question: { type: 'string' } }, ['question']),
     },
     input: z.object({ question: z.string().trim().min(3).max(1000) }),
-    run: async (ctx, { question }: { question: string }) => { await agentRepo.addGap(ctx.chat.id, question); return { recorded: true }; },
+    run: async (ctx, { question }: { question: string }) => { if (!ctx.dryRun) await agentRepo.addGap(ctx.chat.id, question); return { recorded: true }; },
   },
 };
 

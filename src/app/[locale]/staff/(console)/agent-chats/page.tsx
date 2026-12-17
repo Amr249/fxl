@@ -8,7 +8,7 @@ import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff } from '@/modules/staff/session';
 import { SettingsTabs } from '@/modules/staff/settings-tabs';
 import { Pager } from '@/modules/staff/ui';
-import { Badge, Button, Card, EmptyState, PageHead, SearchBox, Table } from '@/ui';
+import { Badge, Button, ButtonLink, Card, EmptyState, PageHead, SearchBox, Table } from '@/ui';
 import Link from '@/ui/link';
 import { ActionForm } from '@/ui/toast';
 
@@ -27,7 +27,7 @@ export default async function AgentChatsPage({ params, searchParams }: { params:
   const tone = { ai: 'primary', human: 'warning', closed: 'muted' } as const;
   return (
     <>
-      <PageHead title={t.title} />
+      <PageHead title={t.title} action={admin ? <ButtonLink href={`${base}/quality`} size="sm" variant="outline" icon="calculator">{t.quality}</ButtonLink> : undefined} />
       <SettingsTabs locale={locale} admin={admin} active="agent" />
       {admin && (
         <Card title={`${t.gaps} (${gaps.length})`} className="mb-5">

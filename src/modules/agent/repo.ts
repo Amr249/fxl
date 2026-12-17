@@ -25,6 +25,14 @@ export type AgentUi = {
   upload?: string[];
   products?: { slug: string; name: string; summary: string; image: string | null; category: string }[];
   confirm?: { label: string; value: string }[];
+  /** The upload buttons add files straight to this existing request (not to the one being prepared). */
+  uploadOrder?: { id: string; orderNo: string };
+  /** A quote answer waiting for the customer's press (app/api/agent/quote). */
+  quote?: QuoteCard;
+};
+export type QuoteCard = {
+  orderId: string; orderNo: string; quoteId: number; total: number; currency: string; validUntil: string | null;
+  decision: 'accept' | 'reject'; reason?: string; details?: string;
 };
 export type ChatRow = typeof chats.$inferSelect;
 export type Usage = { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number };
@@ -58,7 +66,8 @@ export const agentRepo = {
     return db.select({ id: msgs.id, role: msgs.role, content: msgs.content, text: msgs.text, createdAt: msgs.createdAt }).from(msgs)
       .where(eq(msgs.chatId, chatId)).orderBy(asc(msgs.id)).limit(400);
   },
-  async add(chatId: string, role: 'user' | 'assistant' | 'note', content: unknown, text: string, extra: Partial<Usage> & { model?: string | null } = {}) {
+  /** blocked = a customer message stopped by the check, guard = the assistant's fixed reply to it; neither reaches the model. */
+  async add(chatId: string, role: 'user' | 'assistant' | 'note' | 'blocked' | 'guard', content: unknown, text: string, extra: Partial<Usage> & { model?: string | null } = {}) {
     const db = await getDb();
     await db.insert(msgs).values({ chatId, role, content, text, model: extra.model ?? null, inputTokens: extra.inputTokens ?? 0, outputTokens: extra.outputTokens ?? 0, cacheReadTokens: extra.cacheReadTokens ?? 0, cacheWriteTokens: extra.cacheWriteTokens ?? 0 });
     await db.update(chats).set({ updatedAt: new Date() }).where(eq(chats.id, chatId));

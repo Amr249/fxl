@@ -35,6 +35,7 @@ async function pickByMeaning(question: string, list: Article[]): Promise<Article
     content: [{ type: 'text', text: `Articles:\n\n${catalogue}\n\nQuestion: ${question}` }],
     schema: PICK_SCHEMA,
     maxTokens: 2000,
+    job: 'search',
   });
   if (!r) return null;
   return [...new Set(r.articles)].filter((n) => n >= 1 && n <= list.length).slice(0, 4).map((n) => list[n - 1]);

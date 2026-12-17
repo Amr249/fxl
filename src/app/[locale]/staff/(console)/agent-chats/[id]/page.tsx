@@ -26,11 +26,11 @@ export default async function AgentChatPage({ params }: { params: Promise<{ loca
       <Card className="max-w-4xl">
         <ol className="space-y-4">
           {x.steps.map((m) => (
-            <li key={m.id} className={cx('flex flex-col gap-1', m.role === 'user' && 'items-end')}>
+            <li key={m.id} className={cx('flex flex-col gap-1', (m.role === 'user' || m.role === 'blocked') && 'items-end')}>
               {m.text.trim() && (
-                <div className={cx('max-w-[85%] rounded-md px-3 py-2 text-sm', m.role === 'user' ? 'bg-primary text-white' : m.role === 'note' ? 'border border-success/40 bg-success-tint text-ink' : 'bg-bg text-ink')}>
-                  <p className={cx('mb-1 text-xs', m.role === 'user' ? 'text-white/70' : 'text-muted')}>{m.role === 'user' ? t.you : m.role === 'note' ? t.note : t.bot} · {fmtDate(m.at, locale, true)}</p>
-                  {m.role === 'user' ? <p dir="auto" className="whitespace-pre-wrap">{m.text}</p> : <Markdown content={m.text} dir={inferTextDirection(m.text)} />}
+                <div className={cx('max-w-[85%] rounded-md px-3 py-2 text-sm', m.role === 'user' ? 'bg-primary text-white' : m.role === 'blocked' ? 'bg-danger text-white' : m.role === 'note' ? 'border border-success/40 bg-success-tint text-ink' : 'bg-bg text-ink')}>
+                  <p className={cx('mb-1 text-xs', m.role === 'user' || m.role === 'blocked' ? 'text-white/70' : 'text-muted')}>{m.role === 'user' ? t.you : m.role === 'blocked' ? `${t.you} · ${t.blocked}` : m.role === 'note' ? t.note : t.bot} · {fmtDate(m.at, locale, true)}</p>
+                  {m.role === 'user' || m.role === 'blocked' ? <p dir="auto" className="whitespace-pre-wrap">{m.text}</p> : <Markdown content={m.text} dir={inferTextDirection(m.text)} />}
                 </div>
               )}
               {!!m.tools.length && (

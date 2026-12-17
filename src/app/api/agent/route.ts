@@ -5,6 +5,7 @@ import { agentConfigured } from '@/modules/agent/model';
 import { agentRepo, DAILY_LIMIT, MONTHLY_BUDGET, staffLink } from '@/modules/agent/repo';
 import { currentCustomer } from '@/modules/auth/session';
 import { customerReply } from '@/modules/support/service';
+import { logEvent } from '@/modules/agent/events';
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -40,7 +41,9 @@ export async function POST(req: Request) {
       try {
         await answer(ctx, message, (t) => controller.enqueue(enc.encode(t)), req.signal);
       } catch (e) {
-        console.error('[agent] answer', e instanceof Error ? `${e.name}: ${e.message}` : 'failed');
+        const why = e instanceof Error ? `${e.name}: ${e.message}` : 'failed';
+        console.error('[agent] answer', why);
+        await logEvent({ kind: 'error', chatId: chat.id, note: why });
         if (!req.signal.aborted) controller.enqueue(enc.encode(SORRY[locale as keyof typeof SORRY] ?? SORRY.ar));
       }
       try { controller.close(); } catch { /* the customer left */ }

@@ -11,7 +11,7 @@ import { AGENT_MODEL, claudeJson } from './model';
 
 const KIND_NAME: Record<UploadKind, string> = {
   packing: 'packing list', supplier_invoice: 'commercial invoice', purchase_invoice: 'purchase invoice',
-  origin: 'certificate of origin', supplier_qr: 'supplier payment QR code',
+  origin: 'certificate of origin', supplier_qr: 'supplier payment QR code', bl: 'bill of lading or airway bill', product: 'product picture or specification',
 };
 const MAX_BYTES = 15 * 1024 * 1024;
 const IMAGE = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'] as const;
@@ -75,6 +75,7 @@ export async function readUpload(customerId: string, draft: Draft, kind: UploadK
     schema: SCHEMA,
     maxTokens: 6000,
     effort: 'medium',
+    job: 'read file',
     signal,
   });
   if (!reading) return unreadable;

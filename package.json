@@ -15,7 +15,8 @@
     "build:vinext": "vite build",
     "start:vinext": "vite preview",
     "deploy:vinext": "vinext-cloudflare deploy",
-    "db:seed": "node --env-file=.env.production.local scripts/seed-reference.mjs"
+    "db:seed": "node --env-file=.env.production.local scripts/seed-reference.mjs",
+    "eval:agent": "node --env-file=.env.staging.local scripts/agent-evals.mjs staging"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

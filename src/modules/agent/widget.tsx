@@ -11,7 +11,11 @@ import { Markdown, inferTextDirection } from '@/modules/assistant/markdown';
 import { dict } from './i18n';
 
 type Msg = { role: 'user' | 'assistant' | 'note' | 'staff'; text: string; name?: string | null };
-type Ui = { choices?: string[]; upload?: string[]; products?: { slug: string; name: string; summary: string; image: string | null; category: string }[]; confirm?: { label: string; value: string }[] };
+type Ui = {
+  choices?: string[]; upload?: string[]; products?: { slug: string; name: string; summary: string; image: string | null; category: string }[]; confirm?: { label: string; value: string }[];
+  uploadOrder?: { id: string; orderNo: string };
+  quote?: { orderId: string; orderNo: string; total: number; currency: string; validUntil: string | null; decision: 'accept' | 'reject'; reason?: string; details?: string };
+};
 type ChatState = { id: string; status: string; ui: Ui; orderId: string | null; orderNo: string | null; ticketNo: string | null; uploaded?: Record<string, number> };
 type ChatRow = { id: string; title: string; status: string; updatedAt: string };
 
@@ -53,6 +57,8 @@ export function AgentWidget({ locale }: { locale: string }) {
   const [query, setQuery] = useState('');
   const [ack, setAck] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
+  /** Files added in this window to an existing request, per order and kind (the tick on its button). */
+  const [orderUploads, setOrderUploads] = useState<Record<string, number>>({});
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -109,7 +115,7 @@ export function AgentWidget({ locale }: { locale: string }) {
     setInput('');
     if (inputRef.current) inputRef.current.style.height = '';
     if (shown) setMsgs((m) => [...m, { role: 'user', text: message }]);
-    setChat((c) => (c ? { ...c, ui: c.ui.upload?.length ? { upload: c.ui.upload } : {} } : c));
+    setChat((c) => (c ? { ...c, ui: c.ui.upload?.length ? { upload: c.ui.upload, ...(c.ui.uploadOrder ? { uploadOrder: c.ui.uploadOrder } : {}) } : {} } : c));
     setAck(false);
     setBusy(true);
     scrollDown(true);
@@ -156,13 +162,18 @@ export function AgentWidget({ locale }: { locale: string }) {
       const fd = new FormData();
       fd.append('file', file);
       fd.append('kind', kind);
+      // for an existing request the file is saved on it directly; otherwise it joins the request being prepared
+      const target = chat.ui.uploadOrder;
+      if (target) fd.append('orderId', target.id);
       const up = await fetch('/api/files', { method: 'POST', body: fd });
       const f = (await up.json().catch(() => ({}))) as { id?: string; name?: string };
       if (!up.ok || !f.id) throw new Error('upload');
-      const at = await fetch('/api/agent/attach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId: chat.id, kind, fileId: f.id }) });
-      if (!at.ok) throw new Error('attach');
+      if (!target) {
+        const at = await fetch('/api/agent/attach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId: chat.id, kind, fileId: f.id }) });
+        if (!at.ok) throw new Error('attach');
+      } else setOrderUploads((u) => ({ ...u, [`${target.id}:${kind}`]: (u[`${target.id}:${kind}`] ?? 0) + 1 }));
       setMsgs((m) => [...m, { role: 'user', text: `📎 ${f.name}` }]);
-      await send(t.uploaded(kind, f.name ?? file.name), false);
+      await send(`${t.uploaded(kind, f.name ?? file.name)}${target ? ` (saved on request ${target.orderNo})` : ''}`, false);
     } catch {
       setError(t.uploadFailed);
     } finally {
@@ -176,6 +187,19 @@ export function AgentWidget({ locale }: { locale: string }) {
     setError(null);
     try {
       const res = await fetch('/api/agent/confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId: chat.id, prohibitedAck: true, locale }) });
+      if (!res.ok) { setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? t.errors.failed); return; }
+      await load(chat.id);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function answerQuote() {
+    if (!chat) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/agent/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chatId: chat.id, locale }) });
       if (!res.ok) { setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? t.errors.failed); return; }
       await load(chat.id);
     } finally {
@@ -263,10 +287,11 @@ export function AgentWidget({ locale }: { locale: string }) {
                   </p>
                 )}
 
-                {!human && !!ui.upload?.length && !chat?.orderId && (
+                {!human && !!ui.upload?.length && (!chat?.orderId || ui.uploadOrder) && (
                   <div className="flex flex-wrap gap-2">
+                    {ui.uploadOrder && <p className="w-full text-xs text-muted">{t.forOrder(ui.uploadOrder.orderNo)}</p>}
                     {ui.upload.map((k) => {
-                      const n = chat?.uploaded?.[k] ?? 0;
+                      const n = ui.uploadOrder ? (orderUploads[`${ui.uploadOrder.id}:${k}`] ?? 0) : (chat?.uploaded?.[k] ?? 0);
                       return (
                         <label key={k} className={cx('inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xs border px-3 py-2 text-sm transition-colors', n ? 'border-success bg-success/5 text-success' : 'border-dashed border-primary text-primary hover:bg-tint', (uploading || busy) && 'pointer-events-none opacity-60')}>
                           <Icon name={n ? 'check' : 'upload'} size={16} />{uploading === k ? t.uploading : (t.upload[k] ?? k)}{n > 0 && <span className="text-xs">({n})</span>}
@@ -293,6 +318,22 @@ export function AgentWidget({ locale }: { locale: string }) {
                     {!!ui.choices?.length && (
                       <div className="flex flex-wrap gap-2">
                         {ui.choices.map((c) => <button key={c} type="button" onClick={() => void send(c)} className="min-h-10 rounded-full border border-primary px-3.5 py-2 text-sm text-primary hover:bg-tint">{c}</button>)}
+                      </div>
+                    )}
+                    {ui.quote && (
+                      <div className="rounded-xs border border-primary bg-tint/40 p-3">
+                        <p className="mb-2 text-sm text-ink">{t.quoteTitle(ui.quote.orderNo)}</p>
+                        <dl className="space-y-1 text-sm">
+                          <div className="flex gap-2"><dt className="w-28 shrink-0 text-muted">{t.quoteTotal}</dt><dd className="text-ink" dir="ltr">{ui.quote.total.toLocaleString('en-US', { maximumFractionDigits: 2 })} {ui.quote.currency}</dd></div>
+                          {ui.quote.validUntil && <div className="flex gap-2"><dt className="w-28 shrink-0 text-muted">{t.quoteValid}</dt><dd className="text-ink">{ui.quote.validUntil}</dd></div>}
+                          {ui.quote.decision === 'reject' && <div className="flex gap-2"><dt className="w-28 shrink-0 text-muted">{t.quoteReason}</dt><dd className="min-w-0 break-words text-ink">{[t.reasons[ui.quote.reason ?? 'other'], ui.quote.details].filter(Boolean).join(' — ')}</dd></div>}
+                        </dl>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button type="button" disabled={busy} onClick={() => void answerQuote()} className={cx('rounded-xs px-4 py-2 text-sm text-white disabled:opacity-40', ui.quote.decision === 'accept' ? 'bg-primary hover:bg-primary-deep' : 'bg-danger hover:opacity-90')}>
+                            {busy ? t.confirming : ui.quote.decision === 'accept' ? t.quoteAccept : t.quoteReject}
+                          </button>
+                          <button type="button" onClick={() => void send(t.edit)} className="rounded-xs border border-line px-4 py-2 text-sm text-ink hover:border-primary">{t.edit}</button>
+                        </div>
                       </div>
                     )}
                     {!!ui.confirm?.length && !chat?.orderId && (

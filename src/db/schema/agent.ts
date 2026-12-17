@@ -48,3 +48,19 @@ export const agentGaps = pgTable('agent_gaps', {
   status: text('status').notNull().default('open'), // open | done
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('agent_gaps_status_idx').on(t.status, t.createdAt)]);
+
+/**
+ * What happens around the agent's answers, for the management dashboard (staff/agent-chats/quality):
+ * kind: blocked = a message stopped by the check before the agent (guard.ts) | error = an answer that failed |
+ * helper = a side call (search by meaning, reading a file, the message check), with its tokens for the cost.
+ */
+export const agentEvents = pgTable('agent_events', {
+  id: serial('id').primaryKey(),
+  chatId: uuid('chat_id').references(() => agentChats.id, { onDelete: 'set null' }),
+  kind: text('kind').notNull(),
+  note: text('note').notNull().default(''),
+  model: text('model'),
+  inputTokens: integer('input_tokens').notNull().default(0),
+  outputTokens: integer('output_tokens').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('agent_events_kind_idx').on(t.kind, t.createdAt), index('agent_events_created_idx').on(t.createdAt)]);

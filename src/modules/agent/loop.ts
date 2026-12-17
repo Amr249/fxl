@@ -1,6 +1,8 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import type { BetaContentBlockParam, BetaMessageParam, BetaToolResultBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
+import { logEvent } from './events';
+import { BLOCKED_REPLY, checkMessage } from './guard';
 import { claudeRound, AGENT_MODEL } from './model';
 import { agentPrompt } from './prompt';
 import { agentRepo } from './repo';
@@ -23,10 +25,22 @@ export const SORRY = {
 const sorry = (locale: string) => SORRY[locale as keyof typeof SORRY] ?? SORRY.ar;
 
 export async function answer(ctx: ToolCtx, userText: string, emit: (t: string) => void, signal: AbortSignal) {
+  // guardrails: a message that tries to take control of the assistant never reaches it
+  const check = await checkMessage(userText, ctx.chat.id);
+  if (!check.ok) {
+    const reply = BLOCKED_REPLY[ctx.locale as keyof typeof BLOCKED_REPLY] ?? BLOCKED_REPLY.ar;
+    await agentRepo.add(ctx.chat.id, 'blocked', [], userText);
+    await agentRepo.add(ctx.chat.id, 'guard', [], reply);
+    await logEvent({ kind: 'blocked', chatId: ctx.chat.id, note: `${check.reason} — «${userText.slice(0, 300)}»` });
+    emit(reply);
+    return;
+  }
   await agentRepo.add(ctx.chat.id, 'user', [{ type: 'text', text: userText }], userText.startsWith('[upload]') ? '' : userText);
   // a new message: the buttons of the last answer are gone, except the upload buttons, which stay until the request is sent
-  const keep = (ctx.chat.ui as { upload?: string[] } | null)?.upload;
-  const next = keep?.length && !ctx.chat.orderId ? { upload: keep } : {};
+  const was = ctx.chat.ui as { upload?: string[]; uploadOrder?: { id: string; orderNo: string } } | null;
+  const keep = was?.upload;
+  // upload buttons for an existing request stay too, even after this chat sent its own request
+  const next = keep?.length && was?.uploadOrder ? { upload: keep, uploadOrder: was.uploadOrder } : keep?.length && !ctx.chat.orderId ? { upload: keep } : {};
   ctx.chat.ui = next;
   await agentRepo.setUi(ctx.chat.id, next);
 
@@ -43,7 +57,9 @@ export async function answer(ctx: ToolCtx, userText: string, emit: (t: string) =
       round = await claudeRound({ system, messages, tools, signal, onText: (t) => { wrote = true; emit(t); } });
     } catch (e) {
       if (signal.aborted) return;
-      console.error('[agent]', e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e instanceof Error ? `${e.name}: ${e.message}` : 'failed');
+      const why = e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e instanceof Error ? `${e.name}: ${e.message}` : 'failed';
+      console.error('[agent]', why);
+      await logEvent({ kind: 'error', chatId: ctx.chat.id, note: why });
       emit(`${wrote ? '\n\n' : ''}${sorry(ctx.locale)}`);
       return;
     }

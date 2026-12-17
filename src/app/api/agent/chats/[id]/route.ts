@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const chat = /^[0-9a-f-]{36}$/i.test(id) ? await agentRepo.chat(me.id, id) : null;
   if (!chat) return NextResponse.json({ error: 'invalid' }, { status: 404 });
   const history = await agentRepo.history(chat.id);
-  const messages = history.filter((m) => m.text.trim()).map((m) => ({ role: m.role === 'note' ? 'note' : m.role, text: m.text, at: m.createdAt }));
+  const messages = history.filter((m) => m.text.trim()).map((m) => ({ role: m.role === 'blocked' ? 'user' : m.role === 'guard' ? 'assistant' : m.role, text: m.text, at: m.createdAt }));
   let staff: { author: string; name: string | null; body: string; at: Date; file: { id: string; name: string } | null }[] = [];
   let ticketNo: string | null = null;
   if (chat.ticketId) {

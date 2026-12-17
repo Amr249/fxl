@@ -1,6 +1,7 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
 import type { BetaContentBlockParam, BetaMessage, BetaMessageParam, BetaTool } from '@anthropic-ai/sdk/resources/beta/messages/messages';
+import { logEvent } from './events';
 
 // The model behind the customer agent. One round = one call: the model writes text (streamed to `onText`) and may ask for
 // tools; the loop (./loop.ts) runs them and calls again. Everything about the provider lives in this file, so another
@@ -12,6 +13,13 @@ export const agentConfigured = () => !!process.env.ANTHROPIC_API_KEY;
 
 /** Sonnet 5.5 per million tokens (USD): input, output, cache read, cache write (5 minutes). */
 const PRICE = { in: 2, out: 10, cacheRead: 0.1, cacheWrite: 2.5 };
+/** Price per million tokens (input, output) of the models used for side calls. */
+const SIDE_PRICE: Record<string, { in: number; out: number }> = { haiku: { in: 0.1, out: 0.5 }, sonnet: { in: 2, out: 10 }, opus: { in: 4, out: 20 } };
+/** Cost in USD of a side call (agent_events), from its model's family. */
+export const sideCostUsd = (model: string | null, input: number, output: number) => {
+  const p = SIDE_PRICE[Object.keys(SIDE_PRICE).find((k) => (model ?? '').includes(k)) ?? 'sonnet'];
+  return (input * p.in + output * p.out) / 1e6;
+};
 export const costUsd = (u: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number }) =>
   (u.inputTokens * PRICE.in + u.outputTokens * PRICE.out + u.cacheReadTokens * PRICE.cacheRead + u.cacheWriteTokens * PRICE.cacheWrite) / 1e6;
 
@@ -30,6 +38,8 @@ export const HELPER_MODEL = () => process.env.AGENT_HELPER_MODEL || 'claude-haik
 export async function claudeJson<T>(o: {
   model: string; system: string; content: BetaContentBlockParam[]; schema: Record<string, unknown>;
   maxTokens?: number; effort?: 'low' | 'medium' | 'high'; signal?: AbortSignal;
+  /** What the call is for, recorded with its tokens for the cost dashboard (e.g. "search", "read file", "check"). */
+  job?: string; chatId?: string | null;
 }): Promise<T | null> {
   const m = await anthropic().beta.messages.create({
     model: o.model,
@@ -38,6 +48,7 @@ export async function claudeJson<T>(o: {
     messages: [{ role: 'user', content: o.content }],
     output_config: { effort: o.effort ?? 'low', format: { type: 'json_schema', schema: o.schema } },
   }, { signal: o.signal });
+  await logEvent({ kind: 'helper', chatId: o.chatId, note: o.job ?? '', model: m.model, inputTokens: m.usage.input_tokens + (m.usage.cache_read_input_tokens ?? 0), outputTokens: m.usage.output_tokens });
   if (m.stop_reason === 'refusal' || m.stop_reason === 'max_tokens') return null;
   const t = m.content.find((b) => b.type === 'text');
   if (!t || t.type !== 'text') return null;

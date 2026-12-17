@@ -56,14 +56,10 @@ export function PurchaseForm({ t, locale, cities, addresses, staff }: { t: Dict;
                   <Field label={p.description} hint={p.descriptionHint} optional={t.common.optional} className="md:col-span-2">
                     <Textarea value={r.description} onChange={(e) => set(r.key, { description: e.target.value })} maxLength={1000} className="min-h-20 bg-white" />
                   </Field>
-                  <div className="grid grid-cols-2 gap-4">
-                    <Field label={p.qty}>
-                      <Input value={r.qty} onChange={(e) => set(r.key, { qty: e.target.value })} type="number" inputMode="numeric" min={1} dir="ltr" className="bg-white text-start" />
-                    </Field>
-                    <Field label={p.targetPrice} optional={t.common.optional}>
-                      <Input value={r.targetPrice} onChange={(e) => set(r.key, { targetPrice: e.target.value })} type="number" inputMode="decimal" min={0} step="0.01" dir="ltr" className="bg-white text-start" />
-                    </Field>
-                  </div>
+                  {/* no target price: FXL prices the products itself (owner's decision, 2026-12-17) */}
+                  <Field label={p.qty} className="max-w-48">
+                    <Input value={r.qty} onChange={(e) => set(r.key, { qty: e.target.value })} type="number" inputMode="numeric" min={1} dir="ltr" className="bg-white text-start" />
+                  </Field>
                   <Group label={`${p.image} (${t.common.optional})`}>
                     <FileUpload name="_productImage" kind="product" locale={locale} customerId={staff?.customerId} multiple={false} compact accept=".jpg,.jpeg,.png,.webp,.heic"
                       initial={r.image ? [r.image] : []} onChange={(f) => set(r.key, { image: f[0] })} />
