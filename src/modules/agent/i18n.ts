@@ -1,21 +1,21 @@
 // Words of the customer agent's chat window (widget.tsx) and the staff pages about it.
 const ar = {
-  name: 'مساعد فليكس', open: 'اسأل مساعد فليكس', close: 'إغلاق', newChat: 'محادثة جديدة', history: 'المحادثات السابقة', back: 'رجوع', noChats: 'لا توجد محادثات سابقة.',
+  name: 'مساعد فليكس', search: 'ابحث في المحادثات', openPage: 'فتح في صفحة كاملة', nav: 'المساعد الذكي', open: 'اسأل مساعد فليكس', close: 'إغلاق', newChat: 'محادثة جديدة', history: 'المحادثات السابقة', back: 'رجوع', noChats: 'لا توجد محادثات سابقة.',
   hello: 'أهلاً! أنا مساعد فليكس الذكي', helloSub: 'أشرح لك خدماتنا، أقترح منتجات، وأجهّز معك طلب الشحن خطوة بخطوة.',
-  tips: ['إيش الخدمات اللي تقدمونها؟', 'أبغى أشحن بضاعة من الصين', 'عندي رأس مال بس ما عندي فكرة منتج', 'وين وصل طلبي؟', 'أبغى أكلم موظف'],
+  tips: ['ما الخدمات التي تقدمونها؟', 'أريد شحن بضاعة من الصين', 'لدي رأس مال ولكن ليست لدي فكرة منتج', 'أين وصل طلبي؟', 'أريد التحدث مع موظف'],
   placeholder: 'اكتب رسالتك…', send: 'إرسال', stop: 'إيقاف', thinking: 'يكتب…',
   upload: { packing: 'رفع قائمة التعبئة', supplier_invoice: 'رفع الفاتورة التجارية', purchase_invoice: 'رفع فاتورة الشراء', origin: 'رفع شهادة المنشأ', supplier_qr: 'رفع رمز الدفع QR' } as Record<string, string>,
   uploading: 'جارٍ الرفع…', uploaded: (kind: string, name: string) => `[upload] ${kind}: ${name}`, uploadFailed: 'تعذّر رفع الملف. جرّب ملفاً آخر (PDF أو صورة أو Excel).',
-  confirmTitle: 'راجع طلبك قبل الإرسال', ack: 'أؤكد أن البضاعة ليست من الممنوعات', confirm: 'تأكيد وإرسال للتسعير', confirming: 'جارٍ الإرسال…', edit: 'أبغى أعدّل شي',
-  human: (no: string | null) => `تم تحويلك إلى موظف فليكس${no ? ` (التذكرة ${no})` : ''}. اكتب هنا ويوصله ردك، والرد يظهر في هذه المحادثة.`,
+  confirmTitle: 'راجع طلبك قبل الإرسال', ack: 'أؤكد أن البضاعة ليست من الممنوعات', confirm: 'تأكيد وإرسال للتسعير', confirming: 'جارٍ الإرسال…', edit: 'أريد تعديل شيء',
+  human: (no: string | null) => `تم تحويلك إلى موظف فليكس${no ? ` (التذكرة ${no})` : ''}. اكتب رسالتك هنا وستصله، وسيظهر رده في هذه المحادثة.`,
   backToAi: 'العودة للمساعد', staff: 'فريق فليكس', you: 'أنت',
-  errors: { limit: 'وصلت للحد اليومي من الرسائل. تقدر تكمل بكرة أو تتواصل معنا على الواتساب.', budget: 'المساعد غير متاح الآن. تواصل معنا على الواتساب أو من صفحة الدعم.', config: 'المساعد غير متاح الآن. تواصل معنا على الواتساب أو من صفحة الدعم.', auth: 'انتهت الجلسة. سجّل الدخول من جديد.', closed: 'هذه التذكرة مغلقة. ابدأ محادثة جديدة.', failed: 'تعذّر الإرسال. حاول مرة أخرى.' } as Record<string, string>,
+  errors: { limit: 'وصلت إلى الحد اليومي من الرسائل. يمكنك المتابعة غداً أو التواصل معنا عبر واتساب.', budget: 'المساعد غير متاح الآن. تواصل معنا على الواتساب أو من صفحة الدعم.', config: 'المساعد غير متاح الآن. تواصل معنا على الواتساب أو من صفحة الدعم.', auth: 'انتهت الجلسة. سجّل الدخول من جديد.', closed: 'هذه التذكرة مغلقة. ابدأ محادثة جديدة.', failed: 'تعذّر الإرسال. حاول مرة أخرى.' } as Record<string, string>,
   disclaimer: 'المساعد قد يخطئ. الأسعار والمواعيد تصلك من فريق فليكس فقط.',
 };
 type Dict = typeof ar;
 
 const en: Dict = {
-  name: 'FXL Assistant', open: 'Ask the FXL assistant', close: 'Close', newChat: 'New chat', history: 'Earlier chats', back: 'Back', noChats: 'No earlier chats.',
+  name: 'FXL Assistant', search: 'Search chats', openPage: 'Open full page', nav: 'AI assistant', open: 'Ask the FXL assistant', close: 'Close', newChat: 'New chat', history: 'Earlier chats', back: 'Back', noChats: 'No earlier chats.',
   hello: 'Hi! I\'m FXL\'s smart assistant', helloSub: 'I explain our services, suggest products and prepare your shipping request with you, step by step.',
   tips: ['What services do you offer?', 'I want to ship goods from China', 'I have capital but no product idea', 'Where is my order?', 'I want to talk to a person'],
   placeholder: 'Write your message…', send: 'Send', stop: 'Stop', thinking: 'Typing…',
@@ -29,7 +29,7 @@ const en: Dict = {
 };
 
 const zh: Dict = {
-  name: 'FXL 助手', open: '咨询 FXL 助手', close: '关闭', newChat: '新对话', history: '历史对话', back: '返回', noChats: '没有历史对话。',
+  name: 'FXL 助手', search: '搜索对话', openPage: '全屏打开', nav: '智能助手', open: '咨询 FXL 助手', close: '关闭', newChat: '新对话', history: '历史对话', back: '返回', noChats: '没有历史对话。',
   hello: '您好！我是 FXL 智能助手', helloSub: '我可以介绍我们的服务、推荐产品，并和您一步步准备运输申请。',
   tips: ['你们提供哪些服务？', '我想从中国运货', '我有资金但没有产品想法', '我的订单到哪了？', '我想找人工客服'],
   placeholder: '输入消息…', send: '发送', stop: '停止', thinking: '正在输入…',

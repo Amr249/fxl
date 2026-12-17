@@ -2,7 +2,7 @@ import { asLocale } from '@/lib/i18n';
 import { NextResponse, type NextRequest } from 'next/server';
 
 // Optimistic checks only (the real session check happens on the server for every page and action).
-const PORTAL = /^\/(ar|en|zh)\/(dashboard|orders|shipments|invoices|documents|support|notifications|account|products)(\/|$)/;
+const PORTAL = /^\/(ar|en|zh)\/(dashboard|orders|shipments|invoices|documents|support|notifications|account|products|assistant)(\/|$)/;
 const AUTH = /^\/(ar|en|zh)\/(sign-in|sign-up)(\/|$)/;
 const STAFF = /^\/(ar|en|zh)\/staff(\/|$)/;
 const STAFF_AUTH = /^\/(ar|en|zh)\/staff\/(sign-in|verify|forgot-password|reset-password)(\/|$)/;

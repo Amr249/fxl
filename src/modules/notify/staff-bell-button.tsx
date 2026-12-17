@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/ui';
 import { toast } from '@/ui/toast';
 
-const EVERY = 60_000;
+const EVERY = 30_000;
 
-/** The bell in the console header. While the page is in view it asks for news every minute and shows a new notification on screen. */
+/** The bell in the console header. While the page is in view it asks for news every 30 seconds and shows a new notification on screen. */
 export function StaffBell({ locale, initial, title, open }: { locale: string; initial: number; title: string; open: string }) {
   const [live, setLive] = useState<{ from: number; n: number } | null>(null);
   const last = useRef<number | null>(null); // the newest notification already known; null until the first answer
@@ -20,8 +20,8 @@ export function StaffBell({ locale, initial, title, open }: { locale: string; in
       try {
         const r = await fetch(`/api/staff/bell?locale=${locale}&after=${last.current ?? 0}`, { cache: 'no-store' });
         if (!r.ok || stop) return;
-        const d = (await r.json()) as { unread: number; id: number; text: string | null };
-        if (last.current !== null && d.id > last.current && d.text) toast('success', d.text);
+        const d = (await r.json()) as { unread: number; id: number; text: string | null; path?: string | null };
+        if (last.current !== null && d.id > last.current && d.text) toast('success', d.text, d.path ? `/${locale}/${d.path}` : undefined);
         last.current = Math.max(last.current ?? 0, d.id);
         setLive({ from: initial, n: d.unread });
       } catch { /* offline: the next round tries again */ }

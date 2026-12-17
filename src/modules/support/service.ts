@@ -5,6 +5,7 @@ import { randomDigits } from '@/lib/crypto';
 import { err, ok, type Result } from '@/lib/result';
 import { autoStage } from '@/modules/crm/auto';
 import { audit, notify, notifyStaff } from '@/modules/notify';
+import { ringStaff } from '@/modules/notify/staff-bell';
 import { supportRepo } from './repo';
 import type { NewTicketInput, ReplyInput, StaffReplyInput, TicketStatus } from './schema';
 
@@ -35,7 +36,8 @@ async function checkFiles(ids: string[], customerId: string) {
 
 // ---------------------------------------------------------------- customer side
 /** `staff`: the employee who opens it for the customer; the first message then carries their name. */
-export async function createTicket(customer: { id: string; fullName: string }, v: NewTicketInput, staff?: { id: string }): Promise<Result<{ id: string; ticketNo: string }>> {
+/** `staffEvent`: tell the staff with this event in place of the usual "new ticket" (the AI assistant's hand-over). */
+export async function createTicket(customer: { id: string; fullName: string }, v: NewTicketInput, staff?: { id: string }, staffEvent?: { type: string; payload: Record<string, unknown> }): Promise<Result<{ id: string; ticketNo: string }>> {
   let orderNo: string | null = null;
   if (v.orderId) {
     const o = await supportRepo.orderOwned(v.orderId, customer.id);
@@ -56,7 +58,8 @@ export async function createTicket(customer: { id: string; fullName: string }, v
       await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.create', entity: 'ticket', entityId: t.id, diff: { ticketNo, customerId: customer.id, onBehalf: true } });
       await notify(tx, customer.id, 'ticket.reply', { ticketId: t.id, ticketNo, subject: v.subject, orderId: v.orderId ?? null, orderNo });
     }
-    await notifyStaff(tx, 'ticket.message', {
+    if (staffEvent) await notifyStaff(tx, staffEvent.type, { ...staffEvent.payload, ticketId: t.id, ticketNo, customerId: customer.id, customerName: customer.fullName });
+    else await notifyStaff(tx, 'ticket.message', {
       kind: 'new', ticketId: t.id, ticketNo, subject: v.subject, category: v.category, customerId: customer.id, customerName: customer.fullName,
       orderId: v.orderId ?? null, orderNo, preview: v.body.slice(0, 280),
     }, { by: staff?.id });
@@ -139,6 +142,24 @@ export async function staffAssignToMe(staff: { id: string }, ticketId: string): 
   await db.transaction(async (tx) => {
     await tx.update(tickets).set({ assignedTo: staff.id }).where(eq(tickets.id, ticketId));
     await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.assign', entity: 'ticket', entityId: ticketId, diff: { from: r.ticket.assignedTo, to: staff.id } });
+  });
+  return ok(null);
+}
+
+/** Management hands a ticket to another employee (or takes it away: `to` null). The new employee is told on their bell. */
+export async function staffSetAssignee(admin: { id: string }, ticketId: string, to: string | null): Promise<Result<null>> {
+  const r = await supportRepo.get(ticketId, null);
+  if (!r) return err('notFound');
+  if (r.ticket.assignedTo === to) return ok(null);
+  const db = await getDb();
+  if (to) {
+    const [u] = await db.select({ id: s.staffUsers.id }).from(s.staffUsers).where(eq(s.staffUsers.id, to)).limit(1);
+    if (!u) return err('notFound');
+  }
+  await db.transaction(async (tx) => {
+    await tx.update(tickets).set({ assignedTo: to }).where(eq(tickets.id, ticketId));
+    await audit(tx, { actorType: 'staff', actorId: admin.id, action: 'ticket.assign', entity: 'ticket', entityId: ticketId, diff: { from: r.ticket.assignedTo, to } });
+    if (to && to !== admin.id) await ringStaff(tx, 'ticket.assigned', { staffId: to, ticketId, ticketNo: r.ticket.ticketNo, customerId: r.ticket.customerId });
   });
   return ok(null);
 }

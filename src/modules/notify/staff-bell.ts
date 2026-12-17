@@ -10,7 +10,7 @@ type Tx = Parameters<Parameters<Awaited<ReturnType<typeof getDb>>['transaction']
 type Db = Awaited<ReturnType<typeof getDb>> | Tx;
 
 /** `once`: while an earlier one on the same order is unread, no second row (several files uploaded one after the other). */
-type Route = { roles?: ('admin' | 'ops' | 'finance')[]; owner?: boolean; once?: boolean };
+type Route = { roles?: ('admin' | 'ops' | 'finance' | 'support')[]; owner?: boolean; once?: boolean };
 const ROUTES: Record<string, Route> = {
   // the customer did something
   'customer.new': { roles: ['admin'], owner: true },
@@ -24,6 +24,8 @@ const ROUTES: Record<string, Route> = {
   'payment.receipt': { roles: ['admin', 'finance'] },
   'claim.new': { roles: ['admin', 'ops', 'finance'], owner: true },
   'ticket.message': { roles: ['admin'], owner: true },
+  // a customer asked the AI assistant for a person: everyone who can reply (not the accountant); the first to reply takes it
+  'agent.handoff': { roles: ['admin', 'ops', 'support'] },
   'store.quote_request': { roles: ['admin'], owner: true },
   // waits for a colleague
   'invoice.request': { roles: ['admin', 'finance'] },
@@ -47,7 +49,7 @@ const ROUTES: Record<string, Route> = {
   'inspection.report': { owner: true },
   'supplier_payment.recorded': { owner: true },
   // for one employee only (payload.staffId)
-  'customer.assigned': {}, 'expense.approved': {}, 'expense.rejected': {}, 'credit.decided': {}, 'quote.decided': {},
+  'customer.assigned': {}, 'ticket.assigned': {}, 'expense.approved': {}, 'expense.rejected': {}, 'credit.decided': {}, 'quote.decided': {},
 };
 /** Every kind of event the bell shows, besides the task ones. */
 export const BELL_EVENTS = [...Object.keys(ROUTES), 'invoice.overdue', 'container.late'];

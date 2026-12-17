@@ -2,7 +2,8 @@
 // The customer agent in the portal: a round button above the WhatsApp button, and a chat panel (full screen on phones).
 // Talks to POST /api/agent (plain-text stream, chat id in x-chat-id) and reads a conversation from GET /api/agent/chats/<id>,
 // which also gives the buttons to show under the last answer (choices, uploads, product cards, the confirm card).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import Link from '@/ui/link';
 import { Icon, IconButton, cx } from '@/ui';
 import { Face } from '@/modules/assistant/face';
@@ -16,10 +17,31 @@ type ChatRow = { id: string; title: string; status: string; updatedAt: string };
 
 const KEY = 'fxl.agent.chat';
 
+// The place on the assistant's own page (/assistant). While it is on screen the widget draws the conversation there,
+// with the saved chats beside it, instead of the floating button and panel. Same conversation in both.
+let pageSlot: HTMLElement | null = null;
+const slotListeners = new Set<() => void>();
+const slotStore = {
+  subscribe(cb: () => void) { slotListeners.add(cb); return () => { slotListeners.delete(cb); }; },
+  get: () => pageSlot,
+  set(el: HTMLElement | null) { pageSlot = el; slotListeners.forEach((l) => l()); },
+};
+const markPlace = (el: HTMLElement | null) => slotStore.set(el);
+
+/** The assistant's own page: an empty frame the AgentWidget in the layout fills. */
+export function AgentPage({ locale }: { locale: string }) {
+  return (
+    <div ref={markPlace} role="region" aria-label={dict(locale).name}
+      className="-mx-4 -my-6 flex h-[calc(100dvh-72px)] min-h-[480px] gap-[5px] bg-white sm:-mx-6 sm:-my-8 lg:-mx-8" />
+  );
+}
+
 export function AgentWidget({ locale }: { locale: string }) {
   const t = dict(locale);
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
-  const [open, setOpen] = useState(false);
+  const slot = useSyncExternalStore(slotStore.subscribe, slotStore.get, () => null);
+  const [panel, setOpen] = useState(false);
+  const open = panel || !!slot;
   const [view, setView] = useState<'chat' | 'history'>('chat');
   const [chat, setChat] = useState<ChatState | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -28,6 +50,7 @@ export function AgentWidget({ locale }: { locale: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chats, setChats] = useState<ChatRow[] | null>(null);
+  const [query, setQuery] = useState('');
   const [ack, setAck] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -93,6 +116,7 @@ export function AgentWidget({ locale }: { locale: string }) {
         scrollDown();
       }
       if (id) await load(id);
+      if (slot) void loadChats();
     } catch {
       if (!ctrl.signal.aborted) setError(t.errors.failed);
       else if (chat) await load(chat.id);
@@ -152,55 +176,52 @@ export function AgentWidget({ locale }: { locale: string }) {
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
-  async function showHistory() {
-    setView('history');
+  const loadChats = useCallback(async () => {
     const res = await fetch('/api/agent/chats').catch(() => null);
     setChats(res?.ok ? ((await res.json()) as { chats: ChatRow[] }).chats : []);
+  }, []);
+  async function showHistory() {
+    setView('history');
+    await loadChats();
   }
+  function openChat(id: string) {
+    sessionStorage.setItem(KEY, id);
+    setView('chat');
+    void load(id);
+  }
+  // on the page the saved chats are always beside the conversation; ?chat=<id> opens one
+  useEffect(() => {
+    if (!slot) return;
+    void loadChats();
+    const id = new URLSearchParams(window.location.search).get('chat');
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) openChat(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slot, loadChats]);
 
   const ui = chat?.ui ?? {};
   const human = chat?.status === 'human';
   const empty = !msgs.length && live === null;
 
-  return (
+  const q = query.trim().toLowerCase();
+  const shown = (chats ?? []).filter((c) => !q || c.title.toLowerCase().includes(q));
+  const historyList = (
+    chats === null ? <p className="p-3 text-sm text-muted">…</p> : !shown.length ? <p className="p-3 text-sm text-muted">{t.noChats}</p> : (
+      <ul className="space-y-1">
+        {shown.map((c) => (
+          <li key={c.id}>
+            <button type="button" onClick={() => openChat(c.id)}
+              className={cx('w-full rounded-xs px-3 py-2.5 text-start text-sm transition-colors', c.id === chat?.id ? 'bg-primary text-white' : 'text-ink hover:bg-tint hover:text-primary')}>
+              <span dir="auto" className="block truncate">{c.title}</span>
+              <span className={cx('text-xs', c.id === chat?.id ? 'text-white/70' : 'text-muted')}>{new Date(c.updatedAt).toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
+  );
+  const chatBody = (
     <>
-      {!open && (
-        <button type="button" onClick={() => setOpen(true)} aria-label={t.open} title={t.open}
-          className="fixed bottom-[92px] end-5 z-20 grid size-14 place-items-center rounded-full border border-line bg-white shadow-lg transition-transform hover:scale-105">
-          <Face size={40} />
-        </button>
-      )}
-      {open && (
-        <section role="dialog" aria-label={t.name} dir={dir}
-          className="fixed inset-0 z-40 flex flex-col bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:end-5 sm:h-[min(720px,calc(100vh-40px))] sm:w-[420px] sm:rounded-md sm:border sm:border-line">
-          <header className="flex items-center gap-2 border-b border-line px-3 py-2">
-            <Face size={32} />
-            <h2 className="flex-1 truncate text-base text-ink">{t.name}</h2>
-            <IconButton name="clock" label={t.history} tone="plain" onClick={() => void showHistory()} />
-            <IconButton name="plus" label={t.newChat} tone="plain" onClick={newChat} />
-            <IconButton name="close" label={t.close} tone="plain" onClick={() => setOpen(false)} />
-          </header>
-
-          {view === 'history' ? (
-            <div className="flex-1 overflow-y-auto p-3">
-              <button type="button" onClick={() => setView('chat')} className="mb-2 text-sm text-primary">{t.back}</button>
-              {chats === null ? <p className="text-sm text-muted">…</p> : !chats.length ? <p className="text-sm text-muted">{t.noChats}</p> : (
-                <ul className="divide-y divide-line">
-                  {chats.map((c) => (
-                    <li key={c.id}>
-                      <button type="button" className="w-full py-2.5 text-start text-sm text-ink hover:text-primary"
-                        onClick={() => { sessionStorage.setItem(KEY, c.id); setView('chat'); void load(c.id); }}>
-                        <span className="block truncate">{c.title}</span>
-                        <span className="text-xs text-muted">{new Date(c.updatedAt).toLocaleDateString(locale === 'ar' ? 'ar-SA' : locale)}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ) : (
-            <>
-              <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-3">
+              <div ref={listRef} className={cx('min-h-0 flex-1 space-y-3 overflow-y-auto p-3', slot && 'sm:px-6')}>
                 {empty && (
                   <div className="flex flex-col items-center gap-2 pt-6 text-center">
                     <Face size={84} moving />
@@ -279,8 +300,55 @@ export function AgentWidget({ locale }: { locale: string }) {
                 </div>
                 <p className="mt-1 text-center text-[11px] text-muted">{t.disclaimer}</p>
               </form>
-            </>
-          )}
+    </>
+  );
+
+  if (slot) {
+    return createPortal(
+      <>
+        {/* saved chats beside the conversation on a computer, behind the clock button on a phone */}
+        <aside className="hidden w-[280px] shrink-0 flex-col gap-2 p-2 lg:flex">
+          <button type="button" onClick={newChat} className="inline-flex items-center justify-center gap-2 rounded-xs bg-accent px-3 py-2.5 text-sm text-white hover:bg-primary"><Icon name="plus" size={16} />{t.newChat}</button>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} className="rounded-xs border border-line px-3 py-2 text-sm outline-none focus:border-primary" />
+          <div className="min-h-0 flex-1 overflow-y-auto">{historyList}</div>
+        </aside>
+        <div dir={dir} className="flex min-w-0 flex-1 flex-col overflow-hidden border-s border-line bg-white">
+          <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+            <Face size={32} />
+            <h2 className="flex-1 truncate text-base text-ink">{t.name}</h2>
+            <span className="lg:hidden"><IconButton name="clock" label={t.history} tone="plain" onClick={() => (view === 'history' ? setView('chat') : void showHistory())} /></span>
+            <span className="lg:hidden"><IconButton name="plus" label={t.newChat} tone="plain" onClick={newChat} /></span>
+          </header>
+          {view === 'history'
+            ? <div className="min-h-0 flex-1 overflow-y-auto p-2 lg:hidden">{historyList}</div>
+            : <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">{chatBody}</div>}
+        </div>
+      </>,
+      slot,
+    );
+  }
+
+  return (
+    <>
+      {!open && (
+        <button type="button" onClick={() => setOpen(true)} aria-label={t.open} title={t.open}
+          className="fixed bottom-[92px] end-5 z-20 grid size-14 place-items-center rounded-full border border-line bg-white shadow-lg transition-transform hover:scale-105">
+          <Face size={40} />
+        </button>
+      )}
+      {open && (
+        <section role="dialog" aria-label={t.name} dir={dir}
+          className="fixed inset-0 z-40 flex flex-col bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:end-5 sm:h-[min(720px,calc(100vh-40px))] sm:w-[420px] sm:rounded-md sm:border sm:border-line">
+          <header className="flex items-center gap-2 border-b border-line px-3 py-2">
+            <Face size={32} />
+            <h2 className="flex-1 truncate text-base text-ink">{t.name}</h2>
+            <IconButton name="clock" label={t.history} tone="plain" onClick={() => (view === 'history' ? setView('chat') : void showHistory())} />
+            <IconButton name="plus" label={t.newChat} tone="plain" onClick={newChat} />
+            <Link href={`/${locale}/assistant${chat ? `?chat=${chat.id}` : ''}`} aria-label={t.openPage} title={t.openPage} onClick={() => setOpen(false)}
+              className="inline-flex size-10 items-center justify-center rounded-xs text-body hover:bg-bg hover:text-primary"><Icon name="expand" size={18} /></Link>
+            <IconButton name="close" label={t.close} tone="plain" onClick={() => setOpen(false)} />
+          </header>
+          {view === 'history' ? <div className="flex-1 overflow-y-auto p-2">{historyList}</div> : chatBody}
         </section>
       )}
     </>

@@ -49,7 +49,7 @@ const ICONS: Record<string, IconName> = {
   'order.submitted': 'package', 'order.needs_action': 'warning', 'order.status': 'package',
   'quote.sent': 'calculator', 'quote.accepted': 'check', 'quote.rejected': 'close',
   'invoice.issued': 'invoice', 'payment.received': 'cash', 'payment.rejected': 'warning',
-  'shipment.stage': 'ship', 'ticket.reply': 'chat', 'ticket.message': 'chat', 'ticket.new': 'chat', 'payment.receipt': 'cash',
+  'shipment.stage': 'ship', 'ticket.reply': 'chat', 'ticket.message': 'chat', 'ticket.new': 'chat', 'agent.handoff': 'chat', 'ticket.assigned': 'chat', 'payment.receipt': 'cash',
   'inspection.report': 'inspection', 'supplier_payment.recorded': 'cash',
   'warehouse.received': 'warehouse', 'warehouse.packed': 'warehouse', 'warehouse.waybill': 'document',
   'claim.status': 'warning', 'claim.new': 'warning',
@@ -83,6 +83,7 @@ export function staffPath(type: string, p: Payload): string {
   if (type.startsWith('container.')) return id('containerId') ? `staff/containers/${id('containerId')}` : 'staff/containers';
   if (type.startsWith('claim.')) return id('claimId') ? `staff/claims/${id('claimId')}` : 'staff/claims';
   if (type.startsWith('expense.')) return id('entryId') ? `staff/finance/entries/${id('entryId')}` : 'staff/finance/entries';
+  if (type === 'agent.handoff' && id('ticketId')) return `staff/tickets/${id('ticketId')}`;
   if (type.startsWith('ticket.')) return id('ticketId') ? `staff/tickets/${id('ticketId')}` : 'staff/tickets';
   if (type === 'payment.receipt' && id('paymentId')) return `staff/payments/${id('paymentId')}`; // the transfer to review
   if (type.startsWith('payment.') || type.startsWith('invoice.')) return id('invoiceId') ? `staff/invoices/${id('invoiceId')}` : 'staff/payments';

@@ -8,7 +8,9 @@ import { StaffReplyForm } from '@/modules/support/forms';
 import { dict } from '@/modules/support/i18n';
 import { supportRepo, ticketOwnerScope } from '@/modules/support/repo';
 import { TICKET_STATUSES } from '@/modules/support/schema';
-import { staffAssignAction, staffStatusAction } from '@/modules/support/staff-actions';
+import { staffAssignAction, staffSetAssigneeAction, staffStatusAction } from '@/modules/support/staff-actions';
+import { and, asc, eq, inArray } from 'drizzle-orm';
+import { getDb, schema as dbs } from '@/db';
 import { Button, Card, InfoGrid, PageHead, Select, TextLink } from '@/ui';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,6 +26,9 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
   const messages = await supportRepo.messages(id);
   const tk = r.ticket;
   const mine = tk.assignedTo === st.id;
+  // management can hand the ticket to anyone who answers customers (not the accountant)
+  const team = st.role === 'admin' ? await (await getDb()).select({ id: dbs.staffUsers.id, name: dbs.staffUsers.name }).from(dbs.staffUsers)
+    .where(and(eq(dbs.staffUsers.status, 'active'), inArray(dbs.staffUsers.role, ['admin', 'ops', 'support']))).orderBy(asc(dbs.staffUsers.name)) : [];
   const hidden = <><input type="hidden" name="locale" value={locale} /><input type="hidden" name="ticketId" value={tk.id} /></>;
 
   return (
@@ -57,6 +62,19 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
             <div className="mt-5 flex flex-col gap-4">
               {!mine && (
                 <ActionForm action={staffAssignAction}>{hidden}<Button variant="primary" size="sm" icon="user">{s.assignMe}</Button></ActionForm>
+              )}
+              {st.role === 'admin' && (
+                <ActionForm key={tk.assignedTo ?? "none"} action={staffSetAssigneeAction} className="flex flex-col gap-2">
+                  {hidden}
+                  <span className="text-sm text-ink">{s.changeAssignee}</span>
+                  <div className="flex gap-2">
+                    <Select name="assignee" defaultValue={tk.assignedTo ?? ''} className="h-10 flex-1 text-sm" aria-label={s.changeAssignee}>
+                      <option value="">{s.nobody}</option>
+                      {team.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                    </Select>
+                    <Button variant="outline" size="sm" icon="check">{s.apply}</Button>
+                  </div>
+                </ActionForm>
               )}
               <ActionForm action={staffStatusAction} className="flex flex-col gap-2">
                 {hidden}

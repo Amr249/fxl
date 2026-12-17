@@ -11,7 +11,7 @@ import { createShippingOrder } from '@/modules/orders/service';
 import { dict as payDict } from '@/modules/services/supplier-payment/i18n';
 
 const SENT = {
-  ar: (no: string, link: string) => `✅ تم إرسال طلبك **${no}** إلى فليكس للتسعير. يوصلك عرض السعر في البوابة. [افتح الطلب](${link})`,
+  ar: (no: string, link: string) => `✅ تم إرسال طلبك **${no}** إلى فليكس للتسعير. سيصلك عرض السعر في البوابة. [افتح الطلب](${link})`,
   en: (no: string, link: string) => `✅ Your request **${no}** was sent to FXL for pricing. The quote will reach you in the portal. [Open the request](${link})`,
   zh: (no: string, link: string) => `✅ 您的申请 **${no}** 已发送给 FXL 报价。报价将在门户中通知您。[打开申请](${link})`,
 };

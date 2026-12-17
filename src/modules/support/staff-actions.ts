@@ -7,7 +7,7 @@ import type { ActionResult } from '@/ui/toast';
 import { dict } from './i18n';
 import { supportRepo, ticketOwnerScope } from './repo';
 import { TICKET_STATUSES, staffReplySchema, type TicketStatus } from './schema';
-import { staffAssignToMe, staffReply, staffSetStatus } from './service';
+import { staffAssignToMe, staffReply, staffSetAssignee, staffSetStatus } from './service';
 import type { TicketFormState } from './actions';
 import { asLocale } from '@/lib/i18n';
 import { bulkIds, eachRow } from '@/modules/staff/bulk';
@@ -61,6 +61,19 @@ export async function staffAssignAction(fd: FormData): Promise<ActionResult> {
   const e = dict(locale).errors as Record<string, string>;
   if (!id || !(await allowed(st, id))) return { error: e.notFound ?? e.generic };
   const r = await staffAssignToMe(st, id);
+  if (!r.ok) return { error: e[r.code] ?? e.generic };
+  revalidatePath(`/${locale}/staff/tickets`, 'layout');
+}
+
+/** Management only: give the ticket to another employee, or to nobody. */
+export async function staffSetAssigneeAction(fd: FormData): Promise<ActionResult> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ['admin']);
+  const id = str(fd, 'ticketId');
+  const to = str(fd, 'assignee') ?? null;
+  const e = dict(locale).errors as Record<string, string>;
+  if (st.role !== 'admin' || !id || !UUID.test(id) || (to && !UUID.test(to))) return { error: e.generic };
+  const r = await staffSetAssignee(st, id, to);
   if (!r.ok) return { error: e[r.code] ?? e.generic };
   revalidatePath(`/${locale}/staff/tickets`, 'layout');
 }

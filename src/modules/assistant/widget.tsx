@@ -70,7 +70,7 @@ const markPlace = (el: HTMLElement | null) => slotStore.set(el);
 export function AssistantPage({ locale }: { locale: string }) {
   return (
     <div ref={markPlace} role="region" aria-label={dict(locale).name}
-      className="flex h-[calc(100dvh-72px-48px)] min-h-[480px] gap-[5px] rounded-xs bg-white p-[5px] sm:h-[calc(100dvh-72px-64px)]" />
+      className="-mx-4 -my-6 flex h-[calc(100dvh-72px)] min-h-[480px] gap-[5px] bg-white sm:-mx-6 sm:-my-8 lg:-mx-8" />
   );
 }
 

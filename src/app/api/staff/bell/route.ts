@@ -6,7 +6,7 @@ import { consoleStaff } from '@/modules/staff/session';
 import { tasksDict } from '@/modules/tasks/i18n';
 import { asLocale } from '@/lib/i18n';
 
-// The open console asks this once a minute (modules/notify/staff-bell-button.tsx): the unread count, and the newest
+// The open console asks this every 30 seconds (modules/notify/staff-bell-button.tsx): the unread count, and the newest
 // unread notification when it is newer than `after`, to show on screen.
 export const dynamic = 'force-dynamic';
 
@@ -21,5 +21,5 @@ export async function GET(req: Request) {
   const task: Record<string, string> = { 'task.assigned': B.assigned, 'task.comment': B.comment, 'task.due_tomorrow': B.dueTomorrow, 'task.overdue': B.overdue };
   const fresh = n && n.id > (Number(sp.get('after')) || 0);
   const d = fresh && !task[n.type] ? describeStaff(n.type, n.payload, locale, await loadNotifyCtx()) : null;
-  return NextResponse.json({ unread, id: n?.id ?? 0, text: fresh ? (d ? `${d.title}: ${d.text}` : task[n.type]) : null }, { headers: { 'Cache-Control': 'no-store' } });
+  return NextResponse.json({ unread, id: n?.id ?? 0, text: fresh ? (d ? `${d.title}: ${d.text}` : task[n.type]) : null, path: d?.path ?? null }, { headers: { 'Cache-Control': 'no-store' } });
 }

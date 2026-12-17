@@ -258,7 +258,7 @@ const TOOLS: Record<string, Tool> = {
       const r = await createTicket(ctx.customer, {
         subject: `المساعد الذكي: ${reason}`.slice(0, 160), category: 'other', files: [],
         body: `${sum}\n\n— حوّل المساعد الذكي هذه المحادثة إلى موظف. المحادثة كاملة: ${ctx.staffLink}`.slice(0, 5000),
-      });
+      }, undefined, { type: 'agent.handoff', payload: { chatId: ctx.chat.id, subject: reason.slice(0, 120), preview: sum.slice(0, 280) } });
       if (!r.ok) return { error: 'failed', note: 'Could not reach the team. Give the customer the support page link: /support/new' };
       ctx.chat.ticketId = r.value.id;
       ctx.chat.status = 'human';

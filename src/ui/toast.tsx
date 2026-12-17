@@ -9,7 +9,7 @@ import { Icon } from './index';
  * so a new form gets it without any extra code.
  */
 type Kind = 'success' | 'error';
-type Item = { id: number; kind: Kind; text: string };
+type Item = { id: number; kind: Kind; text: string; href?: string };
 const EVENT = 'fxl:toast';
 
 const fallback = (kind: Kind) => {
@@ -18,10 +18,10 @@ const fallback = (kind: Kind) => {
   return l === 'zh' ? '出现问题，请重试。' : l === 'en' ? 'Something went wrong. Please try again.' : 'تعذّر تنفيذ العملية. حاول مرة أخرى.';
 };
 
-/** Shows a message; with no text, a general "done" or "failed" in the page's language. */
-export function toast(kind: Kind, text?: string) {
+/** Shows a message; with no text, a general "done" or "failed" in the page's language. `href`: the message is a link (a new notification) and stays longer. */
+export function toast(kind: Kind, text?: string, href?: string) {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: { kind, text: text || fallback(kind) } }));
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { kind, text: text || fallback(kind), href } }));
 }
 
 /** Mounted once in the root layout, so a message survives the move to the next page. */
@@ -30,11 +30,11 @@ export function Toaster() {
   const seq = useRef(0);
   useEffect(() => {
     const on = (e: Event) => {
-      const { kind, text } = (e as CustomEvent<{ kind: Kind; text: string }>).detail;
+      const { kind, text, href } = (e as CustomEvent<{ kind: Kind; text: string; href?: string }>).detail;
       const id = ++seq.current;
       // the same message again replaces the one on screen instead of stacking
-      setItems((list) => [...list.filter((i) => !(i.kind === kind && i.text === text)), { id, kind, text }].slice(-4));
-      setTimeout(() => setItems((list) => list.filter((i) => i.id !== id)), kind === 'error' ? 8000 : 4000);
+      setItems((list) => [...list.filter((i) => !(i.kind === kind && i.text === text)), { id, kind, text, href }].slice(-4));
+      setTimeout(() => setItems((list) => list.filter((i) => i.id !== id)), href ? 15000 : kind === 'error' ? 8000 : 4000);
     };
     window.addEventListener(EVENT, on);
     return () => window.removeEventListener(EVENT, on);
@@ -45,7 +45,9 @@ export function Toaster() {
       {items.map((i) => (
         <div key={i.id} role={i.kind === 'error' ? 'alert' : 'status'} className="pointer-events-auto flex items-start gap-3 rounded-xs border border-line bg-white px-4 py-3 text-sm leading-relaxed text-ink shadow-lg">
           <Icon name={i.kind === 'error' ? 'error' : 'success'} size={20} className={i.kind === 'error' ? 'mt-0.5 shrink-0 text-accent-text' : 'mt-0.5 shrink-0 text-success'} />
-          <p className="min-w-0 flex-1 break-words">{i.text}</p>
+          {i.href
+            ? <a href={i.href} className="min-w-0 flex-1 break-words underline-offset-2 hover:text-primary hover:underline" onClick={() => setItems((list) => list.filter((x) => x.id !== i.id))}>{i.text}</a>
+            : <p className="min-w-0 flex-1 break-words">{i.text}</p>}
           <button type="button" onClick={() => setItems((list) => list.filter((x) => x.id !== i.id))} aria-label={en ? 'Close' : 'إغلاق'} className="shrink-0 text-muted hover:text-ink">
             <Icon name="close" size={16} />
           </button>

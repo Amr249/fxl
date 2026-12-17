@@ -16,6 +16,10 @@ const listCols = {
  * A sales employee handles only the tickets of customers they own: their staff id, passed as `owner` below.
  * Management and operations are not limited (undefined).
  */
+/** A sales employee's tickets: their own customers', the ones assigned to them, and assistant hand-overs nobody has taken yet. */
+const ownTickets = (owner: string) => or(eq(customers.ownerId, owner), eq(tickets.assignedTo, owner),
+  and(isNull(tickets.assignedTo), sql`${tickets.id} in (select ticket_id from agent_chats where ticket_id is not null)`))!;
+
 export const ticketOwnerScope = (st: { id: string; role: string }) => (st.role === 'support' ? st.id : undefined);
 
 /** Status order for the staff queue: waiting for FXL first, then waiting for the customer, then done. */
@@ -89,7 +93,7 @@ export const supportRepo = {
   async queue(f: { status?: string; category?: string; q?: string; assigned?: 'me' | 'none'; staffId: string; owner?: string; page: number; size: number }) {
     const db = await getDb();
     const conds: SQL[] = [];
-    if (f.owner) conds.push(eq(customers.ownerId, f.owner));
+    if (f.owner) conds.push(ownTickets(f.owner));
     if (f.status === 'active') conds.push(inArray(tickets.status, ['open', 'answered']));
     else if (f.status) conds.push(eq(tickets.status, f.status));
     if (f.category) conds.push(eq(tickets.category, f.category));
@@ -126,20 +130,20 @@ export const supportRepo = {
       .innerJoin(customers, eq(customers.id, tickets.customerId))
       .leftJoin(orders, eq(orders.id, tickets.orderId))
       .leftJoin(staffUsers, eq(staffUsers.id, tickets.assignedTo))
-      .where(and(eq(tickets.id, id), owner ? eq(customers.ownerId, owner) : undefined)).limit(1);
+      .where(and(eq(tickets.id, id), owner ? ownTickets(owner) : undefined)).limit(1);
     return r ?? null;
   },
   /** Whether the ticket exists and, for a sales employee, belongs to one of their customers. */
   async staffCan(id: string, owner?: string) {
     const db = await getDb();
     const [r] = await db.select({ id: tickets.id }).from(tickets).innerJoin(customers, eq(customers.id, tickets.customerId))
-      .where(and(eq(tickets.id, id), owner ? eq(customers.ownerId, owner) : undefined)).limit(1);
+      .where(and(eq(tickets.id, id), owner ? ownTickets(owner) : undefined)).limit(1);
     return !!r;
   },
   /** Tickets waiting for FXL: how many, and the oldest ones (dashboard). */
   async openForStaff(owner: string | undefined, limit: number) {
     const db = await getDb();
-    const where = and(eq(tickets.status, 'open'), owner ? eq(customers.ownerId, owner) : undefined);
+    const where = and(eq(tickets.status, 'open'), owner ? ownTickets(owner) : undefined);
     const [rows, [{ n }]] = await Promise.all([
       db.select({ id: tickets.id, ticketNo: tickets.ticketNo, subject: tickets.subject, lastMessageAt: tickets.lastMessageAt, customer: customers.fullName })
         .from(tickets).innerJoin(customers, eq(customers.id, tickets.customerId)).where(where).orderBy(asc(tickets.lastMessageAt)).limit(limit),

@@ -3,6 +3,7 @@ import { getDict, pick } from '@/lib/i18n';
 import { signOutAction } from '@/modules/auth/actions';
 import { requireCustomer } from '@/modules/auth/session';
 import { AgentWidget } from '@/modules/agent/widget';
+import { dict as agentDict } from '@/modules/agent/i18n';
 import { navCounts } from '@/modules/notify/counts';
 import { Icon } from '@/ui';
 import { LangSwitch, Sidebar, type NavGroup } from '@/ui/shell';
@@ -22,6 +23,7 @@ export default async function PortalLayout({ children, params }: { children: Rea
       label: n.main,
       items: [
         { href: 'dashboard', label: n.dashboard, icon: 'warehouse' },
+        ...(agentOn ? [{ href: 'assistant', label: agentDict(locale).nav, icon: 'assistant' as const }] : []),
         { href: 'orders', label: n.orders, icon: 'package', badge: counts.ordersNeedingAction },
         { href: 'shipments', label: n.shipments, icon: 'route' },
         { href: 'warehouse', label: n.warehouse, icon: 'warehouse' },
