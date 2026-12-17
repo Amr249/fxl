@@ -26,6 +26,8 @@ const ROUTES: Record<string, Route> = {
   'ticket.message': { roles: ['admin'], owner: true },
   // a customer asked the AI assistant for a person: everyone who can reply (not the accountant); the first to reply takes it
   'agent.handoff': { roles: ['admin', 'ops', 'support'] },
+  // once a week: the questions the customer assistant could not answer, for management to add the answers
+  'agent.gaps': { roles: ['admin'] },
   'store.quote_request': { roles: ['admin'], owner: true },
   // waits for a colleague
   'invoice.request': { roles: ['admin', 'finance'] },

@@ -1,6 +1,7 @@
 import 'server-only';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
+import { notifyStaff } from '@/modules/notify';
 import { costUsd } from './model';
 
 // What staff see of the customer agent: every conversation, one conversation in full, and the questions it could not answer.
@@ -40,3 +41,28 @@ export const agentStaff = {
     await db.update(g).set({ status: 'done' }).where(and(eq(g.id, id), eq(g.status, 'open')));
   },
 };
+
+/**
+ * Once a week (the daily-summary run on Sundays): tells management, in the bell, which questions the customer assistant
+ * could not answer in the last 7 days, so they add the answers. Nothing when there were none. Safe to run twice: skipped
+ * when this week's alert already went out.
+ */
+export async function weeklyGapsAlert(): Promise<number> {
+  const db = await getDb();
+  const since = sql`now() - interval '7 days'`;
+  const [sent] = await db.select({ id: s.outbox.id }).from(s.outbox).where(and(eq(s.outbox.event, 'agent.gaps'), sql`${s.outbox.createdAt} > now() - interval '6 days'`)).limit(1);
+  if (sent) return 0;
+  const rows = await db.select({ question: g.question }).from(g).where(and(eq(g.status, 'open'), sql`${g.createdAt} > ${since}`)).orderBy(desc(g.id)).limit(200);
+  if (!rows.length) return 0;
+  // the same question asked again counts once in the list
+  const seen = new Set<string>();
+  const lines: string[] = [];
+  for (const r of rows) {
+    const k = r.question.trim().toLowerCase().replace(/[\s؟?!.،,]+/g, ' ');
+    if (seen.has(k)) continue;
+    seen.add(k);
+    lines.push(r.question.trim().slice(0, 160));
+  }
+  await notifyStaff(db, 'agent.gaps', { count: rows.length, lines: lines.slice(0, 15) });
+  return rows.length;
+}

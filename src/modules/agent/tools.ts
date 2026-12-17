@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, desc, eq, ilike, or, sql } from 'drizzle-orm';
+import { and, asc, eq, ilike, or, sql } from 'drizzle-orm';
 import type { BetaTool } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { z } from 'zod';
 import { getDb, schema as s } from '@/db';
@@ -8,6 +8,8 @@ import { ordersRepo } from '@/modules/orders/repo';
 import { visibleCategories, visibleProducts } from '@/modules/store/catalog';
 import { createTicket } from '@/modules/support/service';
 import { checkPlaces, draftPatch, mergeDraft, missing, summary, UPLOAD_KINDS, type Draft } from './draft';
+import { searchKnowledge } from './knowledge';
+import { readUpload } from './read-file';
 import { agentRepo, type AgentUi, type ChatRow } from './repo';
 
 // What the customer agent can look at and do. Every tool works for the signed-in customer only: their own orders, their own
@@ -25,7 +27,6 @@ type Tool = { def: BetaTool; input: z.ZodType; run: (ctx: ToolCtx, input: never)
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: 'object' as const, properties, required, additionalProperties: false });
 const text = (t: { ar: string; en?: string; zh?: string } | null | undefined, locale: string) => (t ? (locale === 'zh' ? t.zh || t.en || t.ar : locale === 'en' ? t.en || t.ar : t.ar) : '');
 const cut = (v: string, n: number) => (v.length > n ? `${v.slice(0, n)}…` : v);
-const words = (q: string) => [...new Set(q.toLowerCase().split(/[\s,.;:!?؟،()"'«»]+/).filter((w) => w.length > 1))].slice(0, 8);
 
 async function setUi(ctx: ToolCtx, patch: AgentUi) {
   const ui = { ...(ctx.chat.ui as AgentUi), ...patch };
@@ -42,18 +43,9 @@ const TOOLS: Record<string, Tool> = {
     },
     input: z.object({ query: z.string().trim().min(1).max(300) }),
     run: async (_ctx, { query }: { query: string }) => {
-      const db = await getDb();
-      const a = s.assistantArticles;
-      const ws = words(query);
-      const base = and(eq(a.active, true), eq(a.audience, 'both'));
-      const score = sql<number>`(${sql.join(ws.map((w) => sql`(case when ${a.title} ilike ${`%${w}%`} then 3 else 0 end + case when ${a.body} ilike ${`%${w}%`} then 1 else 0 end)`), sql` + `)})`;
-      const rows = ws.length
-        ? await db.select({ title: a.title, body: a.body }).from(a)
-          .where(and(base, or(...ws.flatMap((w) => [ilike(a.title, `%${w}%`), ilike(a.body, `%${w}%`)])))).orderBy(desc(score)).limit(4)
-        : [];
-      if (rows.length) return { found: rows.map((r) => ({ title: r.title, text: cut(r.body, 4000) })) };
-      const titles = (await db.select({ title: a.title }).from(a).where(base).orderBy(asc(a.title)).limit(80)).map((r) => r.title);
-      return { found: [], note: 'Nothing matched. These are all the topics FXL has written; search again with words from one of them if it fits, otherwise you do not know the answer.', topics: titles };
+      const r = await searchKnowledge(query);
+      if (r.found.length) return { found: r.found, note: 'Answer only from these texts. If they do not contain the answer, you do not know it.' };
+      return { found: [], note: 'No article answers this. These are all the topics FXL has written; search again only if one of them clearly fits, otherwise you do not know the answer.', topics: r.topics };
     },
   },
 
@@ -225,6 +217,16 @@ const TOOLS: Record<string, Tool> = {
     },
     input: z.object({ kinds: z.array(z.enum(UPLOAD_KINDS)).min(1).max(5) }),
     run: async (ctx, { kinds }: { kinds: string[] }) => { await setUi(ctx, { upload: [...new Set(kinds)] }); return { shown: true }; },
+  },
+
+  read_upload: {
+    def: {
+      name: 'read_upload',
+      description: 'Read the file the customer just uploaded (the latest of that kind): what goods, how many cartons, weight, volume, supplier, totals, possibly restricted items, and what is missing. Call it after every "[upload]" message for that kind, then use what it says to fill the request.',
+      input_schema: obj({ kind: { type: 'string', enum: [...UPLOAD_KINDS] } }, ['kind']),
+    },
+    input: z.object({ kind: z.enum(UPLOAD_KINDS) }),
+    run: async (ctx, { kind }: { kind: (typeof UPLOAD_KINDS)[number] }) => readUpload(ctx.customer.id, ctx.chat.draft as Draft, kind),
   },
 
   prepare_confirmation: {

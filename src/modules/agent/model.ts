@@ -1,6 +1,6 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
-import type { BetaMessage, BetaMessageParam, BetaTool } from '@anthropic-ai/sdk/resources/beta/messages/messages';
+import type { BetaContentBlockParam, BetaMessage, BetaMessageParam, BetaTool } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 
 // The model behind the customer agent. One round = one call: the model writes text (streamed to `onText`) and may ask for
 // tools; the loop (./loop.ts) runs them and calls again. Everything about the provider lives in this file, so another
@@ -19,6 +19,30 @@ let client: Anthropic | null = null;
 const anthropic = () => (client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 90_000 }));
 
 export type Round = { message: BetaMessage };
+
+/** A small, fast model for side jobs (picking the articles that answer a question). */
+export const HELPER_MODEL = () => process.env.AGENT_HELPER_MODEL || 'claude-haiku-5-5';
+
+/**
+ * One call that must answer with JSON matching `schema` (structured output). Used for side jobs inside a tool:
+ * choosing articles, reading an uploaded document. Returns null when the model declines or the answer is cut off.
+ */
+export async function claudeJson<T>(o: {
+  model: string; system: string; content: BetaContentBlockParam[]; schema: Record<string, unknown>;
+  maxTokens?: number; effort?: 'low' | 'medium' | 'high'; signal?: AbortSignal;
+}): Promise<T | null> {
+  const m = await anthropic().beta.messages.create({
+    model: o.model,
+    max_tokens: o.maxTokens ?? 4000,
+    system: o.system,
+    messages: [{ role: 'user', content: o.content }],
+    output_config: { effort: o.effort ?? 'low', format: { type: 'json_schema', schema: o.schema } },
+  }, { signal: o.signal });
+  if (m.stop_reason === 'refusal' || m.stop_reason === 'max_tokens') return null;
+  const t = m.content.find((b) => b.type === 'text');
+  if (!t || t.type !== 'text') return null;
+  try { return JSON.parse(t.text) as T; } catch { return null; }
+}
 
 /**
  * One streamed call. The system prompt and the tools never change inside a conversation and the history is only ever
