@@ -6,6 +6,7 @@ import { AgentWidget } from '@/modules/agent/widget';
 import { dict as agentDict } from '@/modules/agent/i18n';
 import { navCounts } from '@/modules/notify/counts';
 import { Icon } from '@/ui';
+import { HideOn } from '@/ui/hide-on';
 import { LangSwitch, Sidebar, type NavGroup } from '@/ui/shell';
 import { sidebarPrefs } from '@/ui/shell-prefs';
 
@@ -105,10 +106,12 @@ export default async function PortalLayout({ children, params }: { children: Rea
         <main className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</main>
       </Sidebar>
 
+      <HideOn paths={['/assistant']}>
       <a href={`https://wa.me/8619124255331?text=${encodeURIComponent(pick(locale, `مرحباً فليكس، رقم حسابي: ${c.accountCode}\n`, `Hello FXL, my account number: ${c.accountCode}\n`, `您好 FXL，我的账户编号：${c.accountCode}\n`))}`} target="_blank" rel="noopener" aria-label={t.common.whatsappSupport}
         className="fixed bottom-5 end-5 z-20 grid size-14 place-items-center rounded-full bg-[#25D366] shadow-lg transition-transform hover:scale-105">
         <svg viewBox="0 0 24 24" className="size-7 fill-white" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.1-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.7-2.2 1-2.5c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.5.7c-.2.2-.3.4-.1.7.2.3.9 1.4 1.9 2.3 1.3 1.1 2.4 1.5 2.7 1.6.3.2.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.2.6.4.1.1.1.7-.2 1.4Z" /></svg>
       </a>
+      </HideOn>
       {agentOn && <AgentWidget locale={locale} />}
     </div>
   );

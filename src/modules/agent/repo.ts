@@ -7,7 +7,7 @@ import { costUsd } from './model';
 const { agentChats: chats, agentMessages: msgs } = s;
 
 /** Messages a customer may send the agent per Saudi day, and the most the agent may cost the company per month (USD). */
-export const DAILY_LIMIT = Number(process.env.AGENT_DAILY_LIMIT) || 40;
+export const DAILY_LIMIT = Number(process.env.AGENT_DAILY_LIMIT) || 400;
 export const MONTHLY_BUDGET = Number(process.env.AGENT_MONTHLY_USD) || 100;
 
 const ksaDayStart = () => {

@@ -268,7 +268,9 @@ export function AgentWidget({ locale }: { locale: string }) {
     <>
               <div className="relative flex min-h-0 flex-1 flex-col">
               <div ref={listRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              <div ref={contentRef} className={cx('space-y-3 p-3', slot && 'sm:px-6')}>
+              <div ref={contentRef} className={cx('space-y-3 p-3', slot && 'sm:px-6')}
+                // On a phone the floating panel covers the whole screen: a portal link opened behind it looked dead.
+                onClick={(e) => { const a = (e.target as HTMLElement).closest('a'); if (a && !slot && a.getAttribute('href')?.startsWith('/') && !window.matchMedia('(min-width: 640px)').matches) setOpen(false); }}>
                 {empty && (
                   <div className="flex flex-col items-center gap-2 pt-6 text-center">
                     <Face size={84} moving />
