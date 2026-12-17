@@ -16,7 +16,7 @@ type Ui = {
   uploadOrder?: { id: string; orderNo: string };
   quote?: { orderId: string; orderNo: string; total: number; currency: string; validUntil: string | null; decision: 'accept' | 'reject'; reason?: string; details?: string };
 };
-type ChatState = { id: string; status: string; ui: Ui; orderId: string | null; orderNo: string | null; ticketNo: string | null; uploaded?: Record<string, number> };
+type ChatState = { id: string; status: string; ui: Ui; orderId: string | null; orderNo: string | null; ticketNo: string | null; uploaded?: Record<string, number>; staffJoined?: boolean };
 type ChatRow = { id: string; title: string; status: string; updatedAt: string };
 
 const KEY = 'fxl.agent.chat';
@@ -415,7 +415,7 @@ export function AgentWidget({ locale }: { locale: string }) {
                 {human && (
                   <div className="rounded-xs bg-tint p-3 text-sm text-ink">
                     {t.human(chat?.ticketNo ?? null)}
-                    <button type="button" onClick={() => void backToAi()} className="mt-2 block text-primary underline">{t.backToAi}</button>
+                    {!chat?.staffJoined && <button type="button" onClick={() => void backToAi()} className="mt-2 block text-primary underline">{t.backToAi}</button>}
                   </div>
                 )}
                 {error && <p role="alert" className="rounded-xs bg-danger-tint p-2 text-sm text-accent-text">{error}</p>}
