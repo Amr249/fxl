@@ -12,7 +12,7 @@ import { dict } from './i18n';
 
 type Msg = { role: 'user' | 'assistant' | 'note' | 'staff'; text: string; name?: string | null };
 type Ui = { choices?: string[]; upload?: string[]; products?: { slug: string; name: string; summary: string; image: string | null; category: string }[]; confirm?: { label: string; value: string }[] };
-type ChatState = { id: string; status: string; ui: Ui; orderId: string | null; orderNo: string | null; ticketNo: string | null };
+type ChatState = { id: string; status: string; ui: Ui; orderId: string | null; orderNo: string | null; ticketNo: string | null; uploaded?: Record<string, number> };
 type ChatRow = { id: string; title: string; status: string; updatedAt: string };
 
 const KEY = 'fxl.agent.chat';
@@ -57,7 +57,28 @@ export function AgentWidget({ locale }: { locale: string }) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
-  const scrollDown = () => requestAnimationFrame(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; });
+  const contentRef = useRef<HTMLDivElement>(null);
+  const stick = useRef(true); // the reader is at the bottom: new text keeps it in view
+  const [away, setAway] = useState(false); // scrolled up: the arrow shows
+  const toBottom = (smooth = false) => { const el = listRef.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); };
+  /** Back to the latest message, and stay there while the answer grows. */
+  const scrollDown = (smooth = false) => { stick.current = true; setAway(false); requestAnimationFrame(() => toBottom(smooth)); };
+  const onScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    stick.current = atEnd;
+    setAway(!atEnd);
+  };
+  // whatever makes the conversation taller (a new line of the answer, buttons, a picture loading) follows the bottom
+  useEffect(() => {
+    const box = contentRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { if (stick.current) toBottom(); });
+    ro.observe(box);
+    return () => ro.disconnect();
+  });
+  const touch = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
   /** Reads a conversation from the server (messages, buttons, status). */
   const load = useCallback(async (id: string) => {
@@ -66,13 +87,12 @@ export function AgentWidget({ locale }: { locale: string }) {
     const j = (await res.json()) as { chat: ChatState; messages: { role: Msg['role']; text: string }[]; staff: { author: string; name: string | null; body: string }[] };
     setChat(j.chat);
     setMsgs([...j.messages, ...j.staff.map((m) => ({ role: m.author === 'staff' ? 'staff' as const : 'user' as const, text: m.body, name: m.name }))]);
-    scrollDown();
   }, []);
 
   // reopen the conversation of this tab
   useEffect(() => {
     const id = sessionStorage.getItem(KEY);
-    if (id) void load(id);
+    if (id) { scrollDown(); void load(id); }
   }, [load]);
   useEffect(() => { if (open) { scrollDown(); requestAnimationFrame(() => inputRef.current?.focus()); } }, [open]);
   // with an employee: their replies arrive while the chat is open
@@ -87,11 +107,12 @@ export function AgentWidget({ locale }: { locale: string }) {
     if (!message || busy) return;
     setError(null);
     setInput('');
+    if (inputRef.current) inputRef.current.style.height = '';
     if (shown) setMsgs((m) => [...m, { role: 'user', text: message }]);
-    setChat((c) => (c ? { ...c, ui: {} } : c));
+    setChat((c) => (c ? { ...c, ui: c.ui.upload?.length ? { upload: c.ui.upload } : {} } : c));
     setAck(false);
     setBusy(true);
-    scrollDown();
+    scrollDown(true);
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
@@ -113,7 +134,6 @@ export function AgentWidget({ locale }: { locale: string }) {
         if (done) break;
         acc += dec.decode(value, { stream: true });
         setLive(acc);
-        scrollDown();
       }
       if (id) await load(id);
       if (slot) void loadChats();
@@ -172,7 +192,7 @@ export function AgentWidget({ locale }: { locale: string }) {
   function newChat() {
     abortRef.current?.abort();
     sessionStorage.removeItem(KEY);
-    setChat(null); setMsgs([]); setError(null); setView('chat'); setAck(false);
+    setChat(null); setMsgs([]); setError(null); setView('chat'); setAck(false); scrollDown();
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
@@ -187,6 +207,7 @@ export function AgentWidget({ locale }: { locale: string }) {
   function openChat(id: string) {
     sessionStorage.setItem(KEY, id);
     setView('chat');
+    scrollDown();
     void load(id);
   }
   // on the page the saved chats are always beside the conversation; ?chat=<id> opens one
@@ -221,19 +242,41 @@ export function AgentWidget({ locale }: { locale: string }) {
   );
   const chatBody = (
     <>
-              <div ref={listRef} className={cx('min-h-0 flex-1 space-y-3 overflow-y-auto p-3', slot && 'sm:px-6')}>
+              <div className="relative flex min-h-0 flex-1 flex-col">
+              <div ref={listRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div ref={contentRef} className={cx('space-y-3 p-3', slot && 'sm:px-6')}>
                 {empty && (
                   <div className="flex flex-col items-center gap-2 pt-6 text-center">
                     <Face size={84} moving />
                     <p className="text-lg text-ink">{t.hello}</p>
                     <p className="max-w-xs text-sm text-muted">{t.helloSub}</p>
                     <div className="mt-3 flex flex-wrap justify-center gap-2">
-                      {t.tips.map((tip) => <button key={tip} type="button" onClick={() => void send(tip)} className="rounded-full border border-line px-3 py-1.5 text-sm text-ink hover:border-primary hover:text-primary">{tip}</button>)}
+                      {t.tips.map((tip) => <button key={tip} type="button" onClick={() => void send(tip)} className="min-h-10 rounded-full border border-line px-3.5 py-2 text-sm text-ink hover:border-primary hover:text-primary">{tip}</button>)}
                     </div>
                   </div>
                 )}
                 {msgs.map((m, i) => <Bubble key={i} m={m} t={t} />)}
-                {live !== null && (live ? <Bubble m={{ role: 'assistant', text: live }} t={t} /> : <p className="flex items-center gap-2 text-sm text-muted"><Face size={22} moving />{t.thinking}</p>)}
+                {live ? <Bubble m={{ role: 'assistant', text: live }} t={t} /> : busy && (
+                  <p role="status" className="flex items-center gap-2 text-sm text-muted">
+                    <Face size={26} moving />{t.thinking}
+                    <span aria-hidden className="flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="size-1.5 animate-bounce rounded-full bg-primary/60" style={{ animationDelay: `${i * 150}ms` }} />)}</span>
+                  </p>
+                )}
+
+                {!human && !!ui.upload?.length && !chat?.orderId && (
+                  <div className="flex flex-wrap gap-2">
+                    {ui.upload.map((k) => {
+                      const n = chat?.uploaded?.[k] ?? 0;
+                      return (
+                        <label key={k} className={cx('inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xs border px-3 py-2 text-sm transition-colors', n ? 'border-success bg-success/5 text-success' : 'border-dashed border-primary text-primary hover:bg-tint', (uploading || busy) && 'pointer-events-none opacity-60')}>
+                          <Icon name={n ? 'check' : 'upload'} size={16} />{uploading === k ? t.uploading : (t.upload[k] ?? k)}{n > 0 && <span className="text-xs">({n})</span>}
+                          <input type="file" className="sr-only" accept=".pdf,.png,.jpg,.jpeg,.webp,.xls,.xlsx,.csv,.doc,.docx"
+                            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(k, f); }} />
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {!busy && live === null && !human && (
                   <>
@@ -249,18 +292,7 @@ export function AgentWidget({ locale }: { locale: string }) {
                     )}
                     {!!ui.choices?.length && (
                       <div className="flex flex-wrap gap-2">
-                        {ui.choices.map((c) => <button key={c} type="button" onClick={() => void send(c)} className="rounded-full border border-primary px-3 py-1.5 text-sm text-primary hover:bg-tint">{c}</button>)}
-                      </div>
-                    )}
-                    {!!ui.upload?.length && (
-                      <div className="flex flex-wrap gap-2">
-                        {ui.upload.map((k) => (
-                          <label key={k} className={cx('inline-flex cursor-pointer items-center gap-2 rounded-xs border border-dashed border-primary px-3 py-2 text-sm text-primary hover:bg-tint', uploading && 'pointer-events-none opacity-60')}>
-                            <Icon name="upload" size={16} />{uploading === k ? t.uploading : (t.upload[k] ?? k)}
-                            <input type="file" className="sr-only" accept=".pdf,.png,.jpg,.jpeg,.webp,.xls,.xlsx,.csv,.doc,.docx"
-                              onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(k, f); }} />
-                          </label>
-                        ))}
+                        {ui.choices.map((c) => <button key={c} type="button" onClick={() => void send(c)} className="min-h-10 rounded-full border border-primary px-3.5 py-2 text-sm text-primary hover:bg-tint">{c}</button>)}
                       </div>
                     )}
                     {!!ui.confirm?.length && !chat?.orderId && (
@@ -288,13 +320,22 @@ export function AgentWidget({ locale }: { locale: string }) {
                 )}
                 {error && <p role="alert" className="rounded-xs bg-danger-tint p-2 text-sm text-accent-text">{error}</p>}
               </div>
+              </div>
+              {away && (
+                <button type="button" onClick={() => scrollDown(true)} aria-label={t.latest} title={t.latest}
+                  className="absolute bottom-3 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-line bg-white text-ink shadow-lg hover:text-primary">
+                  <Icon name="chevron-down" size={20} />
+                </button>
+              )}
+              </div>
 
-              <form className="border-t border-line p-2" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
+              <form className="border-t border-line p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
                 <div className="flex items-end gap-2">
-                  <textarea ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} rows={1} maxLength={4000} placeholder={t.placeholder}
-                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(input); } }}
-                    className="max-h-32 min-h-10 flex-1 resize-none rounded-xs border border-line px-3 py-2 text-sm outline-none focus:border-primary" />
-                  {busy && live !== null
+                  <textarea ref={inputRef} value={input} rows={1} maxLength={4000} placeholder={t.placeholder} enterKeyHint={touch ? 'enter' : 'send'} dir="auto"
+                    onChange={(e) => { setInput(e.target.value); const el = e.target; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 160)}px`; }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !touch && !e.nativeEvent.isComposing) { e.preventDefault(); void send(input); } }}
+                    className="max-h-40 min-h-11 flex-1 resize-none rounded-xs border border-line px-3 py-2.5 text-base outline-none focus:border-primary sm:text-sm" />
+                  {busy
                     ? <IconButton name="close" label={t.stop} tone="tint" onClick={() => abortRef.current?.abort()} />
                     : <IconButton type="submit" name="send" label={t.send} tone="primary" disabled={!input.trim() || busy} />}
                 </div>
@@ -338,7 +379,7 @@ export function AgentWidget({ locale }: { locale: string }) {
       )}
       {open && (
         <section role="dialog" aria-label={t.name} dir={dir}
-          className="fixed inset-0 z-40 flex flex-col bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:end-5 sm:h-[min(720px,calc(100vh-40px))] sm:w-[420px] sm:rounded-md sm:border sm:border-line">
+          className="fixed inset-x-0 top-0 z-40 flex h-dvh flex-col bg-white shadow-2xl sm:inset-auto sm:h-auto sm:bottom-5 sm:end-5 sm:h-[min(720px,calc(100vh-40px))] sm:w-[420px] sm:rounded-md sm:border sm:border-line">
           <header className="flex items-center gap-2 border-b border-line px-3 py-2">
             <Face size={32} />
             <h2 className="flex-1 truncate text-base text-ink">{t.name}</h2>

@@ -24,9 +24,11 @@ const sorry = (locale: string) => SORRY[locale as keyof typeof SORRY] ?? SORRY.a
 
 export async function answer(ctx: ToolCtx, userText: string, emit: (t: string) => void, signal: AbortSignal) {
   await agentRepo.add(ctx.chat.id, 'user', [{ type: 'text', text: userText }], userText.startsWith('[upload]') ? '' : userText);
-  // a new message: the buttons of the last answer are gone
-  ctx.chat.ui = {};
-  await agentRepo.setUi(ctx.chat.id, {});
+  // a new message: the buttons of the last answer are gone, except the upload buttons, which stay until the request is sent
+  const keep = (ctx.chat.ui as { upload?: string[] } | null)?.upload;
+  const next = keep?.length && !ctx.chat.orderId ? { upload: keep } : {};
+  ctx.chat.ui = next;
+  await agentRepo.setUi(ctx.chat.id, next);
 
   const history = await agentRepo.history(ctx.chat.id);
   const messages: BetaMessageParam[] = history.filter((m) => m.role === 'user' || m.role === 'assistant')

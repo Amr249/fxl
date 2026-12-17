@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getDb, schema as s } from '@/db';
 import { eq } from 'drizzle-orm';
 import { agentRepo } from '@/modules/agent/repo';
+import type { Draft } from '@/modules/agent/draft';
 import { currentCustomer } from '@/modules/auth/session';
 import { supportRepo } from '@/modules/support/repo';
 
@@ -29,7 +30,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     orderNo = (await db.select({ no: s.orders.orderNo }).from(s.orders).where(eq(s.orders.id, chat.orderId)).limit(1))[0]?.no ?? null;
   }
   return NextResponse.json({
-    chat: { id: chat.id, title: chat.title, status: chat.status, ui: chat.ui, orderId: chat.orderId, orderNo, ticketNo },
+    chat: { id: chat.id, title: chat.title, status: chat.status, ui: chat.ui, orderId: chat.orderId, orderNo, ticketNo,
+      // files already added to the request, per kind (a tick on the upload button)
+      uploaded: Object.fromEntries(Object.entries((chat.draft as Draft | null)?.files ?? {}).map(([k, v]) => [k, (v ?? []).length])) },
     messages, staff,
   }, { headers: { 'cache-control': 'no-store' } });
 }
