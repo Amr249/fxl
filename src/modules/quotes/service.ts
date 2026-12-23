@@ -14,7 +14,7 @@ import { autoStage } from '@/modules/crm/auto';
 import { audit, notify, notifyStaff } from '@/modules/notify';
 import { missingDocs } from '@/modules/orders/docs-repo';
 import { DOC_FIELD, docsAtSend } from '@/modules/orders/required-docs';
-import { canMove, type Actor, type OrderStatus } from '@/modules/orders/machine';
+import { canMove, ORDER_STATUSES, type Actor, type OrderStatus } from '@/modules/orders/machine';
 import { quotesRepo, type QuoteRow } from './repo';
 
 type Db = Awaited<ReturnType<typeof getDb>>;
@@ -29,8 +29,9 @@ export class FlowError extends Error {
  * The one way to change an order's status: checks the state machine, updates only if the status is still `from`
  * (so two people clicking at once cannot both win) and writes the history row in the same transaction.
  */
-export async function moveOrder(tx: Tx, m: { orderId: string; from: OrderStatus; to: OrderStatus; actor: Actor; actorId?: string | null; note?: string | null }) {
-  if (!canMove(m.from, m.to, m.actor)) throw new FlowError('target');
+export async function moveOrder(tx: Tx, m: { orderId: string; from: OrderStatus; to: OrderStatus; actor: Actor; actorId?: string | null; note?: string | null; force?: boolean }) {
+  // force: an employee sets the status by hand (staffMove); any status may follow any other
+  if (!(m.force && m.actor === 'staff') && !canMove(m.from, m.to, m.actor)) throw new FlowError('target');
   const r = await tx.update(s.orders).set({ status: m.to, updatedAt: new Date(), ...(m.from === 'draft' && m.to === 'awaiting_pricing' ? { submittedAt: new Date() } : {}) })
     .where(and(eq(s.orders.id, m.orderId), eq(s.orders.status, m.from))).returning({ id: s.orders.id });
   if (!r.length) throw new FlowError('state');
@@ -220,10 +221,14 @@ async function staffOrder(st: StaffRef, orderId: string) {
   return (await quotesRepo.staffDetail(orderId, ownerScope(st)))?.order ?? null;
 }
 
-/** Moves staff may make with the generic form; needs_action and quote_ready have their own flows (note / quote). */
+/**
+ * Statuses staff may set by hand (order page and the orders list): every status except the current one.
+ * FXL deals with customers on WhatsApp too, so the team decides the status; the history row names the employee.
+ * `accepted` records the customer's yes to the open quote (invoice issued as when the customer accepts in the portal);
+ * `quote_ready` and `accepted` need a quote first, since the customer would see the price and the invoice comes from it.
+ */
 export function staffTargets(status: OrderStatus): OrderStatus[] {
-  const all: OrderStatus[] = ['under_review', 'processing', 'completed', 'cancelled'];
-  return all.filter((to) => canMove(status, to, 'staff'));
+  return ORDER_STATUSES.filter((to) => to !== status);
 }
 
 export async function staffMove(st: StaffRef, orderId: string, to: OrderStatus, note: string | null): Promise<Result<null>> {
@@ -231,8 +236,24 @@ export async function staffMove(st: StaffRef, orderId: string, to: OrderStatus, 
   if (!o) return err('notFound');
   const from = o.status as OrderStatus;
   if (!staffTargets(from).includes(to)) return err('target');
+  if (to === 'accepted' || to === 'quote_ready') {
+    const versions = await quotesRepo.versions(orderId);
+    const open = versions.find((q) => quoteState(q) === 'sent');
+    const done = versions.find((q) => q.status === 'accepted');
+    if (to === 'accepted' && !done) {
+      if (!open) return err('needQuote');
+      // the customer's yes goes through acceptQuote, which starts from quote_ready
+      if (from !== 'quote_ready') {
+        const r0 = await run(async (tx) => { await moveOrder(tx, { orderId, from, to: 'quote_ready', actor: 'staff', actorId: st.id, force: true }); return null; });
+        if (!r0.ok) return r0;
+      }
+      const r = await acceptQuote(o.customerId, open.id, { id: st.id, note: note ?? '' });
+      return r.ok ? ok(null) : r;
+    }
+    if (to === 'quote_ready' && !open) return err('needQuote');
+  }
   return run(async (tx) => {
-    await moveOrder(tx, { orderId, from, to, actor: 'staff', actorId: st.id, note });
+    await moveOrder(tx, { orderId, from, to, actor: 'staff', actorId: st.id, note, force: true });
     if (to === 'cancelled') { // nothing left to answer; warehouse parcels go back in stock
       await tx.update(s.quotes).set({ status: 'expired' }).where(and(eq(s.quotes.orderId, orderId), inArray(s.quotes.status, ['sent', 'pending'])));
       await releaseReceipts(tx, orderId);
@@ -278,13 +299,13 @@ export const isDiscountLine = (l: { amount: string }) => Number(l.amount) < 0;
  * The one place a quote reaches the customer (a normal send, or management approving a discount):
  * the previous open version expires, the order moves to quote_ready, the customer is notified and their stage follows.
  */
-async function deliverQuote(tx: Tx, q: { id: number; version: number; total: string; currency: string; sentBy: string | null },
+async function deliverQuote(tx: Tx, q: { id: number; version: number; total: string; currency: string; sentBy: string | null; validUntil: Date | null },
   o: { id: string; status: string; customerId: string; orderNo: string }, actorId: string) {
   await tx.update(s.quotes).set({ status: 'expired' }).where(and(eq(s.quotes.orderId, o.id), eq(s.quotes.status, 'sent'), ne(s.quotes.id, q.id)));
   const from = o.status as OrderStatus;
   if (from !== 'quote_ready') await moveOrder(tx, { orderId: o.id, from, to: 'quote_ready', actor: 'staff', actorId });
   else await tx.update(s.orders).set({ updatedAt: new Date() }).where(eq(s.orders.id, o.id));
-  await notify(tx, o.customerId, 'quote.sent', { orderId: o.id, orderNo: o.orderNo, quoteId: q.id, version: q.version, total: q.total, currency: q.currency });
+  await notify(tx, o.customerId, 'quote.sent', { orderId: o.id, orderNo: o.orderNo, quoteId: q.id, version: q.version, total: q.total, currency: q.currency, validUntil: q.validUntil?.toISOString() });
   await autoStage(tx, o.customerId, 'quote_sent', { staffId: q.sentBy, claim: true });
 }
 
@@ -298,7 +319,7 @@ async function deliverQuote(tx: Tx, q: { id: number; version: number; total: str
  * previous quote is the only baseline; a first quote, a higher price, or a quote in another currency is not compared.
  * `baseTotal` keeps the previous price so the approvals page shows old, new and the difference.
  */
-export async function sendQuote(st: StaffRef, orderId: string, v: QuoteInput): Promise<Result<{ version: number; pending: boolean; price: boolean }>> {
+export async function sendQuote(st: StaffRef, orderId: string, v: QuoteInput): Promise<Result<{ version: number; pending: boolean; price: boolean; quoteId: number; customerId: string }>> {
   if (!(await staffOrder(st, orderId))) return err('notFound');
   const lines = v.lines.map((l) => ({ ...l, amount: round2(l.qty * l.unitPrice) }));
   const listTotal = round2(lines.reduce((a, l) => a + l.amount, 0));
@@ -331,13 +352,13 @@ export async function sendQuote(st: StaffRef, orderId: string, v: QuoteInput): P
     const rows = lines.map((l) => ({ quoteId: q.id, labelAr: l.labelAr, labelEn: l.labelEn, qty: String(l.qty), unitPrice: l.unitPrice.toFixed(2), amount: l.amount.toFixed(2) }));
     if (discount > 0) rows.push({ quoteId: q.id, ...DISCOUNT_LINE, qty: '1', unitPrice: (-discount).toFixed(2), amount: (-discount).toFixed(2) });
     await tx.insert(s.quoteLines).values(rows);
-    if (!pending) await deliverQuote(tx, { id: q.id, version, total: total.toFixed(2), currency: v.currency, sentBy: st.id }, o, st.id);
+    if (!pending) await deliverQuote(tx, { id: q.id, version, total: total.toFixed(2), currency: v.currency, sentBy: st.id, validUntil: v.validUntil }, o, st.id);
     await audit(tx, {
       actorType: 'staff', actorId: st.id, action: pending ? 'quote.request_approval' : 'quote.send', entity: 'quote', entityId: String(q.id),
       diff: { orderId, version, listTotal: listTotal.toFixed(2), discount: discount.toFixed(2), total: total.toFixed(2), currency: v.currency, lines: lines.length, ...(price ? { baseTotal: base!.toFixed(2) } : {}) },
     });
     if (pending) await ringStaff(tx, 'quote.approval', { orderId, orderNo: o.orderNo, quoteId: q.id, total: total.toFixed(2), currency: v.currency }, { by: st.id });
-    return { version, pending, price };
+    return { version, pending, price, quoteId: q.id, customerId: o.customerId };
   });
 }
 

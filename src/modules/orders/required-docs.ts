@@ -1,6 +1,6 @@
 // The documents FXL needs for every shipment (FXL's rule, December 2026) and for every ACD certificate. Pure, used by forms and services.
 
-/** Required for every shipment: purchase invoice, commercial invoice, certificate of origin, packing list. */
+/** At physical shipment creation (separate from a pricing request): purchase invoice, commercial invoice, certificate of origin, packing list. */
 export const SHIPMENT_DOCS = ['purchase_invoice', 'supplier_invoice', 'origin', 'packing'] as const;
 /** An ACD certificate needs the same four and the bill of lading. */
 export const ACD_DOCS = [...SHIPMENT_DOCS, 'bl'] as const;
@@ -25,9 +25,12 @@ export const acdDocsFor = (lcl: boolean): readonly RequiredDoc[] => (lcl ? LCL_D
 /** Moving goods inside one country needs no export documents. */
 export const needsShipmentDocs = (orderType: string) => orderType !== 'transport';
 
-export const PACKING_METHODS = ['manual', 'files', 'template', 'contact'] as const;
-/**
- * The documents a shipping request must carry when it is sent. With "manual" (filled in the portal's tool) or "contact" (FXL gets
- * it from the supplier) the packing list comes after sending; no shipment is created before it is there (shipments/service.ts).
- */
-export const docsAtSend = (packingMethod?: string | null, lcl = false) => shipmentDocsFor(lcl).filter((k) => k !== 'packing' || (packingMethod !== 'manual' && packingMethod !== 'contact'));
+export const PACKING_METHODS = ['template', 'contact'] as const;
+/** One optional certificate per pricing request, selected by destination. */
+export const shippingCertificate = (country?: string) =>
+  country === 'SA' ? { field:'docCert', label:'docSaber', kind:'certificate' } as const :
+  country === 'SD' ? { field:'docAcd', label:'docAcd', kind:'acd' } as const :
+  { field:'docOrigin', label:'docOrigin', kind:'origin' } as const;
+
+// Certificate and bill of lading may be provided later, including when resubmitting a draft.
+export const docsAtSend = (packingMethod?: string | null, lcl = false) => shipmentDocsFor(lcl).filter((k) => k !== 'origin' && (k !== 'packing' || (packingMethod !== 'manual' && packingMethod !== 'contact')));

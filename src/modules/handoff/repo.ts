@@ -1,5 +1,6 @@
 import 'server-only';
-import { and, asc, count, desc, eq, isNotNull, isNull, notInArray, or } from 'drizzle-orm';
+import { assignmentStaff } from '@/modules/staff/assignment';
+import { and, count, desc, eq, isNotNull, isNull, notInArray, or } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { getDb, schema } from '@/db';
 import { fmtDate } from '@/lib/format';
@@ -12,7 +13,7 @@ const sender = alias(staffUsers, 'sender');
 /** Orders that no longer need anyone in operations. */
 const CLOSED = ['completed', 'cancelled'];
 /** Handed to this operations employee, or to a department with nobody named. */
-const mine = (staffId: string) => and(isNotNull(orders.handoffDept), or(eq(orders.assignedStaffId, staffId), isNull(orders.assignedStaffId)), notInArray(orders.status, CLOSED));
+const mine = (staffId: string, includeQueue: boolean) => and(isNotNull(orders.handoffDept), or(eq(orders.assignedStaffId, staffId), includeQueue ? isNull(orders.assignedStaffId) : undefined), notInArray(orders.status, CLOSED));
 
 export type HandoffState = { dept: string; assignedStaffId: string | null; assignee: string | null; note: string | null; at: string; by: string | null };
 type Viewer = { id: string; role: string };
@@ -31,12 +32,7 @@ export const handoffRepo = {
     }).from(orders).innerJoin(customers, eq(customers.id, orders.customerId)).where(eq(orders.id, id)).limit(1);
     return o ?? null;
   },
-  /** Active operations staff, for the assignee list. */
-  async opsStaff() {
-    const db = await getDb();
-    return db.select({ id: staffUsers.id, name: staffUsers.name }).from(staffUsers)
-      .where(and(eq(staffUsers.status, 'active'), eq(staffUsers.role, 'ops'))).orderBy(asc(staffUsers.name));
-  },
+  opsStaff: assignmentStaff,
   /** Everything HandoffCard needs on the staff order page: the current hand-over, the operations staff and whether this viewer may edit. */
   async card(orderId: string, me: Viewer, locale: string): Promise<{ state: HandoffState | null; ops: { id: string; name: string }[]; canEdit: boolean }> {
     const db = await getDb();
@@ -61,16 +57,16 @@ export const handoffRepo = {
     await tx.update(customers).set({ seriousness: 'serious' }).where(eq(customers.id, customerId));
   },
   /** Open orders handed to this operations employee, or to operations with nobody named; newest hand-over first. */
-  async forOps(staffId: string, limit = 20) {
+  async forOps(staffId: string, limit: number, includeQueue: boolean) {
     const db = await getDb();
     return db.select({
       id: orders.id, orderNo: orders.orderNo, type: orders.type, status: orders.status, customer: customers.fullName,
       dept: orders.handoffDept, note: orders.handoffNote, at: orders.handoffAt, assignedStaffId: orders.assignedStaffId,
-    }).from(orders).innerJoin(customers, eq(customers.id, orders.customerId)).where(mine(staffId)).orderBy(desc(orders.handoffAt)).limit(limit);
+    }).from(orders).innerJoin(customers, eq(customers.id, orders.customerId)).where(mine(staffId, includeQueue)).orderBy(desc(orders.handoffAt)).limit(limit);
   },
-  async countForOps(staffId: string) {
+  async countForOps(staffId: string, includeQueue: boolean) {
     const db = await getDb();
-    const [r] = await db.select({ n: count() }).from(orders).where(mine(staffId));
+    const [r] = await db.select({ n: count() }).from(orders).where(mine(staffId, includeQueue));
     return r.n;
   },
 };

@@ -1,0 +1,15 @@
+{
+  "name": "fxl-whatsapp-webhook",
+  "main": "../src/whatsapp-worker.ts",
+  "tsconfig": "../tsconfig.json",
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "https://portal.flexlogistics.pro/api/webhooks/whatsapp*", "zone_name": "flexlogistics.pro" }
+  ],
+  "alias": { "server-only": "../node_modules/server-only/empty.js" },
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "34544501ba5346f8b4e998e67ccffbc5" }],
+  "vars": { "WHATSAPP_PHONE_NUMBER_ID": "1598301603357042" }
+}

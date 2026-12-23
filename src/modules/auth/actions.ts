@@ -27,7 +27,7 @@ export async function signInAction(_: FormState, fd: FormData): Promise<FormStat
   }
   const r = await signInPassword(p.data.identifier, p.data.password);
   if (!r.ok) return { error: message(locale, r), field: r.code === 'noPassword' ? 'noPassword' : r.field, values: values(fd) };
-  await startSession(r.value.customerId, await clientInfo());
+  await startSession(r.value.customerId, await clientInfo(), r.value.training);
   redirect(`/${locale}/dashboard`);
 }
 

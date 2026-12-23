@@ -68,7 +68,7 @@ const en: Dict = {
     cargo: 'Cargo description', cargoHint: 'Type of products, rough quantity, weight or volume if known.',
     packing: 'Packing list', pmManual: 'I will enter the data in the packing list tool', pmFiles: 'I will upload the supplier files (PDF, images, Excel)',
     pmTemplate: 'I will fill the official Excel template', pmContact: 'Contact the supplier and get the data for me',
-    supplierName: 'Supplier name', supplierPhone: 'Supplier mobile / WeChat', supplierNotes: 'Notes for the supplier', notes: 'Other notes',
+    supplierName: 'Supplier name', supplierPhone: 'Supplier mobile number', supplierNotes: 'Notes for the supplier', notes: 'Other notes',
     filesLater: 'File upload comes in the next step, after the order is saved.', next: 'Next', prev: 'Back', saveDraft: 'Save as draft', send: 'Send for pricing',
     review: 'Check your request before sending', sent: 'Your request was sent', sentSub: 'The FXL team will review it and send your quote by {c}.',
     errors: { cnCity: 'Choose the pickup city in China.', destCity: 'Choose the destination city.', mode: 'Choose a shipping method.', seaMethod: 'Choose the sea freight type.', containers: 'Add at least one container.', port: 'Choose the arrival port or airport.', supplier: 'Enter the supplier name.', delivery: 'Choose the delivery option.', packing: 'Choose a packing list option.' },

@@ -1,6 +1,10 @@
 // How to do things in the system, per role: what the assistant answers to "how do I…?" and "where is…?".
 // One entry = one thing an employee can do: the page (a link) and the steps with the real button names.
-// When a page or a button changes its name, change it here too.
+// The build supplies current routes and labels. Keep business rules here.
+import pages from './console-index.json';
+import { hasPage } from './console-guide';
+
+import { profileSteps } from './profile-guide';
 
 type Role = 'support' | 'ops' | 'finance' | 'admin';
 type Entry = { roles: Role[]; href: string; ar: string; en: string };
@@ -14,8 +18,36 @@ const STORE: Role[] = ['ops', 'finance', 'admin'];
 const ADMIN: Role[] = ['admin'];
 
 export const GUIDE: Entry[] = [
+  { roles: SALES, href: '/staff/customers', ar: profileSteps(false, 'ar').join(' '), en: profileSteps(false, 'en').join(' ') },
+  { roles: ['ops','finance'], href: '/staff/customers', ar: profileSteps(true, 'ar').join(' '), en: profileSteps(true, 'en').join(' ') },
+  { roles: ANY, href: '/staff', ar: 'الرئيسية وملخص لوحة الموظف حسب دوره.', en: 'Staff dashboard and role overview.' },
+  { roles: ANY, href: '/staff/customers', ar: 'التعديل متاح للحساب المسجل ذاتيًا أو المنشأ بواسطة الفريق ضمن صلاحية فتح الملف. الإدارة لكل العملاء، الموظف للمسند إليه، وقائد المبيعات أيضًا لغير المسند. لا يمكن تكرار رقم أو بريد أو إزالة بريد مستخدم لرمز الدخول.', en: 'Self-registered and staff-created accounts follow the same edit steps. Admin can open all profiles, employees their own assigned customers, sales lead also unassigned ones. Phone and email must be unique. Keep email if used for sign-in codes.' },
+  { roles: OPS, href: '/staff/clients', ar: 'قائمة عملاء الشحن. لتعديل بيانات العميل استخدم صفحة العملاء المخصّصين لك.', en: 'Shipping client list. Use your assigned customer list for profile edits.' },
+  { roles: ANY, href: '/staff/agent-chats', ar: 'محادثات مساعد العملاء، افتح المحادثة المتاحة لك لقراءة الرسائل.', en: 'Customer assistant conversations. Open a visible chat to read its messages.' },
+  { roles: ADMIN, href: '/staff/agent-chats/quality', ar: 'الجودة والتكلفة لمساعد العملاء والاستخدام والأخطاء.', en: 'Customer assistant quality, costs, usage and errors.' },
+  { roles: ANY, href: '/staff/tasks/list', ar: 'قائمة المهام وتصفية المهام حسب الحالة.', en: 'Task list and status filters.' },
+  { roles: ANY, href: '/staff/tasks/calendar', ar: 'تقويم المهام حسب التواريخ.', en: 'Task calendar by date.' },
+  { roles: ANY, href: '/staff/tasks/board', ar: 'عرض المهام في لوحة حسب الحالة.', en: 'Task board by status.' },
+  { roles: ADMIN, href: '/staff/tasks/labels', ar: 'إدارة تسميات المهام.', en: 'Manage task labels.' },
+  { roles: ANY, href: '/staff/tasks/new', ar: 'إسناد المهام يقتصر على حسابات الفريق المعتمدة النشطة حسب الصلاحية. الموظف لنفسه، مالك المشروع لأعضائه، قائد المبيعات لفريقه، والإدارة للفريق المعتمد. حسابات بيكسل التجريبية مخفية من الإسناد فقط.', en: 'Assignment uses active approved staff. Employees assign to self, project owners to members, sales leads to sales staff, management to the approved team. Demo users are hidden from assignment only.' },
+  { roles: ANY, href: '/staff/notifications', ar: 'راجع إشعارات الإسناد هنا، والمهام المسندة إليك في مهامي.', en: 'Check assignment alerts here and assigned work in My tasks.' },
+  { roles: FIN, href: '/staff/accounting/journal', ar: 'دفتر اليومية والقيود المحاسبية.', en: 'Accounting journal and entries.' },
+  { roles: FIN, href: '/staff/finance/categories', ar: 'تصنيفات الإيرادات والمصروفات.', en: 'Income and expense categories.' },
+  { roles: ADMIN, href: '/staff/articles/new', ar: 'إضافة مقال لمعلومات الشركة المستخدمة في إجابات المساعد.', en: 'Add an article to company knowledge.' },
+  { roles: ADMIN, href: '/staff/store/new', ar: 'إضافة منتج للمتجر.', en: 'Add a store product.' },
+  { roles: ADMIN, href: '/staff/store/categories/new', ar: 'إضافة فئة للمتجر.', en: 'Add a store category.' },
+  { roles: OPS, href: '/staff/acd/new', ar: 'إنشاء شهادة ACD جديدة.', en: 'Create an ACD certificate.' },
+  { roles: OPS, href: '/staff/warehouse?match=mismatch', ar: 'فلتر البضائع غير المطابقة. افتح الإيصال ثم «المطابقة والتصاريح» ← «مطابقة البضاعة للطلب» ← «غير مطابقة». اكتب عند الحاجة «سبب عدم المطابقة للعميل» ثم «حفظ». الملاحظة الداخلية خاصة. ينشأ إشعار عند أول تسجيل أو إضافة سبب جديد، دون تكراره بالحفظ نفسه.', en: 'Filter mismatches. Open a receipt, go to “Match and permits”, set “Goods match the order” to “Not matching”, optionally fill “Reason for the customer” and click “Save”. Internal notes stay private. A new mismatch or changed public reason triggers a notice.' },
+  { roles: OPS, href: '/staff/warehouse/new', ar: 'عند الاستلام الجديد حدّد مطابقة البضاعة للطلب. إذا اخترت غير مطابقة يضاف إشعار للعميل بسبب عدم المطابقة المكتوب له.', en: 'For a new receipt select the goods match result. A mismatch queues a customer notice with the public reason.' },
+  { roles: OPS, href: '/staff/warehouse', ar: 'فحص حجم الطلب (CBM) مستقل عن مطابقة البضاعة. بعد وصول كل الدفعات افتح الإيصال المرتبط بالطلب وراجع المتوقع ومجموع المستلم. عند الزيادة أو النقص اضغط «تأكيد الفرق وإشعار العميل» لإرسال القيم والفرق. «تأكيد المطابقة» لا يرسل إشعار فرق.', en: 'Order volume check (CBM) is separate from goods matching. After all deliveries open the linked receipt and compare total received with expected. “Confirm difference and notify customer” reports both volumes and excess or shortage. “Confirm match” sends no alert.' },
+  { roles: STORE, href: '/staff/warehouse?cbm=partial', ar: 'تصفية نقص الحجم. الدفعات غير المكتملة قد تفسر النقص.', en: 'Filter CBM shortfalls. More deliveries may be pending.' },
+  { roles: STORE, href: '/staff/warehouse?cbm=excess', ar: 'تصفية زيادة الحجم.', en: 'Filter excess CBM.' },
+  { roles: ANY, href: '/staff/invoices', ar: 'افتح الفاتورة واضغط «تحميل PDF» مباشرة. لا يوجد زر نسخة الطباعة. في إيميل صدور الفاتورة «معاينة الفاتورة PDF» لعرضها كاملة برابط مؤقت لمدة ٧٢ ساعة يتأثر بتغيير البريد، وزر منفصل لفتح البوابة.', en: 'Open the invoice and click “Download PDF”. No separate print view button. The issue email has “Preview invoice PDF” with a 72-hour link bound to the email address, and a separate portal link.' },
+  { roles: ANY, href: '/staff/shipments', ar: 'إشعارات العميل بالبريد تعرض ملخص البيانات المتاحة قبل رابط البوابة مثل مرحلة الشحنة والناقل والتتبع، أو بيانات الاستلام أو الفاتورة. يلزم بريد مسجّل وإشعارات بريد مفعلة حتى مع دخول واتساب. إنشاء الإشعار لا يثبت وصوله.', en: 'Customer email shows available shipment stage, carrier and tracking, receipt details or invoice summary before the portal link. A saved email and enabled email notifications are required even for WhatsApp sign-in. Queuing is not proof of delivery.' },
+  { roles: ANY, href: '/staff/orders', ar: 'عند إرسال طلب الشحن للتسعير بوليصة الشحن والشهادة اختياريتان. يظهر حقل شهادة واحد حسب الوجهة: سابر للسعودية، ACD للسودان، وشهادة المنشأ لبقية الدول. تختلف مستندات إنشاء الشحنة الفعلية لاحقًا.', en: 'Shipping request for pricing: bill of lading and one destination certificate are optional. Saudi Arabia shows SABER, Sudan shows ACD, other destinations show certificate of origin. Physical shipment requirements apply separately.' },
+  { roles: ANY, href: '/staff/shipments/new', ar: 'مستندات الشحن البحري المشترك LCL من العميل قائمة التعبئة فقط. لباقي الشحنات الدولية فاتورة الشراء والتجارية وشهادة المنشأ وقائمة التعبئة. عند تقديم الطلب اختر تعبئة قالب Excel المعتمد ورفعه، أو التواصل مع المورد لجلب البيانات مع اسم المورد ورقم جواله وملاحظات اختيارية. تلزم القائمة قبل إنشاء الشحنة.', en: 'Sea LCL requires only the packing list from the customer. Other international shipments need purchase and commercial invoices, origin certificate and packing list. Choose the completed Excel template or supplier contact (name and mobile required, notes optional). The list must be ready before shipment creation.' },
   // ---- customers
-  { roles: SALES, href: '/staff/customers/new', ar: 'إضافة عميل جديد: اكتب الاسم ورقم الجوال ثم «إضافة العميل».', en: 'Add a customer: enter the name and mobile number, then "Add customer".' },
+  { roles: SALES, href: '/staff/customers/new', ar: 'إضافة عميل جديد: أدخل الاسم والدولة والجوال وحدّد الموظف المسؤول إن ظهر الحقل ثم «إضافة العميل».', en: 'Add a customer: enter name, country and mobile, select the owner if shown, then "Add customer".' },
   { roles: SALES, href: '/staff/customers', ar: 'عرض العملاء والبحث عنهم: ابحث بالاسم أو الجوال أو رقم الحساب، واضغط على العميل لفتح ملفه. داخل الملف: تغيير المرحلة والجدية وموعد المتابعة، كتابة ملاحظة، تقييم الجدية بالذكاء الاصطناعي، وطلباته وفواتيره وتذاكره.', en: 'See and search customers: by name, mobile or account number; click one to open the file. In the file: change the stage, seriousness and follow-up date, write a note, run the AI seriousness score, and see orders, invoices and tickets.' },
   { roles: SALES, href: '/staff/customers', ar: 'إيقاف عميل أو إعادة تفعيله: افتح ملف العميل ثم «إيقاف العميل». لا يوجد حذف للعملاء.', en: 'Block or re-activate a customer: open the customer file and use the block button. Customers cannot be deleted.' },
   { roles: SALES, href: '/staff/customers?view=due', ar: 'العملاء الذين حان موعد متابعتهم.', en: 'Customers whose follow-up is due.' },
@@ -27,7 +59,7 @@ export const GUIDE: Entry[] = [
   { roles: ANY, href: '/staff/orders', ar: 'عرض الطلبات والبحث عنها وتصفيتها حسب الحالة. اضغط على الطلب لفتحه.', en: 'See, search and filter orders by status. Click an order to open it.' },
   { roles: SALES, href: '/staff/orders/new', ar: 'طلب جديد نيابةً عن العميل: اختر العميل (أو «إضافة عميل جديد») ثم نوع الطلب وأكمل البيانات.', en: 'New order for a customer: choose the customer (or "Add a new customer"), then the order type, and fill in the details.' },
   { roles: SALES, href: '/staff/orders?queue=awaiting_pricing', ar: 'إرسال عرض سعر: افتح الطلب، أضف البنود والأسعار والعملة وتاريخ الصلاحية، ثم «إرسال العرض للعميل». الخصم ينتظر موافقة الإدارة أولاً.', en: 'Send a quote: open the order, add the lines, prices, currency and validity date, then "Send quote to customer". A discount waits for management\'s approval first.' },
-  { roles: SALES, href: '/staff/orders?queue=quote_ready', ar: 'تسجيل رد العميل على العرض: افتح الطلب ثم من بطاقة «الرد نيابةً عن العميل» اختر «وافق العميل» أو «رفض العميل». الموافقة تُصدر الفاتورة تلقائياً.', en: 'Record the customer\'s answer to a quote: open the order, then in "Answer for the customer" choose accepted or rejected. Accepting issues the invoice automatically.' },
+  { roles: SALES, href: '/staff/orders?queue=quote_ready', ar: 'تسجيل رد العميل على العرض: افتح الطلب ثم من بطاقة «الرد نيابةً عن العميل» اختر «وافق العميل» أو «رفض العميل». الموافقة تنشئ فاتورة بانتظار اعتماد المحاسب أو الإدارة.', en: 'Record the customer\'s answer to a quote: open the order, then in "Answer for the customer" choose accepted or rejected. Acceptance creates an invoice pending finance or management approval.' },
   { roles: SALES, href: '/staff/orders', ar: 'تحويل طلب للعمليات: افتح الطلب ثم بطاقة «تحويل للعمليات»، اختر القسم والموظف ثم «تحويل».', en: 'Hand an order to operations: open the order, card "Hand over to operations", choose the department and employee, then "Hand over".' },
   { roles: SALES, href: '/staff/orders', ar: 'طلب بيع آجل: افتح الطلب ثم اكتب مدة السداد والسبب واضغط «طلب بيع آجل». توافق عليه الإدارة.', en: 'Ask for a credit sale: open the order, enter the payment days and the reason, then request it. Management approves it.' },
   { roles: DESK, href: '/staff/orders', ar: 'تغيير حالة الطلب أو إلغاؤه أو طلب معلومات من العميل: افتح الطلب ثم بطاقة «تحديث الحالة». الطلبات لا تُحذف، بل تُلغى.', en: 'Change an order\'s status, cancel it or ask the customer for information: open the order and use the status card. Orders are cancelled, never deleted.' },
@@ -61,7 +93,8 @@ export const GUIDE: Entry[] = [
   { roles: ADMIN, href: '/staff/tasks/team', ar: 'حِمل الفريق: مهام كل موظف المفتوحة والمتأخرة.', en: 'Team workload: each employee\'s open and late tasks.' },
   // ---- invoices and money
   { roles: ['finance'], href: '/staff/invoices/new', ar: 'إنشاء فاتورة: اكتب رقم الطلب وأضف البنود. فاتورة المحاسب أو الإدارة معتمدة مباشرة، ثم «إرسال للعميل» من صفحتها.', en: 'Create an invoice: enter the order number and the lines. The accountant\'s and management\'s are approved at once; then "Send to customer" on its page.' },
-  { roles: FIN, href: '/staff/invoices', ar: 'عرض الفواتير وتصفيتها. إلغاء فاتورة: افتحها ثم «إلغاء الفاتورة» (الفواتير تُلغى ولا تُحذف).', en: 'See and filter invoices. Cancel one: open it, then the void button (invoices are voided, never deleted).' },
+  { roles: FIN, href: '/staff/invoices', ar: 'عرض وتصفية الفواتير. قبل الإرسال للإدارة والمحاسبة «حذف الفاتورة» ثم «تأكيد الحذف» حتى بعد الاعتماد. بعد الإرسال يمكن «إلغاء الفاتورة» مع السبب فقط إذا كانت غير مسددة ولا توجد أي دفعة أو دفعات قيد المراجعة.', en: 'Filter invoices. Finance and admin may delete an unsent invoice even after approval via Delete invoice and Confirm delete. Once issued, void with a reason only if unpaid with no payments or pending reviews.' },
+  { roles: ['support','ops'], href: '/staff/invoices', ar: 'لحذف فاتورة أنشأتها بنفسك قبل الاعتماد والإرسال، افتحها ثم «حذف الفاتورة» ثم «تأكيد الحذف». بعد الاعتماد يتوقف هذا الخيار للموظف.', en: 'Only your own unapproved, unsent drafts can be deleted. Open one and use Delete invoice then Confirm delete.' },
   { roles: ['finance'], href: '/staff/invoices?status=draft', ar: 'الموافقة على فاتورة: افتحها وراجعها ثم «اعتماد الفاتورة». كل فاتورة ينشئها موظف أو تأتي من عرض مقبول تحتاج موافقة المحاسب أو الإدارة قبل إرسالها.', en: 'Approve an invoice: open it, check it, then "Approve invoice". Every invoice made by an employee or from an accepted quote needs the accountant or management before it is sent.' },
   { roles: ['ops', 'support'], href: '/staff/invoices/new', ar: 'إنشاء فاتورة لعميل: اكتب رقم الطلب وأضف البنود ثم «إرسال للمحاسب للموافقة».', en: 'Create a customer invoice: enter the order number and the lines, then "Send to the accountant".' },
   { roles: ['ops', 'support', 'finance'], href: '/staff/invoices?status=approved', ar: 'إرسال فاتورة معتمدة للعميل ليدفعها: افتحها ثم «إرسال للعميل».', en: 'Send an approved invoice to the customer to pay: open it, then "Send to customer".' },
@@ -106,11 +139,16 @@ export const GUIDE: Entry[] = [
   { roles: ADMIN, href: '/staff/audit', ar: 'سجل النشاط: من فعل ماذا ومتى.', en: 'Activity log: who did what and when.' },
   { roles: ADMIN, href: '/staff/articles', ar: 'معلومات الشركة للمساعد: إضافة مقال أو تعديله أو حذفه.', en: 'Company information for the assistant: add, edit or delete an article.' },
   { roles: ANY, href: '/staff/settings', ar: 'حسابي: تغيير اسم المستخدم وكلمة المرور.', en: 'My account: change the username and password.' },
+  { roles: ANY, href: '/staff/settings/mcp', ar: 'الإعدادات ← تبويب ربط MCP. انسخ البرومبت إلى Claude أو ChatGPT ثم اختر القراءة أو التنفيذ حسب صلاحياتك. أعد الربط لتفعيل التنفيذ في اتصال قديم.', en: 'Settings → Connect MCP. Copy the prompt to Claude or ChatGPT and authorize read or action access. Reconnect to upgrade an old grant.' },
   { roles: ANY, href: '/staff/notifications', ar: 'إشعاراتي.', en: 'My notifications.' },
 ];
 
 /** The guide of a role, one line per action, for the system prompt. Management also does the accountant's bookkeeping. */
 export function guideFor(role: string, locale: 'ar' | 'en'): string {
-  return GUIDE.filter((e) => (e.roles as string[]).includes(role) || (role === 'admin' && e.roles.includes('finance')))
-    .map((e) => `- ${e[locale]} → ${e.href}`).join('\n');
+  const manual = new Set(GUIDE.map(e => e.href.split('?')[0]));
+  const automatic = pages.filter(p=>!p.route.includes('[') && !manual.has(p.route) && p.access.includes(role))
+    .map(p=>'- '+p[locale].slice(0,6).join(' | ')+' → '+p.route);
+  const curated = GUIDE.filter((e) => e[locale] && hasPage(e.href,role) && ((e.roles as string[]).includes(role) || (role === 'admin' && e.roles.includes('finance'))))
+    .map((e) => `- ${e[locale]} → ${e.href}`);
+  return [...curated, ...automatic].join('\n');
 }

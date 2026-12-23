@@ -1,9 +1,10 @@
 'use server';
+import { assignmentStaff } from '@/modules/staff/assignment';
 
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb, schema } from '@/db';
 import { canOpenCustomer } from '@/modules/crm/access';
@@ -26,7 +27,7 @@ import { asLocale } from '@/lib/i18n';
 
 export type TaskState = { ok?: string; error?: string } | null;
 type Tx = Parameters<Parameters<Awaited<ReturnType<typeof getDb>>['transaction']>[0]>[0];
-const { taskActivity, taskChecklistItems, taskComments, taskAttachments, taskLabels, taskProjects, taskProjectMembers, staffTasks, staffUsers } = schema;
+const { taskActivity, taskChecklistItems, taskComments, taskAttachments, taskLabels, taskProjects, taskProjectMembers, staffTasks } = schema;
 
 const loc = (fd: FormData) => asLocale(fd.get('locale'));
 const uuid = z.string().uuid();
@@ -104,7 +105,7 @@ export async function taskSaveAction(_: TaskState, fd: FormData): Promise<TaskSt
   } else {
     const picked = [...new Set(fd.getAll('assignees').map(String))].filter(Boolean);
     if (picked.some((id) => !uuid.safeParse(id).success || !ok(id))) return { error: d.errors.assignee };
-    assignees = picked.length ? picked : [me.id];
+    assignees = picked.length ? picked : ok(me.id) ? [me.id] : [];
   }
   if (!assignees.length || assignees.length > 300) return { error: d.errors.assignee };
 
@@ -147,7 +148,7 @@ export async function taskSaveAction(_: TaskState, fd: FormData): Promise<TaskSt
         if (v.priority !== cur.priority) act('priority', { from: cur.priority, to: v.priority });
         if (v.title !== cur.title || v.note !== cur.note || v.repeat !== cur.repeat || v.projectId !== cur.projectId || orderId !== cur.orderId || shipmentId !== cur.shipmentId || labels.slice().sort().join() !== cur.labelIds.split(',').filter(Boolean).sort().join()) act('edited');
         await log(tx, acts);
-        if (to !== cur.assigneeId && to !== me.id) await pushStaff(tx, [{ staffId: to, type: 'task.assigned', taskId: cur.id, payload: { by: me.name } }]);
+        if (to !== cur.assigneeId) await pushStaff(tx, [{ staffId: to, type: 'task.assigned', taskId: cur.id, payload: { by: me.name } }]);
         await audit(tx, { actorType: 'staff', actorId: me.id, action: 'task.update', entity: 'staff_task', entityId: cur.id, diff: { ...set, assigneeId: to, from: { assigneeId: cur.assigneeId, dueOn: cur.dueOn, priority: cur.priority } } });
       } else {
         const batchId = assignees.length > 1 ? randomUUID() : null;
@@ -155,7 +156,7 @@ export async function taskSaveAction(_: TaskState, fd: FormData): Promise<TaskSt
         firstId = made[0].id;
         if (labels.length) await tasksRepo.setLabels(tx, made.map((m) => m.id), labels);
         await log(tx, made.map((m) => ({ taskId: m.id, actorId: me.id, kind: 'created' })));
-        await pushStaff(tx, made.filter((m) => m.assigneeId !== me.id).map((m): StaffNote => ({ staffId: m.assigneeId, type: 'task.assigned', taskId: m.id, payload: { by: me.name } })));
+        await pushStaff(tx, made.map((m): StaffNote => ({ staffId: m.assigneeId, type: 'task.assigned', taskId: m.id, payload: { by: me.name } })));
         await audit(tx, { actorType: 'staff', actorId: me.id, action: 'task.create', entity: 'staff_task', entityId: firstId, diff: { ...set, customerId, batchId, assignees } });
       }
     });
@@ -197,7 +198,7 @@ async function openNext(tx: Tx, t: NonNullable<Awaited<ReturnType<typeof tasksRe
   await tx.execute(sql`insert into task_checklist_items (task_id, title, position) select ${n.id}::uuid, title, position from task_checklist_items where task_id = ${t.id}::uuid`);
   await tx.update(staffTasks).set({ nextTaskId: n.id }).where(eq(staffTasks.id, t.id));
   await log(tx, [{ taskId: t.id, actorId: null, kind: 'repeat', detail: { dueOn } }, { taskId: n.id, actorId: null, kind: 'repeatFrom' }]);
-  if (t.assigneeId !== by.id) await pushStaff(tx, [{ staffId: t.assigneeId, type: 'task.assigned', taskId: n.id, payload: { by: by.name } }]);
+  await pushStaff(tx, [{ staffId: t.assigneeId, type: 'task.assigned', taskId: n.id, payload: { by: by.name } }]);
   return n.id;
 }
 
@@ -463,11 +464,11 @@ export async function projectSaveAction(_: TaskState, fd: FormData): Promise<Tas
   if (v.startOn && v.endOn && v.startOn > v.endOn) return { error: d.errors.dates };
   const picked = [...new Set([v.ownerId, ...fd.getAll('members').map(String)])].filter((x) => uuid.safeParse(x).success);
   const db = await getDb();
-  // members must be real console staff; someone already in the project stays even if their account was disabled since
-  const staff = await db.select({ id: staffUsers.id, status: staffUsers.status, role: staffUsers.role }).from(staffUsers).where(inArray(staffUsers.id, picked));
+  const roster = new Set((await assignmentStaff()).map((s) => s.id));
+  if (picked.some((id) => !roster.has(id))) return { error: d.errors.assignee };
+  // Keep existing non-roster memberships when editing unrelated project details.
   const before = rawId ? new Set((await tasksRepo.members(rawId)).map((m) => m.id)) : new Set<string>();
-  const members = staff.filter((s) => s.role !== 'pricing' && (s.status === 'active' || before.has(s.id))).map((s) => s.id);
-  if (!members.includes(v.ownerId)) return { error: d.errors.assignee };
+  const members = [...picked, ...[...before].filter((id) => !roster.has(id))];
   let id = rawId;
   try {
     await db.transaction(async (tx) => {
@@ -493,6 +494,7 @@ export async function projectQuickAction(fd: FormData): Promise<{ id?: string; n
   const locale = loc(fd);
   const me = await requireStaff(locale);
   const d = tasksDict(locale);
+  if (!(await assignmentStaff()).some((s) => s.id === me.id)) return { error: d.errors.assignee };
   const name = projectSchema.shape.name.safeParse(str(fd, 'name'));
   if (!name.success) return { error: d.errors.name };
   try {

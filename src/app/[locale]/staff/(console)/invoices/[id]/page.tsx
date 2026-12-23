@@ -42,7 +42,9 @@ export default async function StaffInvoicePage({ params, searchParams }: { param
         label={t.staff.detail}
         title={inv.invoiceNo}
         sub={<span className="flex flex-wrap items-center gap-2">{invoiceBadge(status, t)}<Badge>{t.kind[inv.kind] ?? inv.kind}</Badge>{isOverdue(inv) && <Badge tone="accent">{t.overdue}</Badge>}</span>}
-        action={<ButtonLink href={`/${locale}/invoices/${inv.id}/print`} target="_blank" variant="white" size="sm" icon="download">{t.staff.openCustomerView}</ButtonLink>}
+        action={<ButtonLink href={`/${locale}/invoices/${inv.id}/print?download=1`} target="_blank" variant="primary" size="sm" icon="download">
+            {locale === 'ar' ? 'تحميل PDF' : locale === 'zh' ? '下载 PDF' : 'Download PDF'}
+          </ButtonLink>}
       />
       {made && <div className="mb-6"><Alert tone="success">{draft ? t.staff.madeTeam : t.staff.madeApprover}</Alert></div>}
       {unsent && <div className="mb-6"><Alert tone="info">{draft ? t.fin.draftNote : t.fin.approvedNote}</Alert></div>}

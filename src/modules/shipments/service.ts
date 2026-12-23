@@ -78,7 +78,7 @@ export async function insertShipment(tx: Tx, staffId: string | null, o: { id: st
     const ref = await provider.register({ ...sh });
     if (ref) await tx.update(s.shipments).set({ providerRef: ref }).where(eq(s.shipments.id, sh.id));
     if (o.status === 'accepted') await moveOrder(tx, { orderId, from: 'accepted', to: 'processing', actor, actorId: staffId });
-    await notify(tx, o.customerId, 'shipment.stage', { orderId, orderNo: o.orderNo, shipmentId: sh.id, trackingNo, stage: v.stage, location: v.location }, { by: staffId });
+    await notify(tx, o.customerId, 'shipment.stage', { orderId, orderNo: o.orderNo, shipmentId: sh.id, trackingNo, stage: v.stage, location: v.location, carrier: sh.carrier, containerNo: sh.containerNo, weightKg: sh.weightKg, cbm: sh.cbm, eta: sh.eta }, { by: staffId });
     await audit(tx, { actorType: actor, actorId: staffId, action: 'shipment.create', entity: 'shipment', entityId: String(sh.id), diff: { orderId, trackingNo, ...v, ...extra } });
     if (v.stage === 'warehouse') await syncArrival(tx, orderId, staffId);
     return { id: sh.id, trackingNo };
@@ -132,7 +132,7 @@ export async function addEventTx(tx: Tx, shipmentId: number, e: NewEvent, by: { 
   if (stage !== sh.shipment.stage) await tx.update(s.shipments).set({ stage }).where(eq(s.shipments.id, shipmentId));
   const o = sh.order;
   const changed = latest?.id === added.id && (stage !== sh.shipment.stage || (e.statusId ?? null) !== (before?.statusId ?? null));
-  if (changed) await notify(tx, o.customerId, 'shipment.stage', { orderId: o.id, orderNo: o.orderNo, shipmentId, trackingNo: sh.shipment.trackingNo, stage: e.stage, ...(e.statusId ? { statusId: e.statusId } : {}), location: e.location, note: e.note }, { by: by.actorId });
+  if (changed) await notify(tx, o.customerId, 'shipment.stage', { orderId: o.id, orderNo: o.orderNo, shipmentId, trackingNo: sh.shipment.trackingNo, stage: e.stage, ...(e.statusId ? { statusId: e.statusId } : {}), location: e.location, note: e.note, carrier: sh.shipment.carrier, containerNo: sh.shipment.containerNo, weightKg: sh.shipment.weightKg, cbm: sh.shipment.cbm, eta: sh.shipment.eta }, { by: by.actorId });
   if (changed && stage === 'warehouse') await syncArrival(tx, o.id, by.actorId ?? null); // its goods need a receipt: waybill and photos
   if (by.actor === 'staff')
     await audit(tx, { actorType: 'staff', actorId: by.actorId, action: 'shipment.event', entity: 'shipment', entityId: String(shipmentId), diff: { ...e, occurredAt: e.occurredAt.toISOString(), from: sh.shipment.stage, to: stage } });

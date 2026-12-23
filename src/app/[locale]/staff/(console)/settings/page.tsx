@@ -44,7 +44,7 @@ export default async function StaffSettingsPage({ params }: { params: Promise<{ 
                 <li key={s.id} className="flex items-start gap-3 border-b border-line py-3 first:pt-0 last:border-0">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xs bg-bg text-primary"><Icon name={isPhone(s.userAgent) ? 'phone' : 'globe'} size={18} /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 text-sm text-ink">{deviceLabel(s.userAgent) ?? a.unknownDevice}{here && <Badge tone="primary">{a.thisDevice}</Badge>}</p>
+                    <p className="flex flex-wrap items-center gap-2 text-sm text-ink">{s.tokenHash.startsWith('mcp:') ? s.userAgent : deviceLabel(s.userAgent) ?? a.unknownDevice}{here && <Badge tone="primary">{a.thisDevice}</Badge>}</p>
                     <p className="mt-1 text-xs text-muted">{a.lastSeen}: {fmtDate(s.lastSeenAt, locale, true)}{s.ip && <> · <bdi dir="ltr">{s.ip}</bdi></>}</p>
                   </div>
                   {!here && (

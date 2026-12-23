@@ -6,7 +6,7 @@ import { dict } from './i18n';
 import { waybillDict } from './waybill-i18n';
 import { opsDict } from './ops-i18n';
 import { PHOTO_KINDS } from './schema';
-import { cbmFull, type Photo, type ReceiptRow } from './repo';
+import { cbmState, type Photo, type ReceiptRow } from './repo';
 
 export const RECEIPT_TONE: Record<string, BadgeTone> = { in_stock: 'primary', reserved: 'warning', shipped: 'success' };
 const CONDITION_TONE: Record<string, BadgeTone> = { ok: 'muted', damaged: 'accent', short: 'accent' };
@@ -18,14 +18,14 @@ export function ReceiptStatus({ status, locale }: { status: string; locale: stri
 }
 
 /** Staff only: match with the order, permits, and the order's volume received against its packing list. Nothing for what is not set. */
-export function CheckBadges({ r, expected, received, locale }: { r: Pick<ReceiptRow, 'goodsMatch' | 'permits'>; expected: number | null; received: number; locale: string }) {
+export function CheckBadges({ r, expected, received, locale }: { r: Pick<ReceiptRow, 'goodsMatch' | 'permits'>; expected: number | null; received: number | null; locale: string }) {
   const c = dict(locale).check;
-  const full = expected != null && cbmFull(received, expected);
+  const state = expected != null && received != null ? cbmState(received, expected) : null;
   return (
     <>
       {r.goodsMatch && <Badge tone={r.goodsMatch === 'match' ? 'success' : 'accent'}>{c.match[r.goodsMatch] ?? r.goodsMatch}</Badge>}
       {r.permits === 'needed' && <Badge tone="warning">{c.permits.needed}</Badge>}
-      {expected != null && <Badge tone={full ? 'success' : 'warning'}>{full ? c.cbm.full : c.cbm.partial} · {fill(c.cbmOf, { n: n3(received), t: n3(expected) })}</Badge>}
+      {state && <Badge tone={state === 'full' ? 'success' : 'warning'}>{c.cbm[state]} · {fill(c.cbmOf, { n: n3(received), t: n3(expected) })}</Badge>}
     </>
   );
 }

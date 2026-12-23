@@ -44,6 +44,7 @@ const ROUTES: Record<string, Route> = {
   'order.status': { owner: true },
   'order.needs_action': { owner: true },
   'warehouse.received': { owner: true },
+  'warehouse.mismatch': { owner: true },
   'warehouse.waybill': { owner: true },
   'shipment.stage': { owner: true },
   'purchase.stage': { owner: true },

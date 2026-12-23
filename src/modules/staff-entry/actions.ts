@@ -178,7 +178,7 @@ type OrderFor = { id: string; staff: { id: string; note: string } };
  * drafts), then the portal's own service, told who entered the order. The prohibited-goods tick is the customer's statement:
  * it never blocks a staff entry and is stored as the employee recorded it.
  */
-async function enter(fd: FormData, run: (customer: OrderFor, raw: Record<string, unknown>, t: Record<string, string>) => Promise<{ issues: z.core.$ZodIssue[] } | { r: Created; manualPacking?: boolean }>): Promise<FormState> {
+async function enter(fd: FormData, run: (customer: OrderFor, raw: Record<string, unknown>, t: Record<string, string>) => Promise<{ issues: z.core.$ZodIssue[] } | { r: Created }>): Promise<FormState> {
   const locale = localeOf(fd);
   const me = await requireStaff(locale);
   const d = entryDict(locale);
@@ -189,7 +189,7 @@ async function enter(fd: FormData, run: (customer: OrderFor, raw: Record<string,
   if ('issues' in out) return failed(out.issues, t);
   if (!out.r.ok) return serviceError(out.r, t);
   for (const p of [`/${locale}/staff/orders`, `/${locale}/staff/customers/${c.id}`, `/${locale}/staff`, `/${locale}/orders`, `/${locale}/dashboard`]) revalidatePath(p);
-  redirect(`/${locale}/staff/orders/${out.r.value.id}${out.manualPacking ? '/packing' : ''}`);
+  redirect(`/${locale}/staff/orders/${out.r.value.id}`);
 }
 function serviceError(r: Extract<Result<unknown>, { ok: false }>, t: Record<string, string>): FormState {
   const msg = t[r.code] ?? t.invalid;
@@ -201,7 +201,7 @@ export async function staffShippingAction(_: FormState, fd: FormData): Promise<F
   return enter(fd, async (customer, raw) => {
     const p = shippingSchema.safeParse({ ...raw, containers: jsonField(fd, 'containers') });
     if (!p.success) return { issues: p.error.issues };
-    return { r: await createShippingOrder(customer, { ...p.data, prohibitedAck: acked(fd) }, docGroups(fd)), manualPacking: p.data.packingMethod === 'manual' };
+    return { r: await createShippingOrder(customer, { ...p.data, prohibitedAck: acked(fd) }, docGroups(fd)) };
   });
 }
 

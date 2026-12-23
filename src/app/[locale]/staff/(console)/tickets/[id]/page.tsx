@@ -1,3 +1,4 @@
+import { assignmentStaff } from '@/modules/staff/assignment';
 import { notFound } from 'next/navigation';
 import { ActionForm } from '@/ui/toast';
 import { fmtDate } from '@/lib/format';
@@ -9,7 +10,7 @@ import { dict } from '@/modules/support/i18n';
 import { supportRepo, ticketOwnerScope } from '@/modules/support/repo';
 import { TICKET_STATUSES } from '@/modules/support/schema';
 import { staffAssignAction, staffSetAssigneeAction, staffStatusAction } from '@/modules/support/staff-actions';
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { getDb, schema as dbs } from '@/db';
 import { Button, Card, InfoGrid, PageHead, Select, TextLink } from '@/ui';
 import { agentStaff } from '@/modules/agent/staff';
@@ -19,18 +20,17 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function StaffTicketPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
-  const st = await requireStaff(locale, ['support', 'ops']);
+  const st = await requireStaff(locale, ['support', 'ops', 'finance']);
   const t = dict(locale);
   const s = t.staff;
   if (!UUID.test(id)) notFound();
   const r = await supportRepo.staffDetail(id, ticketOwnerScope(st)); // sales staff: only tickets of their own customers
-  if (!r) notFound();
+  const readOnly = st.role === 'finance';
+  if (!r || (readOnly && r.ticket.assignedTo !== st.id)) notFound();
   const messages = await supportRepo.messages(id);
   const tk = r.ticket;
   const mine = tk.assignedTo === st.id;
-  // management can hand the ticket to anyone who answers customers (not the accountant)
-  const team = st.role === 'admin' ? await (await getDb()).select({ id: dbs.staffUsers.id, name: dbs.staffUsers.name }).from(dbs.staffUsers)
-    .where(and(eq(dbs.staffUsers.status, 'active'), inArray(dbs.staffUsers.role, ['admin', 'ops', 'support']))).orderBy(asc(dbs.staffUsers.name)) : [];
+  const team = st.role === 'admin' ? await assignmentStaff() : [];
   // a ticket the customer assistant handed over: the employee sees the whole conversation as a plain chat
   const [link] = await (await getDb()).select({ id: dbs.agentChats.id }).from(dbs.agentChats).where(eq(dbs.agentChats.ticketId, tk.id)).limit(1);
   const ai = link ? await agentStaff.chat(link.id) : null;
@@ -51,13 +51,11 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
         action={<TicketStatus t={t} status={tk.status} />} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          {chatItems ? (
+          {chatItems && !readOnly ? (
             <StaffChat items={chatItems} ticketId={tk.id} customerId={r.customer.id} locale={locale} customerName={r.customer.fullName} closed={tk.status === 'closed'} />
           ) : (<>
           <Card><TicketThread messages={messages} t={t} locale={locale} viewer="staff" customerName={r.customer.fullName} /></Card>
-          <Card>
-            <StaffReplyForm key={messages.length} t={t} locale={locale} ticketId={tk.id} customerId={r.customer.id} />
-          </Card>
+          {!readOnly && <Card><StaffReplyForm key={messages.length} t={t} locale={locale} ticketId={tk.id} customerId={r.customer.id} /></Card>}
           </>)}
         </div>
         <aside className="flex flex-col gap-4">
@@ -76,7 +74,7 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
               { label: t.orderLabel, value: tk.orderId && r.orderNo ? <TextLink href={`/${locale}/staff/orders/${tk.orderId}`}><bdi dir="ltr">{r.orderNo}</bdi></TextLink> : '—' },
               { label: s.assigned, value: mine ? <span className="text-primary">{s.assignedToYou}</span> : (r.assigneeName ?? s.nobody) },
             ]} />
-            <div className="mt-5 flex flex-col gap-4">
+            {!readOnly && <div className="mt-5 flex flex-col gap-4">
               {!mine && (
                 <ActionForm action={staffAssignAction}>{hidden}<Button variant="primary" size="sm" icon="user">{s.assignMe}</Button></ActionForm>
               )}
@@ -103,7 +101,7 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ lo
                   <Button variant="outline" size="sm" icon="check">{s.apply}</Button>
                 </div>
               </ActionForm>
-            </div>
+            </div>}
           </Card>
         </aside>
       </div>

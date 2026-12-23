@@ -1,4 +1,5 @@
 'use client';
+import { screenControls } from './screen';
 // Staff AI assistant: a button in the header (AssistantButton) + a full-height chat panel at the far side of the page
 // (left in Arabic, right in English, so it never covers the sidebar; full screen on phones).
 // AssistantPage is the same assistant on its own page (/staff/assistant): it only marks the place, and AssistantWidget, which
@@ -384,7 +385,7 @@ export function AssistantWidget({ locale, suggestions }: { locale: string; sugge
       const res = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...(chatId ? { chatId } : {}), message: text, locale: lang, steps: true, ...(mode ? { mode } : {}), page: window.location.pathname.replace(/^\/(ar|en)(?=\/)/, '') }),
+        body: JSON.stringify({ ...(chatId ? { chatId } : {}), message: text, locale: lang, steps: true, controls: screenControls(), ...(mode ? { mode } : {}), page: window.location.pathname.replace(/^\/(ar|en)(?=\/)/, '') }),
         signal: ac.signal,
       });
       if (!res.ok || !res.body || !(res.headers.get('content-type') ?? '').startsWith('text/plain')) throw await errorCode(res);

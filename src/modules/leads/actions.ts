@@ -1,13 +1,16 @@
 'use server';
+import { assignmentStaff } from '@/modules/staff/assignment';
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { getDb } from '@/db';
+import { getDb, schema } from '@/db';
+import { and, eq, isNull } from 'drizzle-orm';
+import { checkPhone, emailDomainExists } from '@/lib/contact-check';
+import { canOpenCustomer } from '@/modules/crm/access';
 import { fill, getDict, asLocale } from '@/lib/i18n';
 import { isCountry } from '@/lib/world';
 import { SOURCES } from '@/modules/crm/i18n';
-import { crmRepo } from '@/modules/crm/repo';
 import { audit, notify, notifyStaff } from '@/modules/notify';
 import { dict as ordersDict } from '@/modules/orders/i18n';
 import { docGroups } from '@/modules/orders/docs';
@@ -28,7 +31,7 @@ import { leadsDict } from './i18n';
 import { leadsRepo } from './repo';
 import { createLeadCustomer } from './service';
 
-export type LeadState = { error?: string; fields?: Record<string, string>; existing?: string } | null;
+export type LeadState = { ok?: string; error?: string; fields?: Record<string, string>; existing?: string } | null;
 export type StaffOrderState = { error?: string; fields?: Record<string, string> } | null;
 
 const localeOf = (fd: FormData) => asLocale(fd.get('locale'));
@@ -53,6 +56,59 @@ const leadSchema = z.object({
   note: z.string().trim().max(2000).optional().transform((v) => v || undefined),
 });
 
+const profileSchema = leadSchema.pick({ fullName:true, country:true, phone:true, companyName:true, email:true })
+  .extend({ id:z.string().uuid(), original:z.string() });
+
+export async function editCustomerAction(_: LeadState, fd: FormData): Promise<LeadState> {
+  const locale = localeOf(fd);
+  const me = await requireStaff(locale, ['support', 'ops', 'finance']);
+  const t = leadsDict(locale).errors;
+  if (!fd.has("companyName") || !fd.has("email")) return { error:t.invalid };
+  const parsed = profileSchema.safeParse(Object.fromEntries(fd));
+  if (!parsed.success) return failed(parsed.error.issues, t);
+  const { id, original, fullName, country, companyName, email, phone: raw } = parsed.data;
+  const db = await getDb();
+  const { customers, passwordResets, otpCodes, sessions } = schema;
+  const [cur] = await db.select({ ownerId: customers.ownerId, email: customers.email, phone: customers.phone })
+    .from(customers).where(eq(customers.id, id));
+  if (!cur || !canOpenCustomer(me, cur.ownerId)) return { error: t.invalid };
+  const phone = raw === cur.phone ? raw : checkPhone(country, raw);
+  if (!phone) return { error: t.phone, fields: { phone:t.phone } };
+  if (email && email !== cur.email && !(await emailDomainExists(email))) return { error:t.emailDomain };
+  const changes = { fullName, companyName, country, phone, email };
+  try {
+    const error = await db.transaction(async tx => {
+      const [c] = await tx.select().from(customers).where(eq(customers.id, id)).for('update');
+      if (!c || !canOpenCustomer(me, c.ownerId)) return t.invalid;
+      if (original !== encodeURIComponent(JSON.stringify([c.fullName, c.companyName, c.country, c.phone, c.email])) ||
+          c.phone !== cur.phone || c.email !== cur.email)
+        return locale === 'ar' ? 'تم تعديل الملف. حدّث الصفحة قبل الحفظ.' : 'Profile changed. Refresh before saving.';
+      if (!email && c.otpChannel === 'email')
+        return locale === 'ar' ? 'البريد مطلوب لأن العميل يستقبل رمز الدخول عليه.' : 'Email is required for sign-in codes.';
+      const fields = (Object.keys(changes) as (keyof typeof changes)[]).filter(k => changes[k] !== c[k]);
+      if (!fields.length) return;
+      await tx.update(customers).set({ ...changes,
+        ...(phone !== c.phone ? { phoneVerifiedAt:null } : {}),
+        ...(email !== c.email ? { emailVerifiedAt:null } : {}),
+      }).where(eq(customers.id, id));
+      if (phone !== c.phone || email !== c.email) {
+        const now = new Date();
+        await tx.update(otpCodes).set({ consumedAt:now }).where(and(eq(otpCodes.customerId,id), isNull(otpCodes.consumedAt)));
+        await tx.update(passwordResets).set({ usedAt:now }).where(and(eq(passwordResets.kind,'customer'), eq(passwordResets.accountId,id), isNull(passwordResets.usedAt)));
+        await tx.update(sessions).set({ revokedAt:now }).where(and(eq(sessions.customerId,id), isNull(sessions.revokedAt)));
+      }
+      await audit(tx, { actorType:'staff', actorId:me.id, action:'customer.profile', entity:'customer', entityId:id, diff:{ fields } });
+    });
+    if (error) return { error };
+  } catch (err) {
+    const e = err as { code?:string; cause?:{ code?:string } };
+    return { error: e.code === '23505' || e.cause?.code === '23505' ? t.exists : t.generic };
+  }
+  revalidatePath('/' + locale + '/staff/customers/' + id);
+  revalidatePath('/' + locale + '/staff/customers');
+  return { ok: locale === 'ar' ? 'تم حفظ بيانات العميل' : 'Customer updated' };
+}
+
 /**
  * A sales employee adds a customer who never used the portal. The row is the same one a sign-up creates
  * (unverified contacts, WhatsApp codes), so the customer lands in it when they later sign in with this phone.
@@ -64,11 +120,8 @@ export async function createLeadAction(_: LeadState, fd: FormData): Promise<Lead
   const p = leadSchema.safeParse(Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string')));
   if (!p.success) return failed(p.error.issues, t);
   const v = p.data;
-  let ownerId = me.id;
-  if (me.role === 'admin' && v.ownerId && v.ownerId !== me.id) {
-    if (!(await crmRepo.owners()).some((o) => o.id === v.ownerId)) return { error: t.owner, fields: { ownerId: t.owner } };
-    ownerId = v.ownerId;
-  }
+  const ownerId = me.role === 'admin' && v.ownerId ? v.ownerId : me.id;
+  if (!(await assignmentStaff()).some((o) => o.id === ownerId)) return { error: t.owner, fields: { ownerId: t.owner } };
   const r = await createLeadCustomer(me.id, { fullName: v.fullName, country: v.country, phone: v.phone, companyName: v.companyName, email: v.email, source: v.source, note: v.note, ownerId });
   if (!r.ok) {
     if (r.code === 'phone') return { error: t.phone, fields: { phone: t.phone } };

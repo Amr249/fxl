@@ -4,7 +4,6 @@ import { Badge, Card, Stat } from '@/ui';
 import { incompleteGoodsCount } from './counts';
 import { opsDict } from './ops-i18n';
 import { opsRepo, type OrderMatch } from './ops-repo';
-import { cbmFull } from './repo';
 import { n3 } from './views';
 
 const num = (n: number) => n.toLocaleString('en-US');
@@ -40,7 +39,7 @@ export function GoodsMatch({ match, locale }: { match: OrderMatch; locale: strin
             <tr>
               <td className={cell}>CBM</td>
               <td className={`${cell} tabular-nums`} dir="ltr">{n3(match.expectedCbm)}</td>
-              <td className={`${cell} tabular-nums ${cbmFull(match.receivedCbm, match.expectedCbm) ? 'text-ink' : 'text-accent-text'}`} dir="ltr">{n3(match.receivedCbm)}</td>
+              <td className={`${cell} tabular-nums ${match.receivedCbm === match.expectedCbm ? 'text-ink' : 'text-accent-text'}`} dir="ltr">{n3(match.receivedCbm)}</td>
             </tr>
           )}
           {match.items.map((i) => (

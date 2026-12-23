@@ -5,8 +5,8 @@ import { getDb, schema } from '@/db';
 const { customers, otpCodes, sessions } = schema;
 
 export const authRepo = {
-  async findCustomerByIdentifier(id: { email?: string; phone?: string }) {
-    const db = await getDb();
+  async findCustomerByIdentifier(id: { email?: string; phone?: string }, training?: boolean) {
+    const db = await getDb(training);
     const conds = [id.email ? eq(customers.email, id.email) : undefined, id.phone ? eq(customers.phone, id.phone) : undefined].filter(Boolean);
     if (!conds.length) return null;
     const [c] = await db.select().from(customers).where(or(...conds)).limit(1);
@@ -32,8 +32,8 @@ export const authRepo = {
     const db = await getDb();
     await db.update(customers).set({ passwordHash, failedLogins: 0, lockedUntil: null }).where(eq(customers.id, id));
   },
-  async loginResult(id: string, v: { failedLogins: number; lockedUntil: Date | null }) {
-    const db = await getDb();
+  async loginResult(id: string, v: { failedLogins: number; lockedUntil: Date | null }, training?: boolean) {
+    const db = await getDb(training);
     await db.update(customers).set(v).where(eq(customers.id, id));
   },
   async customerById(id: string) {
@@ -81,8 +81,8 @@ export const authRepo = {
   },
 
   // ---- sessions
-  async insertSession(v: typeof sessions.$inferInsert) {
-    const db = await getDb();
+  async insertSession(v: typeof sessions.$inferInsert, training?: boolean) {
+    const db = await getDb(training);
     await db.insert(sessions).values(v);
   },
   async sessionWithCustomer(tokenHash: string) {

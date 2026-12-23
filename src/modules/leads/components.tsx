@@ -1,19 +1,68 @@
 'use client';
 
+import { profileLabels } from './profile-labels';
 import Link from '@/ui/link';
 import { useState, type FormEvent } from 'react';
 import { CountryPicker } from '@/modules/auth/country-picker';
-import { OrderDocs } from '@/modules/orders/order-docs';
+import { OrderDocs, PackingTemplate } from '@/modules/orders/order-docs';
 import { CONTAINER_TYPES } from '@/modules/orders/schema';
 import { CityOptions, placeName, type City, type Port } from '@/modules/orders/shipping-form';
 import { ChinaCitySelect } from '@/modules/orders/china-city';
 import { Alert, Button, Checkbox, Field, Input, Select, Textarea, cx, inputCls } from '@/ui';
 import { SubmitButton, useFormAction } from '@/ui/client';
-import { createLeadAction, createStaffOrderAction, type LeadState, type StaffOrderState } from './actions';
+import { editCustomerAction, createLeadAction, createStaffOrderAction, type LeadState, type StaffOrderState } from './actions';
 import type { Cond, FieldDef } from './fields';
 import type { LeadsDict } from './i18n';
 
 type Option = { value: string; label: string };
+
+type Profile = { id:string; fullName:string; companyName:string|null; country:string; phone:string; email:string|null };
+
+function ProfileFields({ d, locale, err, profile }: { d:LeadsDict; locale:string; err:(key:string)=>string|undefined; profile?:Profile }) {
+  return <>
+      <Field label={d.fullName} error={err('fullName')}><Input name="fullName" defaultValue={profile?.fullName ?? undefined} maxLength={120} autoComplete="off" aria-invalid={!!err('fullName')} /></Field>
+      <Field label={d.company} optional={d.optional}><Input name="companyName" defaultValue={profile?.companyName ?? undefined} maxLength={160} autoComplete="off" /></Field>
+      {/* not a <label>: the picker has its own button and search box */}
+      <div className="flex flex-col gap-2">
+        <span className="text-sm text-ink">{d.country}</span>
+        <CountryPicker name="country" defaultValue={profile?.country ?? undefined} locale={locale} className={inputCls} searchLabel={d.countrySearch} emptyLabel={d.countryNone} />
+        {err('country') && <span className="text-xs text-accent-text">{err('country')}</span>}
+      </div>
+      <Field label={d.phone} error={err('phone')}><Input name="phone" defaultValue={profile?.phone ?? undefined} type="tel" dir="ltr" className="text-start" maxLength={20} autoComplete="off" aria-invalid={!!err('phone')} /></Field>
+      <Field label={d.email} optional={d.optional} error={err('email')}><Input name="email" defaultValue={profile?.email ?? undefined} type="email" dir="ltr" className="text-start" maxLength={160} autoComplete="off" aria-invalid={!!err('email')} /></Field>
+  </>;
+}
+
+export function CustomerEditor({ profile, locale, d }: { profile:Profile; locale:string; d:LeadsDict }) {
+  const [open, setOpen] = useState(false);
+  const ar = locale === 'ar';
+  if (!open) return <Button type="button" size="sm" variant="outline" className="mt-4" onClick={() => setOpen(true)}>
+    {profileLabels[ar ? 'ar' : 'en'].edit}
+  </Button>;
+  return <ProfileForm {...{ profile, locale, d }} close={() => setOpen(false)} />;
+}
+
+function ProfileForm({ profile, locale, d, close }: { profile:Profile; locale:string; d:LeadsDict; close:()=>void }) {
+  const [state, onSubmit, pending] = useFormAction<LeadState>(async (prev, fd) => {
+    const result = await editCustomerAction(prev, fd);
+    if (result?.ok) close();
+    return result;
+  }, null);
+  const ar = locale === 'ar';
+  const original = encodeURIComponent(JSON.stringify([profile.fullName, profile.companyName, profile.country, profile.phone, profile.email]));
+  return <form onSubmit={onSubmit} className="mt-5 grid gap-4 border-t border-line pt-4" noValidate>
+    <input type="hidden" name="id" value={profile.id} />
+    <input type="hidden" name="locale" value={locale} />
+    <input type="hidden" name="original" value={original} />
+    <ProfileFields {...{ profile, d, locale }} err={key => state?.fields?.[key]} />
+    <p className="text-xs text-muted">{ar ? 'تغيير الجوال أو البريد يُنهي جلسات العميل ويلغي توثيق وسيلة التواصل التي تغيّرت.' : 'Changing phone or email signs the customer out and clears verification for the changed contact.'}</p>
+    {state?.error && <Alert>{state.error}</Alert>}
+    <div className="flex flex-wrap gap-2">
+      <SubmitButton pending={pending} variant="accent" icon="check">{profileLabels[ar ? 'ar' : 'en'].save}</SubmitButton>
+      <Button type="button" disabled={pending} variant="outline" onClick={close}>{ar ? 'إلغاء' : 'Cancel'}</Button>
+    </div>
+  </form>;
+}
 
 export function LeadForm({ d, locale, sources, owners, me }: { d: LeadsDict; locale: string; sources: Option[]; owners?: { id: string; name: string }[]; me: string }) {
   const [state, onSubmit, pending] = useFormAction<LeadState>(createLeadAction, null);
@@ -21,22 +70,13 @@ export function LeadForm({ d, locale, sources, owners, me }: { d: LeadsDict; loc
   return (
     <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
       <input type="hidden" name="locale" value={locale} />
-      <Field label={d.fullName} error={err('fullName')}><Input name="fullName" maxLength={120} autoComplete="off" aria-invalid={!!err('fullName')} /></Field>
-      <Field label={d.company} optional={d.optional}><Input name="companyName" maxLength={160} autoComplete="off" /></Field>
-      {/* not a <label>: the picker has its own button and search box */}
-      <div className="flex flex-col gap-2">
-        <span className="text-sm text-ink">{d.country}</span>
-        <CountryPicker name="country" locale={locale} className={inputCls} searchLabel={d.countrySearch} emptyLabel={d.countryNone} />
-        {err('country') && <span className="text-xs text-accent-text">{err('country')}</span>}
-      </div>
-      <Field label={d.phone} error={err('phone')}><Input name="phone" type="tel" dir="ltr" className="text-start" maxLength={20} autoComplete="off" aria-invalid={!!err('phone')} /></Field>
-      <Field label={d.email} optional={d.optional} error={err('email')}><Input name="email" type="email" dir="ltr" className="text-start" maxLength={160} autoComplete="off" aria-invalid={!!err('email')} /></Field>
+      <ProfileFields {...{ d, locale, err }} />
       <Field label={d.source}>
         <Select name="source" defaultValue="whatsapp">{sources.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</Select>
       </Field>
       {owners && (
         <Field label={d.owner} error={err('ownerId')} className="sm:col-span-2">
-          <Select name="ownerId" defaultValue={me}>{owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</Select>
+          <Select name="ownerId" required defaultValue={owners.some((o) => o.id === me) ? me : ""}><option disabled value="">—</option>{owners.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</Select>
         </Field>
       )}
       <Field label={d.note} optional={d.optional} className="sm:col-span-2"><Textarea name="note" maxLength={2000} /></Field>
@@ -179,7 +219,8 @@ export function StaffOrderForm({ d, locale, customerId, type, fields, cities, po
           );
         return <Field key={f.name} label={label} error={err(f.name)} className={wide}>{control(f)}</Field>;
       })}
-      {type === 'shipping' && <div className="sm:col-span-2"><OrderDocs locale={locale} customerId={customerId} required only skipPacking={!['files', 'template'].includes(eff.packingMethod)} errors={state?.fields} /></div>}
+      {type === 'shipping' && <div className="sm:col-span-2"><OrderDocs locale={locale} customerId={customerId} shipping country={eff.destCountry} required={!(eff.mode === 'sea' && eff.seaMethod === 'lcl')} skipPacking errors={state?.fields} /></div>}
+      {type === 'shipping' && eff.packingMethod === 'template' && <div className="sm:col-span-2"><PackingTemplate locale={locale} customerId={customerId} error={err("docPacking")} /></div>}
       <Checkbox name="ack" value="on" label={d.ack} className="sm:col-span-2" />
       {state?.error && <div className="sm:col-span-2"><Alert>{state.error}</Alert></div>}
       <div className="sm:col-span-2"><SubmitButton pending={pending} variant="accent" icon="send">{d.createOrder}</SubmitButton></div>

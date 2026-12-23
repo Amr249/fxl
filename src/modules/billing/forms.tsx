@@ -262,7 +262,3 @@ export function WaybillForm({ locale, invoiceId, auto, overrides }: { locale: st
     </form>
   );
 }
-
-export function PrintButton({ label }: { label: string }) {
-  return <Button type="button" variant="primary" size="sm" icon="download" onClick={() => window.print()}>{label}</Button>;
-}

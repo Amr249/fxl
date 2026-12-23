@@ -8,7 +8,7 @@ import { Alert, Badge, Field, Icon, Input, LocalSearch, Select, cx, inputCls } f
 import { SubmitButton, useFormAction } from '@/ui/client';
 import { toast } from '@/ui/toast';
 import { dict } from './i18n';
-import { receiptCheckAction, receiptConditionAction, receiptLinesAction, receiptOrderAction, receiptPhotosAction, shipBatchAction, statementAction, waybillAction, type OpsState, type WaybillState } from './ops-actions';
+import { volumeAction, receiptCheckAction, receiptConditionAction, receiptLinesAction, receiptOrderAction, receiptPhotosAction, shipBatchAction, statementAction, waybillAction, type OpsState, type WaybillState } from './ops-actions';
 import { opsDict } from './ops-i18n';
 import { GOODS_MATCH, PERMITS, RECEIPT_CONDITIONS, WAYBILL_MODES } from './schema';
 import { waybillDict } from './waybill-i18n';
@@ -200,8 +200,35 @@ export function CheckFields({ locale, match, note, permits }: { locale: string; 
           {PERMITS.map((k) => <option key={k} value={k}>{c.permits[k]}</option>)}
         </Select>
       </Field>
-      {m === 'mismatch' && <Field label={c.note} className="sm:col-span-2"><Input name="matchNote" defaultValue={note ?? ''} maxLength={1000} /></Field>}
+      {m === 'mismatch' && <>
+        <Field label={c.customerReason} className="sm:col-span-2">
+          <Input name="customerReason" maxLength={300} />
+          <span className="text-xs text-muted">{c.mismatchHint}</span>
+        </Field>
+        <Field label={c.note} className="sm:col-span-2"><Input name="matchNote" defaultValue={note ?? ''} maxLength={1000} /></Field>
+      </>}
     </div>
+  );
+}
+
+export function VolumeForm({ locale, receiptId, orderId, expected, received }: {
+  locale: string; receiptId: string; orderId: string; expected: number; received: number;
+}) {
+  const c = dict(locale).check;
+  const [state, onSubmit, pending] = useFormAction<OpsState>(volumeAction, null);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="receiptId" value={receiptId} />
+      <input type="hidden" name="orderId" value={orderId} />
+      <input type="hidden" name="expected" value={expected} />
+      <input type="hidden" name="received" value={received} />
+      {expected !== received && <p className="text-sm text-muted">{c.volumeHint}</p>}
+      <SubmitButton variant="primary" icon="check" pending={pending}>
+        {expected === received ? c.confirmMatch : c.confirmDifference}
+      </SubmitButton>
+      <Result state={state} />
+    </form>
   );
 }
 

@@ -83,10 +83,13 @@ export const shippingSchema = z
     need(!!v.delivery, 'delivery', 'delivery');
     if (v.delivery === 'port' || v.delivery === 'airport') need(!!v.portId, 'portId', 'port');
     need(!!v.packingMethod, 'packingMethod', 'packing');
-    if (v.packingMethod === 'contact') need(!!v.supplierName, 'supplierName', 'supplier');
+    if (v.packingMethod === 'contact') {
+      need(!!v.supplierName, 'supplierName', 'supplier');
+      need(/^\+?\d{6,20}$/.test((v.supplierPhone ?? '').replace(/[\s().-]/g, '')), 'supplierPhone', 'supplierPhone');
+    }
     // the documents that must be there when it is sent (required-docs.ts); without a method only the method itself is asked for
     const sent = { docPurchase: v.docPurchase, docInvoice: v.docInvoice, docOrigin: v.docOrigin, docPacking: v.docPacking };
-    for (const k of docsAtSend(v.packingMethod ?? 'manual', v.mode === 'sea' && v.seaMethod === 'lcl')) need(!!sent[DOC_FIELD[k]], DOC_FIELD[k], DOC_FIELD[k]);
+    for (const k of docsAtSend(v.packingMethod ?? 'contact', v.mode === 'sea' && v.seaMethod === 'lcl')) need(!!sent[DOC_FIELD[k]], DOC_FIELD[k], DOC_FIELD[k]);
   });
 export type ShippingInput = z.infer<typeof shippingSchema>;
 

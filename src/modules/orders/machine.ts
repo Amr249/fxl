@@ -9,8 +9,8 @@ const MOVES: Partial<Record<OrderStatus, Partial<Record<OrderStatus, Actor[]>>>>
   // staff send a draft, accept or reject a quote only on the customer's behalf (modules/quotes/service.ts, `by`), never from the generic move form
   draft: { awaiting_pricing: ['customer', 'staff'], cancelled: ['customer'] },
   awaiting_pricing: { under_review: ['staff'], needs_action: ['staff'], quote_ready: ['staff'], cancelled: ['customer', 'staff'] },
-  under_review: { needs_action: ['staff'], quote_ready: ['staff'], cancelled: ['customer', 'staff'] },
-  needs_action: { under_review: ['customer', 'staff'], cancelled: ['customer', 'staff'] },
+  under_review: { awaiting_pricing: ['staff'], needs_action: ['staff'], quote_ready: ['staff'], cancelled: ['customer', 'staff'] },
+  needs_action: { awaiting_pricing: ['staff'], under_review: ['customer', 'staff'], cancelled: ['customer', 'staff'] },
   quote_ready: { accepted: ['customer', 'staff'], rejected: ['customer', 'staff'], cancelled: ['customer', 'staff'] },
   rejected: { quote_ready: ['staff'] }, // FXL sends a new quote version
   accepted: { processing: ['staff', 'system'] },

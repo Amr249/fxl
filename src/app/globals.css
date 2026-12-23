@@ -34,3 +34,8 @@ html { -webkit-text-size-adjust: 100%; }
 body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+
+@keyframes fxl-nod {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: translateY(-2px) rotate(2deg); }
+}

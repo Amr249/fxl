@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { resumeMcp } from '@/modules/mcp/oauth';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { asLocale, fill, getDict, twoLang } from '@/lib/i18n';
@@ -47,7 +48,7 @@ export async function staffPasswordSignInAction(_: FormState, fd: FormData): Pro
   const r = await signInStaffPassword(username, password);
   if (!r.ok) return { error: fill(d.errors[r.code] ?? d.errors.badLogin, r.vars ?? {}), values: { username } };
   await startStaffSession(r.value.staffId, await clientInfo());
-  redirect(`/${locale}/staff`);
+  redirect((await resumeMcp()) ?? `/${locale}/staff`);
 }
 
 export async function staffVerifyAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -59,7 +60,7 @@ export async function staffVerifyAction(_: FormState, fd: FormData): Promise<For
   const r = await verifyStaff(ticket, p.data.code);
   if (!r.ok) return { error: authMsg(locale, r) };
   await startStaffSession(r.value.staffId, await clientInfo());
-  redirect(`/${locale}/staff`);
+  redirect((await resumeMcp()) ?? `/${locale}/staff`);
 }
 
 export async function staffResendAction(_: FormState, fd: FormData): Promise<FormState> {

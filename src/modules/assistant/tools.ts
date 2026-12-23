@@ -628,7 +628,7 @@ const listReceipts = tool({
     condition: z.enum(RECEIPT_CONDITIONS).optional(),
     match: z.enum(GOODS_MATCH).optional().describe('Goods match what was ordered, or not.'),
     permits: z.enum(PERMITS).optional(),
-    cbm: z.enum(CBM_STATES).optional().describe('Volume received for the order: full, or partial = less than its packing list.'),
+    cbm: z.enum(CBM_STATES).optional().describe('Volume received for the order: full = exact match, partial = short, excess = over the packing list.'),
     account_code: text(40).optional().describe('Exact customer account code.'),
     q: text().optional().describe('Part of the receipt number, customer name, company, account code, supplier or courier number.'),
     with_lines: z.boolean().optional().describe('true = include the item lines of each receipt (first 10 receipts).'),

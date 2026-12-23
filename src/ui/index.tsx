@@ -30,7 +30,7 @@ function BtnInner({ variant = 'primary', size = 'md', icon = 'arrow-up-right', f
   const sq = size === 'sm' ? 'w-10' : 'w-12';
   return (
     <>
-      <span className={cx('flex items-center justify-center gap-2 rounded-xs px-5 transition-colors', h, s.label, full && 'flex-1')}>{children}</span>
+      <span data-guide-action="" className={cx('flex items-center justify-center gap-2 rounded-xs px-5 transition-colors', h, s.label, full && 'flex-1')}>{children}</span>
       {icon && <span className={cx('flex items-center justify-center rounded-xs transition-colors', h, sq, s.block)}><Icon name={icon} size={size === 'sm' ? 16 : 18} /></span>}
     </>
   );
@@ -43,6 +43,11 @@ export function Button({ variant, size, icon, full, className, children, ...p }:
 }
 export function ButtonLink({ variant, size, icon, full, className, children, ...p }: ComponentProps<typeof Link> & BtnOpts) {
   return <Link className={btnWrap(full, className)} {...p}><BtnInner {...{ variant, size, icon, full }}>{children}</BtnInner></Link>;
+}
+
+/** A plain link styled as a button: for file downloads and API routes, which client-side navigation must not handle. */
+export function ButtonA({ variant, size, icon, full, className, children, ...p }: ComponentProps<'a'> & BtnOpts) {
+  return <a className={btnWrap(full, className)} {...p}><BtnInner {...{ variant, size, icon, full }}>{children}</BtnInner></a>;
 }
 
 /** Square icon-only button (table rows, toolbars, steppers). */
@@ -63,7 +68,7 @@ export function TextLink({ className, children, ...p }: ComponentProps<typeof Li
 // ---------------------------------------------------------------- Labels, tags, badges
 /** 8px orange square + small label. */
 export function SectionLabel({ children, onDark, className }: { children: ReactNode; onDark?: boolean; className?: string }) {
-  return <p className={cx('flex items-center gap-2 text-xs uppercase tracking-wide', onDark ? 'text-white' : 'text-ink', className)}><span className="size-2 shrink-0 bg-accent" />{children}</p>;
+  return <p data-guide-section="" className={cx('flex items-center gap-2 text-xs uppercase tracking-wide', onDark ? 'text-white' : 'text-ink', className)}><span className="size-2 shrink-0 bg-accent" />{children}</p>;
 }
 
 export function Tag({ children, selected, className }: { children: ReactNode; selected?: boolean; className?: string }) {

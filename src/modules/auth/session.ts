@@ -1,4 +1,5 @@
 import 'server-only';
+import { trainingToken } from '@/db/training';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -11,10 +12,10 @@ const DAYS = 30;
 
 const cookieBase = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/' };
 
-export async function startSession(customerId: string, ctx: { ip: string; userAgent: string | null }) {
-  const token = newToken();
+export async function startSession(customerId: string, ctx: { ip: string; userAgent: string | null }, training?: boolean) {
+  const token = training ? trainingToken(newToken()) : newToken();
   const expiresAt = new Date(Date.now() + DAYS * 86_400_000);
-  await authRepo.insertSession({ customerId, tokenHash: sha256(token), expiresAt, ip: ctx.ip, userAgent: ctx.userAgent });
+  await authRepo.insertSession({ customerId, tokenHash: sha256(token), expiresAt, ip: ctx.ip, userAgent: ctx.userAgent }, training);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, { ...cookieBase, maxAge: DAYS * 86_400 });
   jar.delete(TICKET_COOKIE);

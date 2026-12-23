@@ -4,6 +4,7 @@
 // The same trigger, at 03:00 UTC (06:00 in Saudi Arabia), also calls /api/cron/invoice-drafts, which drafts the
 // shipping invoices of containers arriving within five days, and at 05:00 UTC (08:00 in Saudi Arabia) /api/cron/daily-summary,
 // which queues the owner's daily summary for every admin.
+import { discovery } from './modules/mcp/config';
 import app from 'vinext/server/fetch-handler';
 
 type Env = { CLIENT_HOST?: string; CRON_SECRET?: string };
@@ -22,7 +23,7 @@ async function cron(name: string, env: Env, ctx: Ctx) {
 }
 
 const worker = {
-  fetch: (req: Request, env: Env, ctx: Ctx) => handler.fetch(req, env, ctx),
+  fetch: (req: Request, env: Env, ctx: Ctx) => discovery(new URL(req.url).pathname) ?? handler.fetch(req, env, ctx),
   async scheduled(event: { scheduledTime?: number } | undefined, env: Env, ctx: Ctx) {
     const at = new Date(event?.scheduledTime ?? Date.now());
     const daily = at.getUTCHours() === 3 && at.getUTCMinutes() === 0;

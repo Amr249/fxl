@@ -169,6 +169,7 @@ export async function staffMoveAction(_: FlowState, fd: FormData): Promise<FlowS
   const r = await staffMove(st, p.data.orderId, p.data.to as OrderStatus, p.data.note);
   if (!r.ok) return { error: msg(t, r.code) };
   refresh(locale, p.data.orderId);
+  if (p.data.to === 'accepted') revalidatePath(`/${locale}/staff/invoices`);
   return { ok: p.data.to === 'completed' ? t.staff.completed : t.staff.moved };
 }
 
@@ -213,6 +214,14 @@ export async function sendQuoteAction(_: FlowState, fd: FormData): Promise<FlowS
   if (Number.isNaN(validUntil.getTime()) || validUntil.getTime() < Date.now()) return { error: t.errors.validUntil };
   const r = await sendQuote(st, p.data.orderId, { currency: p.data.currency, validUntil, notes: p.data.notes, discount: p.data.discount, lines: p.data.lines });
   if (!r.ok) return { error: msg(t, r.code) };
+  // the customer already agreed outside the portal (WhatsApp, phone…): record their yes now, as if they accepted it
+  if (fd.get('agreed') === 'on' && !r.value.pending) {
+    const a = await acceptQuote(r.value.customerId, r.value.quoteId, { id: st.id, how: 'whatsapp', note: t.staff.agreedNote });
+    refresh(locale, p.data.orderId);
+    revalidatePath(`/${locale}/staff/invoices`);
+    if (!a.ok) return { error: msg(t, a.code) };
+    return { ok: fill(t.staff.agreedOk, { inv: a.value.invoiceNo }) };
+  }
   refresh(locale, p.data.orderId);
   revalidatePath(`/${locale}/staff/approvals`);
   return { ok: fill(!r.value.pending ? t.staff.quoteSentOk : r.value.price ? t.staff.pricePendingOk : t.staff.quotePendingOk, { v: r.value.version }) };

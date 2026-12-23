@@ -33,7 +33,7 @@ const ar = {
     invalid: 'راجع البيانات ثم حاول مرة أخرى.', denied: 'لا تملك صلاحية هذا الإجراء.', notFound: 'لم نجد هذا السجل.',
     locked: 'الشهادة مقفلة بعد الاعتماد.', move: 'لا يمكن النقل إلى هذه الحالة.', docs: 'أرفق مستندات الشهادة على الطلب أولاً: فاتورة الشراء، الفاتورة التجارية، شهادة المنشأ، قائمة التعبئة وبوليصة الشحن.', values: 'أدخل قيمة البضاعة وقيمة الشحن أولاً.',
     confirm: 'أكّد صحة القيم قبل التقديم.', certificateNo: 'أدخل رقم الشهادة قبل الاعتماد.', started: 'بدأ العمل على الشهادة، تواصل مع فليكس لتغيير الاختيار.',
-    files: 'ارفع ملفاً واحداً على الأقل.', assignee: 'اختر موظف عمليات نشطاً.', generic: 'تعذّر الحفظ، حاول مرة أخرى.',
+    files: 'ارفع ملفاً واحداً على الأقل.', assignee: 'اختر موظفاً نشطاً.', generic: 'تعذّر الحفظ، حاول مرة أخرى.',
   },
 };
 
@@ -61,7 +61,7 @@ const en: typeof ar = {
     invalid: 'Check the details and try again.', denied: 'You are not allowed to do this.', notFound: 'Record not found.',
     locked: 'The certificate is locked after approval.', move: 'This status change is not allowed.', docs: 'Attach the certificate documents to the order first: purchase invoice, commercial invoice, certificate of origin, packing list and bill of lading.', values: 'Enter the goods value and the freight value first.',
     confirm: 'Confirm the values before submission.', certificateNo: 'Enter the certificate number before approval.', started: 'Work on the certificate has started. Contact FXL to change this.',
-    files: 'Upload at least one file.', assignee: 'Choose an active operations employee.', generic: 'Could not save, please try again.',
+    files: 'Upload at least one file.', assignee: 'Choose an active employee.', generic: 'Could not save, please try again.',
   },
 };
 

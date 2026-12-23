@@ -9,22 +9,24 @@ type Db = Awaited<ReturnType<typeof getDb>> | Tx;
 /**
  * Every customer-facing event goes through here, inside the same transaction as the change (employees hear about it on their own bell, ./staff-bell.ts):
  * one row for the in-app bell, plus outbox rows for WhatsApp / email (sent later by the outbox job,
- * modules/notify/sender.ts). Each event goes out on ONE channel: the one the customer chose for sign-in codes
- * (customers.otp_channel, changed on the account page). Sending on both would double FXL's messaging cost.
- * Until WhatsApp is connected, a customer who prefers WhatsApp is notified by email so nothing is lost.
+ * modules/notify/sender.ts). Operational summaries also reach subscribed email addresses when
+ * WhatsApp is the primary channel. Neither channel is queued twice.
  *
  * type: order.submitted | order.needs_action | quote.sent | quote.accepted | quote.rejected | invoice.issued |
  *       payment.received | payment.rejected | shipment.stage | ticket.reply | order.status | ...
  * payload: anything the templates need (orderNo, orderId, invoiceNo, stage, ...). Keep it small and JSON-safe.
  */
 export async function notify(db: Db, customerId: string, type: string, payload: Record<string, unknown>, opts: { staff?: boolean; bell?: boolean } & RingOpts = {}) {
-  const [c] = await db.select({ channel: s.customers.otpChannel, locale: s.customers.locale })
+  const [c] = await db.select({ channel: s.customers.otpChannel, locale: s.customers.locale, email: s.customers.email, mail: s.customers.notifyEmail, wa: s.customers.notifyWhatsapp })
     .from(s.customers).where(eq(s.customers.id, customerId));
   if (!c) return;
   await db.insert(s.notifications).values({ customerId, type, payload });
   const base = { event: type, payload: { ...payload, customerId, locale: c.locale } };
+  const whatsapp = c.channel === 'whatsapp' && c.wa && whatsappReady();
+  const summary = /^(warehouse|shipment|invoice|payment|order|quote|purchase)\./.test(type);
   const rows = [
-    { ...base, channel: c.channel === 'whatsapp' && whatsappReady() ? 'whatsapp' : 'email' },
+    ...(whatsapp ? [{ ...base, channel: 'whatsapp' }] : []),
+    ...(c.mail && c.email && (!whatsapp || summary) ? [{ ...base, channel: 'email' }] : []),
     ...(opts.staff ? [{ ...base, channel: 'staff' }] : []),
   ];
   if (rows.length) { await db.insert(s.outbox).values(rows); devKick(); }

@@ -85,7 +85,7 @@ export default async function StaffDashboard({ params }: { params: Promise<{ loc
       )}
       {me.role === 'support' && <div className="mt-5"><KpiStrip locale={locale} staffId={me.id} /></div>}
       {me.role === 'ops' && <div className="mt-5"><OpsStrip locale={locale} staffId={me.id} /></div>}
-      {(me.role === 'ops' || me.role === 'admin') && <div className="mt-5"><HandoffInbox locale={locale} staffId={me.id} /></div>}
+      <HandoffInbox locale={locale} staffId={me.id} includeQueue={me.role === 'ops' || me.role === 'admin'} />
       {(me.role === 'ops' || me.role === 'admin') && <div className="mt-5 grid gap-5 lg:grid-cols-2"><ContainerSpaceCard locale={locale} /><LateContainersCard locale={locale} /></div>}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">

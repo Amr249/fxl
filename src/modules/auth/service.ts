@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { ringStaff } from '@/modules/notify/staff-bell';
+import { trainingLogin } from '@/db/training';
 import { getDb } from '@/db';
 import { randomDigits } from '@/lib/crypto';
 import { checkPhone, emailDomainExists } from '@/lib/contact-check';
@@ -41,10 +42,11 @@ const LOCK_MINUTES = 15;
  * Mobile number or email + password. One answer for an unknown account, a wrong password and a blocked account.
  * An account with no password yet (older accounts, customers staff added) gets 'noPassword': it sets one with a code.
  */
-export async function signInPassword(identifierRaw: string, password: string): Promise<Result<{ customerId: string }>> {
+export async function signInPassword(identifierRaw: string, password: string): Promise<Result<{ customerId: string; training: boolean }>> {
   const id = parseIdentifier(identifierRaw);
   if (!id) return err('badId', undefined, 'identifier');
-  const c = await authRepo.findCustomerByIdentifier(id);
+  const training = id.email === trainingLogin && typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+  const c = await authRepo.findCustomerByIdentifier(id, training);
   if (c?.lockedUntil && c.lockedUntil > new Date()) {
     await verifyPassword(password, null);
     return err('locked', { n: String(Math.max(1, Math.ceil((c.lockedUntil.getTime() - Date.now()) / 60_000))) }, 'password');
@@ -55,11 +57,11 @@ export async function signInPassword(identifierRaw: string, password: string): P
   if (!good) {
     const fails = c.failedLogins + 1;
     const lock = fails >= MAX_FAILS;
-    await authRepo.loginResult(c.id, { failedLogins: lock ? 0 : fails, lockedUntil: lock ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null });
+    await authRepo.loginResult(c.id, { failedLogins: lock ? 0 : fails, lockedUntil: lock ? new Date(Date.now() + LOCK_MINUTES * 60_000) : null }, training);
     return err(lock ? 'locked' : 'badLogin', lock ? { n: String(LOCK_MINUTES) } : undefined, 'password');
   }
-  if (c.failedLogins || c.lockedUntil) await authRepo.loginResult(c.id, { failedLogins: 0, lockedUntil: null });
-  return ok({ customerId: c.id });
+  if (c.failedLogins || c.lockedUntil) await authRepo.loginResult(c.id, { failedLogins: 0, lockedUntil: null }, training);
+  return ok({ customerId: c.id, training });
 }
 
 /** A code to set a new password: forgotten password, or an account that has none yet. */

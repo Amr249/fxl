@@ -1,5 +1,6 @@
 'use server';
 
+import { confirmVolume } from './cbm-review';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireStaff } from '@/modules/staff/session';
@@ -78,6 +79,21 @@ export async function receiptConditionAction(_: OpsState, fd: FormData): Promise
   if (!r.ok) return { error: d.errors[r.code] ?? d.errors.generic };
   refresh(locale, { receiptId: p.data.id, customerId: r.value.customerId });
   return { ok: d.saved };
+}
+
+export async function volumeAction(_: OpsState, fd: FormData): Promise<OpsState> {
+  const locale = loc(fd);
+  const st = await requireStaff(locale, ['ops']);
+  const c = dict(locale).check;
+  const p = z.object({
+    orderId: z.string().uuid(), receiptId: z.string().uuid(),
+    expected: z.coerce.number().positive(), received: z.coerce.number().nonnegative(),
+  }).safeParse(strings(fd));
+  if (!p.success) return { error: c.volumeChanged };
+  const saved = await confirmVolume(st.id, p.data);
+  if (!saved) return { error: c.volumeChanged };
+  refresh(locale, { receiptId: p.data.receiptId, customerId: saved.customerId, orderIds: [p.data.orderId] });
+  return { ok: saved.result === 'full' ? c.volumeChecked : c.volumeSent };
 }
 
 /** Match with the order, and permits. */

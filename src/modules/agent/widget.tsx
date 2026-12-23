@@ -504,7 +504,7 @@ export function AgentWidget({ locale }: { locale: string }) {
       )}
       {open && (
         <section role="dialog" aria-label={t.name} dir={dir}
-          className="fixed inset-x-0 top-0 z-40 flex h-dvh flex-col bg-white shadow-2xl sm:inset-auto sm:h-auto sm:bottom-5 sm:end-5 sm:h-[min(720px,calc(100vh-40px))] sm:w-[420px] sm:rounded-md sm:border sm:border-line">
+          className="fixed inset-x-0 top-0 z-40 flex h-dvh flex-col bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:end-5 sm:h-[min(720px,calc(100vh-40px))] sm:w-[420px] sm:rounded-md sm:border sm:border-line">
           <header className="flex items-center gap-2 border-b border-line px-3 py-2">
             <Face size={32} />
             <h2 className="flex-1 truncate text-base text-ink">{t.name}</h2>

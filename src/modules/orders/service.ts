@@ -144,6 +144,14 @@ export async function createShippingOrder(customer: Customer, v: ShippingInput, 
   // China warehouse receipts: the customer's own and still in stock; reserved for this order in the same transaction
   if (!(await receiptsReservable(customer.id, v.receiptIds))) return err('receipts');
   // the same form sent twice: its files are linked by now, createOrder returns the first order
+  const packingIds = docs.filter(g=>g.kind==='packing').flatMap(g=>g.ids);
+  if (v.packingMethod === 'contact') docs = docs.filter(g=>g.kind!=='packing');
+  if (v.packingMethod === 'template' && packingIds.length) {
+    const [file] = await filesByIds(packingIds);
+    if (packingIds.length !== 1 || !file || file.customerId !== customer.id || !/\.xlsx?$/i.test(file.name) ||
+        !['application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'].includes(file.mime))
+      return err('docPacking', undefined, 'docPacking');
+  }
   if (v.intent === 'submit' && !(await ordersRepo.byIdempotencyKey(v.idempotencyKey))) {
     const real = await unlinkedFileIds(customer.id, docs.flatMap((g) => g.ids));
     const lacking = docsAtSend(v.packingMethod, v.mode === 'sea' && v.seaMethod === 'lcl').find((k) => !docs.some((g) => g.kind === k && g.ids.some((id) => real.has(id))));

@@ -1,4 +1,5 @@
 import 'server-only';
+import { notifyAssigned } from '@/modules/notify/staff-inbox';
 import { and, asc, eq, inArray, isNull, ne, or } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
 import { err, ok, type Result } from '@/lib/result';
@@ -40,8 +41,12 @@ export async function syncPrepTask(tx: Tx, c: { number: string; prepDeadlineOn: 
   const close = open.filter((t) => t !== keep).map((t) => t.id);
   if (close.length) await tx.update(staffTasks).set({ status: 'done', doneAt: new Date(), doneBy: o.by }).where(inArray(staffTasks.id, close));
   if (!want) return;
-  if (!keep) { if (o.fresh) await tx.insert(staffTasks).values({ ...want, kind: 'container_prep' }); }
-  else if (keep.title !== want.title || keep.assigneeId !== want.assigneeId || keep.dueOn !== want.dueOn) await tx.update(staffTasks).set(want).where(eq(staffTasks.id, keep.id));
+  if (!keep) {
+    if (o.fresh) await notifyAssigned(tx, await tx.insert(staffTasks).values({ ...want, kind: 'container_prep' }).returning({ id: staffTasks.id, assigneeId: staffTasks.assigneeId }));
+  } else if (keep.title !== want.title || keep.assigneeId !== want.assigneeId || keep.dueOn !== want.dueOn) {
+    await tx.update(staffTasks).set(want).where(eq(staffTasks.id, keep.id));
+    if (keep.assigneeId !== want.assigneeId) await notifyAssigned(tx, [{ id: keep.id, assigneeId: want.assigneeId }]);
+  }
 }
 
 export type ContainerInput = {

@@ -53,9 +53,9 @@ export function orderFields(type: OrderType, locale: string, countries: Record<s
       ...(o.hasAddresses ? [f('address', 'addressId', { country: { from: 'destCountry' }, when: [{ field: 'delivery', in: ['door'] }] })] : []),
       yesNo('isConsolidation', { def: 'no' }), num('supplierCount', { def: '2', when: [{ field: 'isConsolidation', in: ['yes'] }] }),
       area('cargoDescription'),
-      sel('packingMethod', ['contact', 'manual', 'files', 'template'], { req: true }),
+      sel('packingMethod', ['template', 'contact'], { req: true }),
       text('supplierName', { req: true, when: [{ field: 'packingMethod', in: ['contact'] }] }),
-      text('supplierPhone', { ltr: true, when: [{ field: 'packingMethod', in: ['contact'] }] }),
+      text('supplierPhone', { req: true, ltr: true, when: [{ field: 'packingMethod', in: ['contact'] }] }),
       area('supplierNotes', { when: [{ field: 'packingMethod', in: ['contact'] }] }),
       f('check', 'madeInChinaLabel'), f('check', 'reinforcedPacking'), notes,
     ];

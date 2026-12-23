@@ -1,4 +1,6 @@
 import 'server-only';
+import { eligibleStaff } from '@/modules/staff/assignment';
+import { notifyAssigned } from '@/modules/notify/staff-inbox';
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { getDb, schema } from '@/db';
 import { randomDigits } from '@/lib/crypto';
@@ -9,6 +11,7 @@ import { purchaseReceived } from '@/modules/purchasing/service';
 import { followBatch, followWarehouse } from '@/modules/shipments/auto';
 import { opsRepo } from './ops-repo';
 import { warehouseRepo } from './repo';
+import { needsMismatchNotice, receiptNotice } from './customer-notice';
 import { RECEIPT_REF, type CheckInput, type LineInput, type PhotoKind, type WaybillInput } from './schema';
 import { syncArrival, syncWaybill } from './waybill';
 
@@ -40,11 +43,11 @@ export async function syncIncompleteTask(tx: Tx, orderId: string | null | undefi
   let assigneeId: string | null = null;
   for (const id of [o.assignedStaffId, last?.createdBy, by]) {
     if (!id) continue;
-    const [s] = await tx.select({ id: staffUsers.id }).from(staffUsers).where(and(eq(staffUsers.id, id), eq(staffUsers.status, 'active'))).limit(1);
+    const [s] = await tx.select({ id: staffUsers.id }).from(staffUsers).where(and(eq(staffUsers.id, id), eligibleStaff())).limit(1);
     if (s) { assigneeId = s.id; break; }
   }
   if (!assigneeId) return;
-  await tx.insert(staffTasks).values({ title: o.orderNo, kind: 'warehouse_incomplete', assigneeId, createdBy: null, customerId: o.customerId, orderId: o.id, dueOn: ksaDay(new Date()) });
+  await notifyAssigned(tx, await tx.insert(staffTasks).values({ title: o.orderNo, kind: 'warehouse_incomplete', assigneeId, createdBy: null, customerId: o.customerId, orderId: o.id, dueOn: ksaDay(new Date()) }).returning({ id: staffTasks.id, assigneeId: staffTasks.assigneeId }));
 }
 
 /**
@@ -90,17 +93,20 @@ export async function setReceiptCondition(staffId: string, id: string, condition
   return ok({ customerId: r.customerId });
 }
 
-/** Staff check after arrival: do the goods match what was ordered, and do they need permits. Never shown to the customer. */
+/** Serialize updates so simultaneous saves cannot enqueue the same mismatch twice. */
 export async function setReceiptCheck(staffId: string, v: CheckInput): Promise<Result<{ customerId: string }>> {
-  const r = await warehouseRepo.byId(v.id);
-  if (!r) return err('notFound');
   const set = { goodsMatch: v.goodsMatch, matchNote: v.goodsMatch === 'mismatch' ? v.matchNote ?? null : null, permits: v.permits };
   const db = await getDb();
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    const [r] = await tx.select({ customerId: wr.customerId, goodsMatch: wr.goodsMatch }).from(wr).where(eq(wr.id, v.id)).for('update');
+    if (!r) return err('notFound');
     await tx.update(wr).set(set).where(eq(wr.id, v.id));
+    if (v.goodsMatch === 'mismatch' && (r.goodsMatch !== 'mismatch' || await needsMismatchNotice(tx, v.id, r.customerId, v.customerReason))) {
+      await receiptNotice(tx, v.id, staffId, 'warehouse.mismatch', v.customerReason);
+    }
     await staffAudit(tx, staffId, 'warehouse.check', 'warehouse_receipt', v.id, { goodsMatch: set.goodsMatch, permits: set.permits, note: set.matchNote });
+    return ok({ customerId: r.customerId });
   });
-  return ok({ customerId: r.customerId });
 }
 
 /** Replaces the item lines of a receipt. A line may point at a purchase item of the order the receipt belongs to. */

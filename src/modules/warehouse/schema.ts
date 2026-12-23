@@ -7,7 +7,7 @@ export const RECEIPT_CONDITIONS = ['ok', 'damaged', 'short'] as const;
 export const GOODS_MATCH = ['match', 'mismatch'] as const;
 export const PERMITS = ['needed', 'none'] as const;
 /** Volume received for the order against its packing list. */
-export const CBM_STATES = ['full', 'partial'] as const;
+export const CBM_STATES = ['full', 'partial', 'excess'] as const;
 export const UNSET = 'unset';
 export type CheckFilter = { match?: string; permits?: string; cbm?: string };
 export const parseCheck = (p: CheckFilter): CheckFilter => ({
@@ -20,7 +20,7 @@ const text = (max: number) => z.string().trim().max(max).optional().transform((v
 const dec = (max: number) => z.union([z.literal(''), z.coerce.number().min(0).max(max)]).optional().transform((v) => (v === '' || v == null ? undefined : v));
 
 const pick = <const T extends readonly [string, ...string[]]>(v: T) => z.union([z.literal(''), z.enum(v)]).optional().transform((x) => (x ? (x as T[number]) : null));
-const checkFields = { goodsMatch: pick(GOODS_MATCH), matchNote: text(1000), permits: pick(PERMITS) };
+const checkFields = { goodsMatch: pick(GOODS_MATCH), matchNote: text(1000), customerReason: text(300), permits: pick(PERMITS) };
 
 export const WAYBILL_MODES = ['sea', 'air'] as const;
 const day = z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { message: 'receivedOn' }).refine((v) => !Number.isNaN(Date.parse(v)) && Date.parse(v) < Date.now() + 86_400_000, { message: 'receivedOn' })]).optional().transform((v) => v || undefined);

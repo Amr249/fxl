@@ -1,5 +1,6 @@
 import 'server-only';
-import { and, asc, count, desc, eq, gt, gte, ilike, inArray, lt, lte, ne, or, sql, type SQL } from 'drizzle-orm';
+import { assignmentStaff } from '@/modules/staff/assignment';
+import { and, asc, count, desc, eq, gt, gte, inArray, lt, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { getDb, schema } from '@/db';
 import { qWhere } from '@/lib/search-sql';
@@ -183,26 +184,20 @@ export const tasksRepo = {
     const [o] = await db.select({ id: shipments.id }).from(shipments).where(eq(shipments.trackingNo, no)).limit(1);
     return o?.id ?? null;
   },
-  /** Active staff of the console (the price updater has no console): everyone, or the sales team only. */
+  // Keep existing accounts searchable in reports, independently of assignment eligibility.
   async assignees(everyone: boolean) {
     const db = await getDb();
     return db.select({ id: staffUsers.id, name: staffUsers.name, role: staffUsers.role }).from(staffUsers)
       .where(and(eq(staffUsers.status, 'active'), everyone ? ne(staffUsers.role, 'pricing') : eq(staffUsers.role, 'support'))).orderBy(asc(staffUsers.name));
   },
-  /**
-   * Who `me` may give a task to: management anyone; the sales manager the sales team; the owner of the task's project
-   * its members; everyone themself. The one rule for the form's list and for the action's check.
-   */
-  async assignable(me: Me & { name: string }, projectId?: string | null) {
-    const self = { id: me.id, name: me.name, role: me.role };
-    if (me.role === 'admin') return this.assignees(true);
-    const list = isLead(me) ? await this.assignees(false) : [];
-    if (projectId) {
-      const p = await this.project(projectId);
-      if (p?.ownerId === me.id) list.push(...(await this.members(projectId)).filter((m) => m.status === 'active').map((m) => ({ id: m.id, name: m.name, role: m.role })));
+  async assignable(me: Me, projectId?: string | null) {
+    const staff = await assignmentStaff();
+    if (me.role === 'admin') return staff;
+    const members = new Set<string>();
+    if (projectId && (await this.project(projectId))?.ownerId === me.id) {
+      for (const m of await this.members(projectId)) members.add(m.id);
     }
-    const seen = new Set<string>();
-    return [self, ...list].filter((s) => !seen.has(s.id) && seen.add(s.id));
+    return staff.filter((s) => s.id === me.id || members.has(s.id) || (isLead(me) && s.role === 'support'));
   },
   async insertMany(tx: Tx, rows: (typeof staffTasks.$inferInsert)[]) {
     return tx.insert(staffTasks).values(rows).returning({ id: staffTasks.id, assigneeId: staffTasks.assigneeId });

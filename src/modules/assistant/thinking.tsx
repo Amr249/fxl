@@ -8,6 +8,7 @@ import type { Step } from './steps';
 
 type Source = [ar: string, en: string, icon: IconName];
 const S = {
+  find_feature: ['دليل النظام', 'System guide', 'document'],
   customers: ['العملاء', 'Customers', 'user'], quotes: ['عروض الأسعار', 'Quotes', 'document'], tickets: ['تذاكر الدعم', 'Support tickets', 'chat'],
   orders: ['الطلبات', 'Orders', 'package'], shipments: ['الشحنات', 'Shipments', 'route'], tasks: ['المهام', 'Tasks', 'check'],
   containers: ['الحاويات', 'Containers', 'container'], warehouse: ['مستودع الصين', 'China warehouse', 'warehouse'], acd: ['شهادات ACD', 'ACD certificates', 'customs'],

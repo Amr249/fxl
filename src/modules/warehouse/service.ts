@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { getDb, schema } from '@/db';
 import { randomDigits } from '@/lib/crypto';
 import { err, ok, type Result } from '@/lib/result';
-import { audit, notify } from '@/modules/notify';
+import { audit } from '@/modules/notify';
 import { purchaseReceived } from '@/modules/purchasing/service';
 import { followWarehouse } from '@/modules/shipments/auto';
 import { opsRepo } from './ops-repo';
@@ -11,6 +11,7 @@ import { linkReceiptToOrder, syncIncompleteTask } from './ops-service';
 import { syncArrival, syncWaybill } from './waybill';
 import { ksaDay, ksaNoon } from '@/modules/crm/dates';
 import { warehouseRepo } from './repo';
+import { receiptNotice } from './customer-notice';
 import { RECEIPT_REF, type ReceiptInput } from './schema';
 
 const { warehouseReceipts: wr, files } = schema;
@@ -60,7 +61,8 @@ export async function recordReceipt(staffId: string, v: ReceiptInput, photoIds: 
     const moved = order ? await followWarehouse(tx, order.id, staffId, receiptNo) : false;
     if (order) await syncArrival(tx, order.id, staffId);
     const sent = await syncWaybill(tx, row.id, staffId); // waybill and photos: sent to the customer now, else a task for what is missing
-    if (!moved && !sent) await notify(tx, customer.id, 'warehouse.received', { receiptNo, receiptId: row.id, cartons: v.cartons, supplier: v.supplierName ?? null, condition: v.condition }, { by: staffId });
+    if (v.goodsMatch === 'mismatch') await receiptNotice(tx, row.id, staffId, 'warehouse.mismatch', v.customerReason);
+    else if (!moved && !sent) await receiptNotice(tx, row.id, staffId, 'warehouse.received');
     return { id: row.id, sent };
   });
   return ok({ id, receiptNo, sent });

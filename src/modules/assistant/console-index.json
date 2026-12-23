@@ -1,0 +1,4005 @@
+[
+  {
+    "route": "/staff/accounting/accounts",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "دليل الحسابات",
+      "حساب جديد",
+      "إغلاق",
+      "الحالة",
+      "الرمز",
+      "الاسم بالعربية",
+      "الاسم بالإنجليزية",
+      "النوع",
+      "الحساب الرئيسي",
+      "صندوق أو حساب بنكي",
+      "عملة الحساب",
+      "البلد",
+      "نشط",
+      "حذف الحساب"
+    ],
+    "en": [
+      "Accounting",
+      "Chart of accounts",
+      "New account",
+      "Close",
+      "Status",
+      "Code",
+      "Arabic name",
+      "English name",
+      "Type",
+      "Parent account",
+      "Cash box or bank account",
+      "Account currency",
+      "Country",
+      "Active",
+      "Delete account"
+    ]
+  },
+  {
+    "route": "/staff/accounting/cash",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "الصناديق والبنوك",
+      "إضافة صندوق أو بنك",
+      "إجمالي النقدية بالدولار",
+      "سندات القبض والصرف",
+      "الحوالات بين الحسابات",
+      "ابحث برمز الحساب، اسمه أو العملة",
+      "لا توجد نتائج مطابقة",
+      "إدخال أسعار الصرف",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Cash and banks",
+      "Add cash box or bank",
+      "Total cash in USD",
+      "Receipt and payment vouchers",
+      "Transfers between accounts",
+      "Search account code, name or currency",
+      "No matching results",
+      "Enter exchange rates",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/accounting/journal/[id]",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "دفتر اليومية",
+      "رقم القيد",
+      "أطراف القيد",
+      "إلغاء القيد",
+      "فتح القيد",
+      "تاريخ القيد العكسي",
+      "سبب الإلغاء",
+      "إلغاء بقيد عكسي"
+    ],
+    "en": [
+      "Journal",
+      "Entry no.",
+      "Lines",
+      "Cancel entry",
+      "Open entry",
+      "Reversal date",
+      "Reason",
+      "Cancel with a reversal"
+    ]
+  },
+  {
+    "route": "/staff/accounting/journal/new",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "قيد يدوي جديد",
+      "فتح القيد",
+      "تاريخ القيد",
+      "البيان",
+      "أطراف القيد",
+      "الحساب",
+      "الطرف",
+      "المبلغ",
+      "العملة",
+      "سعر الصرف",
+      "رمز العميل",
+      "ملاحظة",
+      "حذف الطرف",
+      "إضافة طرف",
+      "ترحيل القيد"
+    ],
+    "en": [
+      "Accounting",
+      "New manual entry",
+      "Open entry",
+      "Entry date",
+      "Description",
+      "Lines",
+      "Account",
+      "Side",
+      "Amount",
+      "Currency",
+      "Rate",
+      "Customer code",
+      "Note",
+      "Remove line",
+      "Add line",
+      "Post entry"
+    ]
+  },
+  {
+    "route": "/staff/accounting/journal",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "دفتر اليومية",
+      "قيد يدوي جديد",
+      "ابحث برقم القيد، البيان أو الحساب",
+      "من تاريخ",
+      "إلى تاريخ",
+      "عرض",
+      "لا توجد نتائج مطابقة",
+      "لا توجد قيود في هذه الفترة.",
+      "إدخال أسعار الصرف",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Journal",
+      "New manual entry",
+      "Search entry no., description or account",
+      "From",
+      "To",
+      "Show",
+      "No matching results",
+      "No entries in this period.",
+      "Enter exchange rates",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/accounting/ledger",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "دفتر الأستاذ",
+      "ابحث برقم القيد، البيان أو العميل",
+      "الحساب",
+      "رمز العميل (لحساب ذمم العملاء)",
+      "اختر حساباً لعرض حركته.",
+      "طباعة",
+      "تنزيل CSV",
+      "إدخال أسعار الصرف",
+      "من تاريخ",
+      "إلى تاريخ",
+      "عرض",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "General ledger",
+      "Search entry no., description or customer",
+      "Account",
+      "Customer code (receivable account)",
+      "Choose an account to see its movement.",
+      "Print",
+      "Download CSV",
+      "Enter exchange rates",
+      "From",
+      "To",
+      "Show",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/accounting/periods",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "إقفال الفترات",
+      "لا توجد حركة في الدفاتر بعد.",
+      "إقفال الشهر",
+      "إعادة فتح",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Period closing",
+      "No movement in the books yet.",
+      "Close month",
+      "Reopen",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/accounting/statements",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "القوائم المالية",
+      "إدخال أسعار الصرف",
+      "من تاريخ",
+      "إلى تاريخ",
+      "عرض",
+      "طباعة",
+      "تنزيل CSV"
+    ],
+    "en": [
+      "Accounting",
+      "Financial statements",
+      "Enter exchange rates",
+      "From",
+      "To",
+      "Show",
+      "Print",
+      "Download CSV"
+    ]
+  },
+  {
+    "route": "/staff/accounting/trial-balance",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "ميزان المراجعة",
+      "ابحث برمز الحساب أو اسمه",
+      "لا توجد حركة حتى نهاية هذه الفترة.",
+      "طباعة",
+      "تنزيل CSV",
+      "إدخال أسعار الصرف",
+      "من تاريخ",
+      "إلى تاريخ",
+      "عرض",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Trial balance",
+      "Search account code or name",
+      "No movement up to the end of this period.",
+      "Print",
+      "Download CSV",
+      "Enter exchange rates",
+      "From",
+      "To",
+      "Show",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/accounting/vouchers",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "سندات القبض والصرف",
+      "سند صرف جديد",
+      "سند قبض جديد",
+      "إغلاق",
+      "ابحث برقم السند، الطرف أو الحساب",
+      "لا توجد نتائج مطابقة",
+      "لا توجد سندات بعد.",
+      "طباعة السند",
+      "الصندوق / البنك",
+      "الحساب المقابل",
+      "التاريخ",
+      "المبلغ",
+      "العملة",
+      "سعر الصرف",
+      "استلمنا من",
+      "صرفنا إلى",
+      "رمز العميل",
+      "البيان",
+      "حفظ السند",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Receipt and payment vouchers",
+      "New payment voucher",
+      "New receipt voucher",
+      "Close",
+      "Search voucher no., party or account",
+      "No matching results",
+      "No vouchers yet.",
+      "Print voucher",
+      "Cash / bank",
+      "Counter account",
+      "Date",
+      "Amount",
+      "Currency",
+      "Rate",
+      "Received from",
+      "Paid to",
+      "Customer code",
+      "Description",
+      "Save voucher",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/accounts/[customerId]",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "كشف حساب",
+      "ابحث برقم الفاتورة أو الطلب",
+      "عرض",
+      "كل الفترة",
+      "لا توجد حركات في هذه الفترة.",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Account statement",
+      "Search by invoice or order number",
+      "Show",
+      "Whole period",
+      "No entries in this period.",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/accounts",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "حسابات العملاء",
+      "الإجمالي",
+      "ابحث بالاسم أو رمز الحساب أو الجوال",
+      "لا توجد نتائج مطابقة",
+      "لا يوجد عملاء لهم فواتير.",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Customer accounts",
+      "Total",
+      "Search by name, account code or mobile",
+      "No matching results",
+      "No customers with invoices.",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/acd/new",
+    "access": [
+      "admin",
+      "ops"
+    ],
+    "ar": [
+      "شهادة جديدة",
+      "تغيير الطلب",
+      "اختر طلباً إلى السودان",
+      "ابحث برقم الطلب أو العميل أو رقم الشهادة",
+      "لا توجد نتائج مطابقة",
+      "لا توجد طلبات إلى السودان بانتظار الاختيار.",
+      "من يستخرج شهادة ACD؟",
+      "حفظ",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "New certificate",
+      "Change order",
+      "Choose an order going to Sudan",
+      "Search order no., customer or certificate no.",
+      "No matching results",
+      "No Sudan orders are waiting for a choice.",
+      "Who obtains the ACD certificate?",
+      "Save",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/acd",
+    "access": [
+      "admin",
+      "ops"
+    ],
+    "ar": [
+      "شهادات ACD",
+      "شهادة جديدة",
+      "ابحث برقم الطلب أو العميل أو رقم الشهادة",
+      "الحالة",
+      "لا توجد نتائج مطابقة",
+      "لا توجد شهادات",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "ACD certificates",
+      "New certificate",
+      "Search order no., customer or certificate no.",
+      "Status",
+      "No matching results",
+      "No certificates",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/agent-chats/[id]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "طلب",
+      "تذكرة"
+    ],
+    "en": [
+      "Request",
+      "Ticket"
+    ]
+  },
+  {
+    "route": "/staff/agent-chats",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "محادثات مساعد العملاء",
+      "الجودة والتكلفة",
+      "فتح المحادثة",
+      "تمت الإضافة",
+      "ابحث باسم العميل أو رقم حسابه أو عنوان المحادثة",
+      "لا توجد نتائج مطابقة",
+      "لا توجد محادثات بعد",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Customer assistant chats",
+      "Quality and cost",
+      "Open chat",
+      "Added",
+      "Search by customer, account number or chat title",
+      "No matching results",
+      "No chats yet",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/agent-chats/quality",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "فتح المحادثة",
+      "الجودة والتكلفة",
+      "آخر اختبار تلقائي",
+      "منها مهام جانبية (البحث والقراءة والفحص)",
+      "آخر 14 يوماً",
+      "أكثر العملاء استخداماً هذا الشهر",
+      "آخر الرسائل التي أوقفها الفحص",
+      "آخر الأخطاء"
+    ],
+    "en": [
+      "Open chat",
+      "Quality and cost",
+      "Last automatic test",
+      "of which side jobs (search, reading, check)",
+      "Last 14 days",
+      "Top customers this month",
+      "Latest stopped messages",
+      "Latest failures"
+    ]
+  },
+  {
+    "route": "/staff/approvals",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "لا توجد نتائج مطابقة",
+      "رقم الطلب",
+      "لا توجد أسعار بانتظار الاعتماد.",
+      "لا توجد مصروفات بانتظار الاعتماد",
+      "لا توجد طلبات بيع آجل بانتظار الاعتماد.",
+      "التنقل بين الصفحات",
+      "ملاحظة (اختياري)",
+      "اعتماد",
+      "رفض",
+      "ملاحظة (مطلوبة عند الرفض)"
+    ],
+    "en": [
+      "No matching results",
+      "Order number",
+      "No prices are waiting for approval.",
+      "No expenses are waiting for approval",
+      "No credit sale requests are waiting for approval.",
+      "Pages",
+      "Note (optional)",
+      "Approve",
+      "Reject",
+      "Note (required to reject)"
+    ]
+  },
+  {
+    "route": "/staff/articles/[id]",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "حذف المقال",
+      "العنوان",
+      "يستخدمه المساعد",
+      "يجاوب منه مساعد العملاء أيضاً (معلومة عامة يصح أن يعرفها العميل)",
+      "حفظ",
+      "إضافة مقال"
+    ],
+    "en": [
+      "Delete article",
+      "Title",
+      "Used by the assistant",
+      "Save",
+      "Add article"
+    ]
+  },
+  {
+    "route": "/staff/articles/new",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "مقال جديد",
+      "العنوان",
+      "يستخدمه المساعد",
+      "يجاوب منه مساعد العملاء أيضاً (معلومة عامة يصح أن يعرفها العميل)",
+      "حفظ",
+      "إضافة مقال"
+    ],
+    "en": [
+      "New article",
+      "Title",
+      "Used by the assistant",
+      "Save",
+      "Add article"
+    ]
+  },
+  {
+    "route": "/staff/articles",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "إضافة مقال",
+      "ابحث في العنوان أو النص",
+      "لا توجد نتائج مطابقة",
+      "لا توجد مقالات بعد",
+      "يستخدمه المساعد",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Add article",
+      "Search the title or the text",
+      "No matching results",
+      "No articles yet",
+      "Used by the assistant",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/assistant",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [],
+    "en": []
+  },
+  {
+    "route": "/staff/audit",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "الإعدادات",
+      "ابحث بالاسم أو اسم المستخدم أو الدور",
+      "لا توجد نتائج مطابقة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Settings",
+      "Search by name, username or role",
+      "No matching results",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/claims/[id]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "المرفقات",
+      "تفاصيل المطالبة",
+      "فتح الشحنة",
+      "فتح الطلب",
+      "سجل المطالبة",
+      "القرار والتحديث",
+      "ملف العميل",
+      "الحالة",
+      "المبلغ المعتمد",
+      "حفظ وإشعار العميل"
+    ],
+    "en": [
+      "Attachments",
+      "Claim details",
+      "Open shipment",
+      "Open order",
+      "Claim history",
+      "Decision and update",
+      "Customer profile",
+      "Status",
+      "Approved amount",
+      "Save and notify customer"
+    ]
+  },
+  {
+    "route": "/staff/claims/new",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "مطالبة جديدة",
+      "اختر العميل",
+      "الاسم، رقم الجوال أو رقم العميل",
+      "لا يوجد عميل بهذه البيانات.",
+      "لا يوجد عملاء بعد.",
+      "إضافة عميل جديد",
+      "إغلاق",
+      "الاسم الكامل",
+      "اسم الشركة",
+      "الدولة",
+      "الجوال",
+      "البريد الإلكتروني",
+      "اختيار العميل المسجّل",
+      "التنقل بين الصفحات",
+      "تغيير العميل",
+      "الشحنة",
+      "فتح المطالبة",
+      "تفاصيل المطالبة",
+      "نوع المطالبة",
+      "المبلغ المطلوب",
+      "الصور والمستندات",
+      "إرسال المطالبة"
+    ],
+    "en": [
+      "New claim",
+      "Choose the customer",
+      "Name, mobile or customer number",
+      "No customer matches.",
+      "No customers yet.",
+      "Add a new customer",
+      "Close",
+      "Full name",
+      "Company name",
+      "Country",
+      "Mobile",
+      "Email",
+      "Choose the existing customer",
+      "Pages",
+      "Change customer",
+      "Shipment",
+      "Open claim",
+      "Claim details",
+      "Claim type",
+      "Amount claimed",
+      "Photos and documents",
+      "Send claim"
+    ]
+  },
+  {
+    "route": "/staff/claims",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "مطالبة جديدة",
+      "لا توجد نتائج مطابقة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "New claim",
+      "No matching results",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/clients/new",
+    "access": [
+      "admin",
+      "ops"
+    ],
+    "ar": [
+      "إضافة عميل جديد",
+      "الاسم الكامل",
+      "اسم الشركة",
+      "الدولة",
+      "البريد الإلكتروني",
+      "اختيار العميل المسجّل"
+    ],
+    "en": [
+      "Add a new customer",
+      "Full name",
+      "Company name",
+      "Country",
+      "Email",
+      "Choose the existing customer"
+    ]
+  },
+  {
+    "route": "/staff/clients",
+    "access": [
+      "admin",
+      "ops"
+    ],
+    "ar": [
+      "العملاء",
+      "إضافة عميل جديد",
+      "ابحث بالاسم أو الجوال أو رقم العميل",
+      "الاسم الكامل",
+      "شحنة جديدة",
+      "طلب جديد",
+      "لا يوجد عميل بهذه البيانات.",
+      "لا يوجد عملاء بعد.",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Customers",
+      "Add a new customer",
+      "Search name, mobile or customer number",
+      "Full name",
+      "New shipment",
+      "New order",
+      "No customer matches.",
+      "No customers yet.",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/containers/[id]",
+    "access": [
+      "admin",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "السعة",
+      "المحمّل",
+      "تجاوز السعة",
+      "المتبقي",
+      "بيانات الحاوية",
+      "تعديل",
+      "قائمة التحميل",
+      "ابحث بالتتبّع أو الطلب أو العميل",
+      "لا توجد نتائج مطابقة",
+      "إزالة",
+      "لا توجد شحنات في الحاوية",
+      "إضافة شحنة",
+      "رقم التتبّع، الطلب أو العميل",
+      "إضافة",
+      "ملف بيانات الحاوية",
+      "طباعة / PDF",
+      "Excel",
+      "تحديث الحالة",
+      "سجل التحديثات",
+      "النوع",
+      "الخط الملاحي",
+      "رقم الرحلة",
+      "ميناء التحميل",
+      "ميناء الوصول",
+      "موعد التجهيز",
+      "المغادرة",
+      "الوصول المتوقع",
+      "ملاحظة",
+      "حفظ",
+      "إنشاء",
+      "إلغاء",
+      "التنقل بين الصفحات",
+      "موعد وصول جديد",
+      "تحديث وإبلاغ العملاء",
+      "حذف الحاوية",
+      "تأكيد الحذف"
+    ],
+    "en": [
+      "Capacity",
+      "Loaded",
+      "Over capacity",
+      "Left",
+      "Container details",
+      "Edit",
+      "Loading list",
+      "Search tracking, order or customer",
+      "No matching results",
+      "Remove",
+      "No shipments in this container",
+      "Add shipment",
+      "Tracking, order or customer",
+      "Add",
+      "Container data file",
+      "Print / PDF",
+      "Excel",
+      "Update status",
+      "Update history",
+      "MSKU1234567",
+      "Type",
+      "Shipping line",
+      "Voyage no.",
+      "Loading port",
+      "Arrival port",
+      "Ready by",
+      "Departure",
+      "ETA",
+      "Note",
+      "Save",
+      "Create",
+      "Cancel",
+      "Pages",
+      "New ETA",
+      "Update and notify customers",
+      "Delete container",
+      "Confirm delete"
+    ]
+  },
+  {
+    "route": "/staff/containers/new",
+    "access": [
+      "admin",
+      "ops"
+    ],
+    "ar": [
+      "حاوية جديدة",
+      "النوع",
+      "الخط الملاحي",
+      "رقم الرحلة",
+      "ميناء التحميل",
+      "ميناء الوصول",
+      "موعد التجهيز",
+      "المغادرة",
+      "الوصول المتوقع",
+      "ملاحظة",
+      "حفظ",
+      "إنشاء",
+      "إلغاء"
+    ],
+    "en": [
+      "New container",
+      "MSKU1234567",
+      "Type",
+      "Shipping line",
+      "Voyage no.",
+      "Loading port",
+      "Arrival port",
+      "Ready by",
+      "Departure",
+      "ETA",
+      "Note",
+      "Save",
+      "Create",
+      "Cancel"
+    ]
+  },
+  {
+    "route": "/staff/containers",
+    "access": [
+      "admin",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "الحاويات",
+      "حاوية جديدة",
+      "حاويات لم تغادر",
+      "حاويات فيها مساحة",
+      "إجمالي المتبقي",
+      "ابحث برقم الحاوية أو الخط أو الرحلة أو الميناء",
+      "الحالة",
+      "لا توجد نتائج مطابقة",
+      "لا توجد حاويات",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Containers",
+      "New container",
+      "Not departed",
+      "With space",
+      "Total left",
+      "Search container no., line, voyage or port",
+      "Status",
+      "No matching results",
+      "No containers",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/customers/[id]/order",
+    "access": [
+      "admin",
+      "support"
+    ],
+    "ar": [
+      "طلب جديد",
+      "الخدمة",
+      "اسم المنتج",
+      "الرابط",
+      "الكمية",
+      "السعر المستهدف",
+      "المواصفات",
+      "حذف",
+      "إضافة منتج",
+      "أكّد العميل مراجعة قائمة المواد المحظورة",
+      "إنشاء الطلب",
+      "شهادة ACD",
+      "شهادة سابر (SABER)",
+      "شهادات أخرى (المطابقة…)",
+      "قالب قائمة التعبئة (Excel)"
+    ],
+    "en": [
+      "New order",
+      "Service",
+      "Product name",
+      "Link",
+      "Quantity",
+      "Target price",
+      "Specs",
+      "Remove",
+      "Add product",
+      "The customer confirmed checking the prohibited goods list",
+      "Create order",
+      "ACD certificate",
+      "SABER certificate",
+      "Other certificates (conformity…)",
+      "Packing list template (Excel)"
+    ]
+  },
+  {
+    "route": "/staff/customers/[id]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "الاسم الكامل",
+      "كشف البضائع",
+      "طلب جديد",
+      "طلب عرض سعر لمنتج",
+      "إعادة تفعيل العميل",
+      "العميل الموقوف لا يستطيع الدخول، ويخرج من كل أجهزته فوراً.",
+      "إيقاف العميل",
+      "ملاحظات",
+      "قنوات التواصل",
+      "بيانات العميل",
+      "الطلبات",
+      "الفواتير",
+      "التذاكر",
+      "تذكرة جديدة",
+      "العناوين",
+      "تعديل بيانات العميل",
+      "حفظ التعديلات",
+      "إلغاء",
+      "اسم الشركة",
+      "البريد الإلكتروني",
+      "التنقل بين الصفحات",
+      "المرحلة",
+      "الجدية",
+      "المتابعة القادمة",
+      "تمت المتابعة",
+      "المصدر",
+      "الموظف المسؤول",
+      "ملاحظة",
+      "ماذا حدث مع العميل؟",
+      "حفظ",
+      "تقييم الجدية بالذكاء الاصطناعي",
+      "جارٍ التقييم…",
+      "إعادة التقييم",
+      "تقييم"
+    ],
+    "en": [
+      "Full name",
+      "Goods statement",
+      "New order",
+      "Product quote request",
+      "Unblock customer",
+      "A blocked customer cannot sign in and is signed out of every device at once.",
+      "Block customer",
+      "Notes",
+      "Contact channels",
+      "Customer details",
+      "Orders",
+      "Invoices",
+      "Tickets",
+      "New ticket",
+      "Addresses",
+      "Edit customer details",
+      "Save changes",
+      "Cancel",
+      "Company name",
+      "Email",
+      "Pages",
+      "Stage",
+      "Seriousness",
+      "Next follow-up",
+      "Followed up",
+      "Source",
+      "Owner",
+      "Note",
+      "What happened with the customer?",
+      "Save",
+      "AI seriousness score",
+      "Scoring…",
+      "Score again",
+      "Score"
+    ],
+    "editorCard": {
+      "ar": "بيانات العميل",
+      "en": "Customer details"
+    }
+  },
+  {
+    "route": "/staff/customers/new",
+    "access": [
+      "admin",
+      "support"
+    ],
+    "ar": [
+      "عميل جديد",
+      "المصدر",
+      "الموظف المسؤول",
+      "ملاحظة",
+      "فتح ملف العميل",
+      "إضافة العميل",
+      "الاسم الكامل",
+      "اسم الشركة",
+      "البريد الإلكتروني"
+    ],
+    "en": [
+      "New customer",
+      "Source",
+      "Owner",
+      "Note",
+      "Open the customer file",
+      "Add customer",
+      "Full name",
+      "Company name",
+      "Email"
+    ]
+  },
+  {
+    "route": "/staff/customers",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "العملاء",
+      "الاسم الكامل",
+      "تقييم الجدية بالذكاء الاصطناعي",
+      "إضافة عميل",
+      "اسم، جوال، بريد، FXL-1001، شركة…",
+      "المرحلة",
+      "لا توجد نتائج مطابقة",
+      "لا يوجد عملاء مطابقون",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Customers",
+      "Full name",
+      "AI seriousness score",
+      "Add customer",
+      "Name, mobile, email, FXL-1001, company…",
+      "Stage",
+      "No matching results",
+      "No matching customers",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/debts",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "الديون المتأخرة",
+      "فواتير متأخرة",
+      "عملاء عليهم متأخرات",
+      "أقدم دين",
+      "لا توجد ديون متأخرة.",
+      "الإجمالي",
+      "إجمالي المتأخر",
+      "ابحث بالعميل أو رقم الفاتورة",
+      "لا توجد نتائج مطابقة",
+      "رمز الحساب",
+      "كشف الحساب",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Overdue debts",
+      "Overdue invoices",
+      "Customers with overdue debts",
+      "Oldest debt",
+      "No overdue debts.",
+      "Total",
+      "Total overdue",
+      "Search by customer or invoice number",
+      "No matching results",
+      "Account code",
+      "Statement",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/distribution",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "كشف الإهمال",
+      "ابحث بالاسم أو رمز الحساب أو الجوال",
+      "لا توجد نتائج مطابقة",
+      "التنقل بين الصفحات",
+      "لا يوجد عملاء هنا",
+      "إلى الموظف",
+      "تأكيد",
+      "إلغاء",
+      "تحديد الكل",
+      "تقييم"
+    ],
+    "en": [
+      "Neglect detection",
+      "Search name, account code or phone",
+      "No matching results",
+      "Pages",
+      "No customers here",
+      "To employee",
+      "Confirm",
+      "Cancel",
+      "Select all",
+      "Score"
+    ]
+  },
+  {
+    "route": "/staff/finance/categories",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "تصنيفات الإيرادات والمصروفات",
+      "تصنيف جديد",
+      "ابحث باسم التصنيف أو الحساب",
+      "لا توجد نتائج مطابقة",
+      "لا توجد تصنيفات",
+      "النوع",
+      "الاسم بالعربية",
+      "الاسم بالإنجليزية",
+      "الحساب المرتبط",
+      "حفظ",
+      "إيقاف",
+      "تفعيل",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Revenue and expense categories",
+      "New category",
+      "Search category or account name",
+      "No matching results",
+      "No categories",
+      "Kind",
+      "Arabic name",
+      "English name",
+      "Linked account",
+      "Save",
+      "Deactivate",
+      "Activate",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/finance/commissions",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "موظفو المبيعات",
+      "طلبات مكتملة",
+      "عرض الطلبات",
+      "اكتب الاسم بالعربية والإنجليزية",
+      "لا توجد نتائج مطابقة",
+      "ابحث برقم الطلب أو العميل",
+      "لا توجد طلبات مكتملة لهذا الموظف في هذا الشهر",
+      "حفظ",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Sales employees",
+      "Completed orders",
+      "Show orders",
+      "Write the Arabic and English names",
+      "No matching results",
+      "Search order no. or customer",
+      "This employee has no completed orders in this month",
+      "Save",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/finance/costs",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "إضافة موظف",
+      "إغلاق",
+      "الحاويات",
+      "لا توجد نتائج مطابقة",
+      "تكاليف مسجّلة على طلبات",
+      "لا توجد تكاليف مسجّلة على طلبات",
+      "التكلفة على",
+      "الحاوية",
+      "رقم الطلب",
+      "نوع التكلفة",
+      "مدفوع من",
+      "المدفوع له",
+      "حفظ",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Add staff member",
+      "Close",
+      "Containers",
+      "No matching results",
+      "Costs recorded on orders",
+      "No costs recorded on orders",
+      "Cost of",
+      "Container",
+      "Order number",
+      "Cost type",
+      "Paid from",
+      "Paid to",
+      "Save",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/finance/entries/[id]",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "تفاصيل القيد",
+      "عرض الإيصال",
+      "تعديل القيد",
+      "حذف",
+      "إلغاء قيد معتمد",
+      "التصنيف",
+      "مدفوع من",
+      "مستلم في",
+      "المدفوع له",
+      "المستلم منه",
+      "حفظ",
+      "حذف القيد نهائياً",
+      "سبب الإلغاء",
+      "إلغاء القيد"
+    ],
+    "en": [
+      "Entry details",
+      "View receipt",
+      "Edit entry",
+      "Delete",
+      "Cancel an approved entry",
+      "Category",
+      "Paid from",
+      "Received into",
+      "Paid to",
+      "Received from",
+      "Save",
+      "Delete this entry for good",
+      "Reason",
+      "Cancel entry"
+    ]
+  },
+  {
+    "route": "/staff/finance/entries",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "إيراد جديد",
+      "مصروف جديد",
+      "إغلاق",
+      "التصنيفات",
+      "الحالة",
+      "من تاريخ",
+      "إلى تاريخ",
+      "لا توجد نتائج مطابقة",
+      "التصنيف",
+      "مدفوع من",
+      "مستلم في",
+      "المدفوع له",
+      "المستلم منه",
+      "حفظ",
+      "لا توجد قيود مطابقة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "New revenue",
+      "New expense",
+      "Close",
+      "Categories",
+      "Status",
+      "From",
+      "To",
+      "No matching results",
+      "Category",
+      "Paid from",
+      "Received into",
+      "Paid to",
+      "Received from",
+      "Save",
+      "No matching entries",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/finance/profit/[orderId]",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "تفاصيل ربح العملية",
+      "رقم الطلب",
+      "فتح الطلب",
+      "هامش الربح",
+      "أسعار الصرف",
+      "المراجعة",
+      "الفواتير",
+      "ملاحظة المراجعة",
+      "اعتماد المراجعة بالأرقام الحالية",
+      "تعليم كمُراجَع",
+      "التراجع عن المراجعة"
+    ],
+    "en": [
+      "Operation profit",
+      "Order number",
+      "Open order",
+      "Margin",
+      "Exchange rates",
+      "Review",
+      "Invoices",
+      "Review note",
+      "Confirm review with current figures",
+      "Mark as reviewed",
+      "Undo review"
+    ]
+  },
+  {
+    "route": "/staff/finance/profit",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "هامش الربح",
+      "أسعار الصرف",
+      "المراجعة",
+      "من تاريخ",
+      "إلى تاريخ",
+      "لا توجد نتائج مطابقة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Margin",
+      "Exchange rates",
+      "Review",
+      "From",
+      "To",
+      "No matching results",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/finance/rates",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "أسعار الصرف",
+      "تسجيل سعر اليوم",
+      "سجل الأسعار",
+      "ابحث بالعملة، التاريخ أو الموظف",
+      "لا توجد نتائج مطابقة",
+      "لا توجد أسعار مسجّلة بعد",
+      "حفظ",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Exchange rates",
+      "Set the rate of the day",
+      "Rate history",
+      "Search currency, date or employee",
+      "No matching results",
+      "No rates entered yet",
+      "Save",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/finance/transfers",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المحاسبة",
+      "إضافة موظف",
+      "تحويلات لم تُستلم",
+      "فروقات تحتاج مراجعة",
+      "إغلاق",
+      "الحالة",
+      "لا توجد نتائج مطابقة",
+      "عرض الإيصال",
+      "من حساب",
+      "إلى حساب",
+      "رقم المرجع",
+      "حفظ",
+      "سبب قبول الفرق",
+      "قبول الفرق",
+      "حذف التحويل",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Accounting",
+      "Add staff member",
+      "Transfers not received yet",
+      "Differences to review",
+      "Close",
+      "Status",
+      "No matching results",
+      "View receipt",
+      "From account",
+      "To account",
+      "Reference",
+      "Save",
+      "Why the difference is accepted",
+      "Accept difference",
+      "Delete transfer",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/invoices/[id]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "تفاصيل الفاتورة",
+      "رقم الفاتورة",
+      "تحميل PDF",
+      "تعديل الفاتورة",
+      "بنود الفاتورة",
+      "بيانات الشحنة",
+      "تعديل بيانات الشحنة",
+      "اعتماد الفاتورة",
+      "إرسال الفاتورة للعميل",
+      "سحب الموافقة",
+      "حذف الفاتورة",
+      "دفعة بانتظار المراجعة",
+      "عرض الإيصال",
+      "تسجيل دفعة",
+      "إلغاء الفاتورة",
+      "العملة",
+      "نوع الفاتورة",
+      "الوصف بالعربي",
+      "الوصف بالإنجليزي",
+      "الكمية",
+      "سعر الوحدة",
+      "حذف البند",
+      "إضافة بند",
+      "ملاحظة تظهر للعميل",
+      "حفظ التعديلات",
+      "حفظ بيانات الشحنة",
+      "إرسال للعميل",
+      "تأكيد الحذف",
+      "تراجع",
+      "المبلغ المستلم فعلياً",
+      "ملاحظة (إلزامية عند الرفض)",
+      "تأكيد الاستلام",
+      "رفض",
+      "المبلغ المستلم",
+      "تاريخ الاستلام",
+      "طريقة السداد",
+      "مرجع أو ملاحظة (يظهر للعميل)",
+      "تسجيل الدفعة",
+      "سبب الإلغاء"
+    ],
+    "en": [
+      "Invoice detail",
+      "Invoice no.",
+      "Download PDF",
+      "Edit invoice",
+      "Invoice lines",
+      "Shipment details",
+      "Edit shipment details",
+      "Approve invoice",
+      "Send the invoice to the customer",
+      "Withdraw approval",
+      "Delete invoice",
+      "Payment to review",
+      "View receipt",
+      "Record a payment",
+      "Void invoice",
+      "Currency",
+      "Invoice kind",
+      "Description (Arabic)",
+      "Description (English)",
+      "Qty",
+      "Unit price",
+      "Remove line",
+      "Add line",
+      "Note shown to the customer",
+      "Save changes",
+      "Save shipment details",
+      "Send to customer",
+      "Confirm delete",
+      "Cancel",
+      "Amount actually received",
+      "Note (required to reject)",
+      "Confirm received",
+      "Reject",
+      "Amount received",
+      "Date received",
+      "Method",
+      "Reference or note (shown to the customer)",
+      "Record payment",
+      "Reason"
+    ]
+  },
+  {
+    "route": "/staff/invoices/new",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "إنشاء فاتورة",
+      "رقم الطلب",
+      "العملة",
+      "نوع الفاتورة",
+      "مهلة السداد (أيام)",
+      "بنود الفاتورة",
+      "الوصف بالعربي",
+      "الوصف بالإنجليزي",
+      "الكمية",
+      "سعر الوحدة",
+      "حذف البند",
+      "إضافة بند",
+      "ملاحظة تظهر للعميل",
+      "إنشاء الفاتورة",
+      "إرسال للمحاسب للموافقة"
+    ],
+    "en": [
+      "Create invoice",
+      "Order no.",
+      "Currency",
+      "Invoice kind",
+      "Payment terms (days)",
+      "Invoice lines",
+      "Description (Arabic)",
+      "Description (English)",
+      "Qty",
+      "Unit price",
+      "Remove line",
+      "Add line",
+      "Note shown to the customer",
+      "Send to the accountant"
+    ]
+  },
+  {
+    "route": "/staff/invoices",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "الفواتير",
+      "مسودات الشحن",
+      "إنشاء فاتورة",
+      "بانتظار الموافقة",
+      "جاهزة للإرسال",
+      "فواتير مفتوحة",
+      "متأخرة",
+      "المالية",
+      "فواتير الشحن قبل وصول الحاوية",
+      "إغلاق",
+      "ابحث برقم الفاتورة أو الطلب أو العميل",
+      "المتأخرة فقط",
+      "تصفية",
+      "لا توجد نتائج مطابقة",
+      "لا توجد فواتير بعد",
+      "إنشاء المسودات الآن",
+      "السعر الافتراضي للمتر المكعب",
+      "عملة فواتير الشحن",
+      "حفظ الإعدادات",
+      "رقم الفاتورة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Invoices",
+      "Shipping drafts",
+      "Create invoice",
+      "Waiting for approval",
+      "Ready to send",
+      "Open invoices",
+      "Overdue",
+      "Finance",
+      "Shipping invoices before a container arrives",
+      "Close",
+      "Search by invoice, order or customer",
+      "Overdue only",
+      "Filter",
+      "No matching results",
+      "No invoices yet",
+      "Create drafts now",
+      "Default price per CBM",
+      "Shipping invoice currency",
+      "Save settings",
+      "Invoice no.",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/neglect",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "لا توجد نتائج مطابقة",
+      "كشف الإهمال",
+      "أرسل ملخص اليوم لي الآن",
+      "عملاء بلا متابعة",
+      "عملاء بلا مسؤول",
+      "متابعات متأخرة",
+      "مهام متأخرة",
+      "ابحث بالعميل أو الموظف أو المهمة",
+      "المتابعة لكل موظف",
+      "غير مهام المتابعة",
+      "العميل",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "No matching results",
+      "Neglect detection",
+      "Send today's summary to me now",
+      "Customers without follow-up",
+      "Customers without an owner",
+      "Overdue follow-ups",
+      "Overdue tasks",
+      "Search customer, employee or task",
+      "Follow-up per employee",
+      "Other than follow-up tasks",
+      "Customer",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/notifications",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "تعليم الكل كمقروء",
+      "ابحث برقم الطلب أو العميل أو نوع التنبيه",
+      "لا توجد نتائج مطابقة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Mark all as read",
+      "Search by order number, customer or kind",
+      "No matching results",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/orders/[id]/packing",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "قائمة التعبئة",
+      "رفع قالب قائمة التعبئة",
+      "ملفات قائمة التعبئة المرفوعة",
+      "بيانات الفاتورة",
+      "رقم الفاتورة",
+      "تاريخ الفاتورة",
+      "الرقم الضريبي للمستلم",
+      "الشاحن (المورد)",
+      "المستلم",
+      "الكراتين",
+      "حذف السطر",
+      "عدد الكراتين المتطابقة",
+      "الوزن الإجمالي للكرتون (كجم)",
+      "اسم الصنف",
+      "رمز HS",
+      "الكمية في الكرتون",
+      "سعر الوحدة (يوان)",
+      "حذف الصنف",
+      "إضافة صنف",
+      "إضافة سطر كراتين",
+      "حفظ قائمة التعبئة"
+    ],
+    "en": [
+      "Packing list",
+      "Upload the packing list template",
+      "Uploaded packing list files",
+      "Invoice details",
+      "Invoice no.",
+      "Invoice date",
+      "Consignee VAT no.",
+      "Shipper (supplier)",
+      "Consignee",
+      "Cartons",
+      "Remove row",
+      "Identical cartons",
+      "Gross weight per carton (kg)",
+      "Item name",
+      "HS code",
+      "Qty per carton",
+      "Unit price (CNY)",
+      "Remove item",
+      "Add item",
+      "Add carton row",
+      "Save packing list"
+    ]
+  },
+  {
+    "route": "/staff/orders/[id]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "أنشأه المساعد الذكي",
+      "قائمة التعبئة",
+      "العميل",
+      "الاسم الكامل",
+      "صفحة العميل",
+      "عروض الأسعار",
+      "إعداد عرض السعر",
+      "الشحنات",
+      "الرد نيابةً عن العميل",
+      "إرسال المسودة للتسعير",
+      "إجراءات داخلية",
+      "تغيير الحالة",
+      "طلب معلومات من العميل",
+      "إنهاء الطلب",
+      "سجل الحالات",
+      "العمليات",
+      "تحويل للعمليات",
+      "القسم",
+      "ملاحظة",
+      "تحديث التحويل",
+      "تحويل",
+      "مراحل الطلب",
+      "المستندات المطلوبة",
+      "فتح الرابط",
+      "محادثات مساعد العملاء",
+      "مستودع الصين",
+      "طرود مستودع الصين في هذا الطلب",
+      "تفاصيل الدفع للمورد",
+      "ملخص قائمة التعبئة",
+      "تعديل قائمة التعبئة",
+      "فتح أداة قائمة التعبئة",
+      "عدد الكراتين",
+      "الحجم الإجمالي (م³)",
+      "الوزن الإجمالي (كجم)",
+      "الملفات المرفقة",
+      "التفاصيل",
+      "اسم المنتج",
+      "المطلوب والمستلم",
+      "نوع المستند",
+      "داخلي: لا يظهر للعميل",
+      "حفظ المستندات",
+      "تفاصيل طلب الفحص",
+      "الفحص",
+      "تقارير الفحص",
+      "الدفع للمورد",
+      "التحويلات للمورد",
+      "إضافة تقرير فحص",
+      "الكمية المفحوصة",
+      "الصور",
+      "حفظ التقرير وإبلاغ العميل",
+      "تسجيل تحويل للمورد",
+      "رقم مرجع التحويل",
+      "الإيصال",
+      "حفظ التحويل وإبلاغ العميل",
+      "بنود شائعة",
+      "البند",
+      "البند (عربي)",
+      "البند (English)",
+      "سعر الوحدة",
+      "إضافة بند",
+      "عرض السعر",
+      "العملة",
+      "صالح حتى",
+      "ملاحظة للعميل",
+      "إرسال العرض للعميل",
+      "إنشاء شحنة",
+      "بيانات الشحنة",
+      "الناقل",
+      "رقم الحاوية",
+      "بوليصة الشحن (B/L / AWB)",
+      "رابط تتبّع الناقل",
+      "المرحلة الحالية",
+      "المرحلة",
+      "الموقع الحالي",
+      "كيف أبلغك العميل؟",
+      "تسجيل الموافقة",
+      "تسجيل الرفض",
+      "أكّد العميل مراجعة قائمة المواد المحظورة",
+      "إرسال للتسعير",
+      "ملصقات الكراتين",
+      "حفظ",
+      "فتح الملصقات",
+      "البيع الآجل",
+      "مدة السداد (بالأيام)",
+      "السبب",
+      "طلب بيع آجل",
+      "شراء بالنيابة",
+      "مراحل الشراء",
+      "ابدأ على أي حال",
+      "تحديث المرحلة",
+      "المصنع",
+      "رابط المنتج",
+      "التكاليف المباشرة",
+      "الحالة الجديدة",
+      "ملاحظة (اختياري)",
+      "تحديث الحالة",
+      "ما المطلوب من العميل؟",
+      "إرسال الطلب للعميل",
+      "تحديد الطلب كمكتمل"
+    ],
+    "en": [
+      "Prepared by the AI assistant",
+      "Packing list",
+      "Customer",
+      "Full name",
+      "Customer page",
+      "Quotes",
+      "Build a quote",
+      "Shipments",
+      "Answer for the customer",
+      "Send the draft for pricing",
+      "Internal actions",
+      "Change status",
+      "Request information",
+      "Complete the order",
+      "Status history",
+      "Operations",
+      "Hand over to operations",
+      "Department",
+      "Note",
+      "Update hand-over",
+      "Hand over",
+      "Order progress",
+      "Required documents",
+      "Open link",
+      "Customer assistant chats",
+      "China warehouse",
+      "China warehouse parcels on this request",
+      "Supplier payment details",
+      "Packing list summary",
+      "Edit packing list",
+      "Open the packing list tool",
+      "Cartons",
+      "Total volume (CBM)",
+      "Total weight (kg)",
+      "Attached files",
+      "Details",
+      "Product name",
+      "Expected vs received",
+      "Document type",
+      "Internal: hidden from the customer",
+      "Save documents",
+      "Inspection request details",
+      "Inspection",
+      "Inspection reports",
+      "Supplier payment",
+      "Payments to the supplier",
+      "Add inspection report",
+      "Checked quantity",
+      "Photos",
+      "Save report and notify customer",
+      "Record a supplier payment",
+      "Transfer reference",
+      "Receipt",
+      "Save payment and notify customer",
+      "Common lines",
+      "Item",
+      "Label (Arabic)",
+      "Label (English)",
+      "Unit price",
+      "Add line",
+      "Quote",
+      "Currency",
+      "Valid until",
+      "Note to the customer",
+      "Send quote to customer",
+      "Create shipment",
+      "Shipment information",
+      "Carrier",
+      "Maersk, COSCO, Saudia Cargo",
+      "Container no.",
+      "MSKU1234567",
+      "Bill of lading (B/L / AWB)",
+      "Carrier tracking link",
+      "Current stage",
+      "Stage",
+      "Current location",
+      "How did the customer tell you?",
+      "Record the acceptance",
+      "Record the rejection",
+      "The customer confirmed checking the prohibited goods list",
+      "Send for pricing",
+      "Carton labels",
+      "Number of cartons",
+      "Total volume (m³)",
+      "Save",
+      "Open labels",
+      "Credit sale",
+      "Payment term (days)",
+      "Reason",
+      "Request credit sale",
+      "Buying on behalf",
+      "Purchase stages",
+      "Start anyway",
+      "Update stage",
+      "Factory",
+      "Product link",
+      "Direct costs",
+      "New status",
+      "Note (optional)",
+      "Update status",
+      "What do you need from the customer?",
+      "Send to customer",
+      "Mark as completed"
+    ]
+  },
+  {
+    "route": "/staff/orders/new",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "طلب جديد",
+      "خدمات أخرى (توريد، فحص، سيارات…)",
+      "بضاعة العميل في مستودع الصين",
+      "اختر العميل",
+      "الاسم، رقم الجوال أو رقم العميل",
+      "لا يوجد عميل بهذه البيانات.",
+      "لا يوجد عملاء بعد.",
+      "إضافة عميل جديد",
+      "إغلاق",
+      "الاسم الكامل",
+      "اسم الشركة",
+      "الدولة",
+      "البريد الإلكتروني",
+      "اختيار العميل المسجّل",
+      "التنقل بين الصفحات",
+      "تغيير العميل",
+      "ابحث برقم الإيصال أو المورّد أو التتبّع",
+      "اختيار الكل",
+      "اختيار",
+      "اشحن المختارة",
+      "مستودع الصين",
+      "السابق",
+      "التالي",
+      "التفاصيل",
+      "اكتب الاسم الكامل (3 أحرف على الأقل).",
+      "مدينة الاستلام في الصين",
+      "دولة الوصول",
+      "عنوان المستودع",
+      "الحاويات",
+      "تغيير الاختيار",
+      "التجميع",
+      "هل تريد أن يدفع فليكس للمورد نيابةً عنك؟",
+      "ملاحظات إضافية",
+      "شهادة ACD",
+      "شهادة سابر (SABER)",
+      "شهادات أخرى (المطابقة…)",
+      "قالب قائمة التعبئة (Excel)",
+      "عنوان البنك",
+      "إلغاء",
+      "قائمة المواد المحظورة والمقيدة",
+      "حفظ كمسودة",
+      "إرسال الطلب للتسعير",
+      "الاسم التجاري للمستورد",
+      "رقم السجل التجاري",
+      "الرقم الضريبي (VAT)",
+      "بلد التصدير",
+      "بلد الاستيراد",
+      "طريقة الشحن",
+      "ميناء أو مطار الوصول",
+      "تاريخ الوصول المتوقع",
+      "رقم بوليصة الشحن (B/L) أو بوليصة الشحن الجوي (AWB)",
+      "وصف البضاعة",
+      "قيمة البضاعة",
+      "العملة",
+      "هل تحتاج توصيل البضاعة بعد التخليص؟",
+      "عنوان التوصيل",
+      "أضف عنواناً من حسابي",
+      "حذف المنتج",
+      "اسم المنتج",
+      "رابط المنتج",
+      "المواصفات",
+      "الكمية",
+      "إضافة منتج",
+      "الميزانية الإجمالية",
+      "مدينة الوصول",
+      "اشحنوها لي بعد الشراء",
+      "فحص الجودة قبل الشحن",
+      "مدينة التحميل",
+      "مدينة التنزيل",
+      "عنوان التحميل",
+      "أو اكتب عنوان التنزيل",
+      "عنوان التنزيل",
+      "نوع المركبة",
+      "عدد القطع",
+      "الوزن (كجم)",
+      "الحجم (م³)",
+      "تاريخ التحميل"
+    ],
+    "en": [
+      "New order",
+      "Other services (sourcing, inspection, cars…)",
+      "Customer goods in the China warehouse",
+      "Choose the customer",
+      "Name, mobile or customer number",
+      "No customer matches.",
+      "No customers yet.",
+      "Add a new customer",
+      "Close",
+      "Full name",
+      "Company name",
+      "Country",
+      "Email",
+      "Choose the existing customer",
+      "Pages",
+      "Change customer",
+      "Search receipt no., supplier or tracking",
+      "Select all",
+      "Select",
+      "Ship selected",
+      "China warehouse",
+      "Previous",
+      "Next",
+      "Details",
+      "Enter the full name (at least 3 characters).",
+      "Pickup city in China",
+      "Destination country",
+      "Warehouse address",
+      "Containers",
+      "Change selection",
+      "Consolidation",
+      "Should FXL pay the supplier for you?",
+      "Extra notes",
+      "ACD certificate",
+      "SABER certificate",
+      "Other certificates (conformity…)",
+      "Packing list template (Excel)",
+      "Bank address",
+      "Cancel",
+      "prohibited and restricted goods list",
+      "Save draft",
+      "Send for pricing",
+      "Importer commercial name",
+      "Commercial registration (CR) number",
+      "VAT number",
+      "Export country",
+      "Import country",
+      "Shipping mode",
+      "Arrival port or airport",
+      "Expected arrival date",
+      "Bill of lading (B/L) or air waybill (AWB) number",
+      "Goods description",
+      "Goods value",
+      "Currency",
+      "Do you need delivery after clearance?",
+      "Delivery address",
+      "Add an address in my account",
+      "Additional notes",
+      "Remove product",
+      "Product name",
+      "Product link",
+      "Specifications",
+      "Quantity",
+      "Add product",
+      "Total budget",
+      "Destination city",
+      "Ship it to me after buying",
+      "Quality inspection before shipping",
+      "Pickup city",
+      "Drop-off city",
+      "Pickup address",
+      "Or type the drop-off address",
+      "Drop-off address",
+      "Vehicle type",
+      "Cargo description",
+      "Pieces",
+      "Weight (kg)",
+      "Volume (CBM)",
+      "Pickup date"
+    ]
+  },
+  {
+    "route": "/staff/orders",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "الطلبات",
+      "طلب جديد",
+      "رقم الطلب، العميل، الجوال أو البضاعة",
+      "المصدر",
+      "لا توجد نتائج مطابقة",
+      "لا توجد طلبات في هذه القائمة.",
+      "تغيير الحالة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Orders",
+      "New order",
+      "Order no., customer, mobile or goods",
+      "Source",
+      "No matching results",
+      "No orders in this queue.",
+      "Change status",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "لوحة التحكم",
+      "بانتظار التسعير",
+      "بانتظار العميل",
+      "تحويلات للمراجعة",
+      "تذاكر مفتوحة",
+      "شحنات في الطريق",
+      "فواتير بانتظار المراجعة",
+      "ديون متأخرة",
+      "مصروفات بانتظار مشعل",
+      "مسودات الفواتير",
+      "الديون المستحقة",
+      "التقارير المالية",
+      "مهامي المستحقة",
+      "عرض الكل",
+      "مهام متأخرة",
+      "أقدم الطلبات بانتظار التسعير",
+      "طلبات تنتظر إجراء العميل",
+      "متابعات مستحقة",
+      "تحويلات بنكية للمراجعة",
+      "تذاكر تنتظر الرد",
+      "طلبات اليوم",
+      "العملاء",
+      "عملاء جدد اليوم",
+      "جدد هذا الأسبوع",
+      "جدد هذا الشهر",
+      "عملاء غير مسندين",
+      "أحدث العملاء",
+      "تقييم الجدية بالذكاء الاصطناعي",
+      "الطلبات",
+      "طلبات هذا الشهر",
+      "مكتملة هذا الشهر",
+      "مفتوحة الآن",
+      "طلبات متأخرة",
+      "الحاويات",
+      "في الصين",
+      "في البحر",
+      "وصلت",
+      "متأخرة",
+      "المالية هذا الشهر (دولار)",
+      "التقرير الشهري",
+      "الديون",
+      "إجمالي المبيعات",
+      "الإيرادات",
+      "المصروفات",
+      "صافي الربح",
+      "فواتير غير مدفوعة",
+      "بضائع لم تكتمل",
+      "التفاصيل",
+      "مؤشرات اليوم",
+      "العمليات",
+      "المساحة المتبقية في الحاويات",
+      "حاويات متأخرة"
+    ],
+    "en": [
+      "Dashboard",
+      "Awaiting pricing",
+      "Waiting for customer",
+      "Transfers to review",
+      "Open tickets",
+      "Shipments in transit",
+      "Invoices awaiting review",
+      "Overdue debts",
+      "Expenses waiting for Mishal",
+      "Invoice drafts",
+      "Financial reports",
+      "My tasks due",
+      "View all",
+      "Overdue tasks",
+      "Oldest orders awaiting pricing",
+      "Orders waiting for the customer",
+      "Follow-ups due",
+      "Bank transfers to review",
+      "Tickets waiting for a reply",
+      "Today's orders",
+      "Customers",
+      "New customers today",
+      "New this week",
+      "New this month",
+      "Unassigned customers",
+      "Newest customers",
+      "AI seriousness score",
+      "Orders",
+      "Orders this month",
+      "Completed this month",
+      "Open now",
+      "Late orders",
+      "Containers",
+      "In China",
+      "At sea",
+      "Arrived",
+      "Late",
+      "Finance this month (USD)",
+      "Monthly report",
+      "Debts",
+      "Total sales",
+      "Revenues",
+      "Expenses",
+      "Net profit",
+      "Unpaid invoices",
+      "Incomplete goods",
+      "Details",
+      "Today",
+      "Operations",
+      "Space left in containers",
+      "Late containers"
+    ]
+  },
+  {
+    "route": "/staff/payments/[id]",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "تفاصيل الدفعة",
+      "رمز الحساب",
+      "عرض الإيصال",
+      "مراجعة",
+      "المبلغ المستلم فعلياً",
+      "ملاحظة (إلزامية عند الرفض)",
+      "تأكيد الاستلام",
+      "رفض"
+    ],
+    "en": [
+      "Payment details",
+      "Account code",
+      "View receipt",
+      "Review",
+      "Amount actually received",
+      "Note (required to reject)",
+      "Confirm received",
+      "Reject"
+    ]
+  },
+  {
+    "route": "/staff/payments/new",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "تسجيل دفعة",
+      "تغيير الفاتورة",
+      "فتح التحويل",
+      "اختر الفاتورة",
+      "ابحث برقم الفاتورة أو الطلب أو العميل",
+      "لا توجد نتائج مطابقة",
+      "لا توجد فواتير غير مسددة.",
+      "المبلغ المستلم",
+      "تاريخ الاستلام",
+      "طريقة السداد",
+      "مرجع أو ملاحظة (يظهر للعميل)",
+      "تسجيل الدفعة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Record a payment",
+      "Change invoice",
+      "Open the transfer",
+      "Choose the invoice",
+      "Search by invoice, order or customer",
+      "No matching results",
+      "No unpaid invoices.",
+      "Amount received",
+      "Date received",
+      "Method",
+      "Reference or note (shown to the customer)",
+      "Record payment",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/payments",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "المدفوعات",
+      "تسجيل دفعة",
+      "ابحث برقم الفاتورة أو العميل أو المبلغ",
+      "رقم الفاتورة",
+      "لا توجد نتائج مطابقة",
+      "لا توجد مدفوعات.",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Payments",
+      "Record a payment",
+      "Search by invoice, customer or amount",
+      "Invoice no.",
+      "No matching results",
+      "No payments.",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/performance/[id]",
+    "access": [
+      "admin",
+      "support"
+    ],
+    "ar": [
+      "الوضع الحالي",
+      "آخر 6 أشهر",
+      "ابحث باسم الموظف",
+      "لا توجد نتائج مطابقة",
+      "تحليل الأداء بالذكاء الاصطناعي",
+      "التنقل بين الصفحات",
+      "جارٍ التحليل…",
+      "أعد التحليل",
+      "حلّل الأداء"
+    ],
+    "en": [
+      "Right now",
+      "Last 6 months",
+      "Search employee name",
+      "No matching results",
+      "AI performance analysis",
+      "Pages",
+      "Analysing…",
+      "Analyse again",
+      "Analyse performance"
+    ]
+  },
+  {
+    "route": "/staff/performance",
+    "access": [
+      "admin",
+      "support",
+      "ops"
+    ],
+    "ar": [
+      "لا توجد نتائج مطابقة",
+      "لا يوجد موظفو تشغيل",
+      "لا توجد طلبات مكتملة في هذا الشهر",
+      "مؤشراتي",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "No matching results",
+      "No operations employees",
+      "No completed orders in this month",
+      "My indicators",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/pricing/[id]",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "تعديل الرحلة",
+      "إضافة رحلة",
+      "اسم الميناء",
+      "شركة الشحن البحري",
+      "تاريخ المغادرة",
+      "تاريخ الوصول",
+      "تعديل",
+      "ملاحظة"
+    ],
+    "en": [
+      "PIL, CMA, MSC"
+    ]
+  },
+  {
+    "route": "/staff/pricing/new",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "تعديل الرحلة",
+      "إضافة رحلة",
+      "اسم الميناء",
+      "شركة الشحن البحري",
+      "تاريخ المغادرة",
+      "تاريخ الوصول",
+      "تعديل",
+      "ملاحظة"
+    ],
+    "en": [
+      "PIL, CMA, MSC"
+    ]
+  },
+  {
+    "route": "/staff/pricing",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "رحلات متاحة",
+      "تنتهي خلال 3 أيام",
+      "رحلات منتهية",
+      "الميناء أو شركة الشحن",
+      "ميناء الوصول",
+      "ميناء الشحن",
+      "الحالة",
+      "عرض",
+      "إلغاء التصفية",
+      "سجل التغييرات",
+      "لا توجد تغييرات بعد.",
+      "الرحلات",
+      "إغلاق",
+      "استيراد Excel",
+      "إضافة رحلة",
+      "اختر ملف الأسعار (.xlsx أو .csv)",
+      "معاينة",
+      "تصحيح",
+      "تعديل",
+      "استبعاد",
+      "ملاحظة",
+      "المبلغ",
+      "العملة",
+      "تكرار",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/reports",
+    "access": [
+      "admin",
+      "finance"
+    ],
+    "ar": [
+      "تنزيل Excel",
+      "طباعة / PDF",
+      "عرض",
+      "عملات بلا سعر صرف",
+      "ابحث في جداول التقرير",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Download Excel",
+      "Print / PDF",
+      "Show",
+      "Currencies without a rate",
+      "Search the report tables",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/settings/mcp",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "الإعدادات"
+    ],
+    "en": [
+      "Settings"
+    ]
+  },
+  {
+    "route": "/staff/settings",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "الإعدادات",
+      "اسم المستخدم",
+      "كلمة المرور",
+      "طرق التواصل",
+      "الأجهزة والجلسات",
+      "تسجيل الخروج",
+      "تسجيل الخروج من الأجهزة الأخرى",
+      "حفظ",
+      "كلمة مرور جديدة",
+      "تغيير كلمة المرور",
+      "البريد الإلكتروني الجديد",
+      "رقم الجوال الجديد",
+      "إرسال الرمز",
+      "إلغاء",
+      "توثيق",
+      "تغيير",
+      "تأكيد الرمز"
+    ],
+    "en": [
+      "Settings",
+      "Username",
+      "Password",
+      "Contact channels",
+      "Devices and sessions",
+      "Sign out",
+      "Sign out of other devices",
+      "Save",
+      "New password",
+      "Set password",
+      "New email address",
+      "New mobile number",
+      "Send code",
+      "Cancel",
+      "Verify",
+      "Change",
+      "Confirm code"
+    ]
+  },
+  {
+    "route": "/staff/shipment-statuses",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "الإعدادات",
+      "المراحل الأساسية",
+      "حالات إضافية",
+      "حفظ",
+      "الاسم بالعربية",
+      "الاسم بالإنجليزية",
+      "المرحلة الأساسية",
+      "إضافة حالة",
+      "مفعّل",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Settings",
+      "Base stages",
+      "Custom statuses",
+      "Save",
+      "Arabic name",
+      "English name",
+      "Base stage",
+      "Add status",
+      "Active",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/shipments/[id]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "تفاصيل الشحنة",
+      "رقم التتبّع",
+      "بيانات الشحنة",
+      "تتبّع لدى الناقل",
+      "العميل",
+      "إضافة تحديث",
+      "سجل التتبّع",
+      "مراحل الشحنة",
+      "المرحلة",
+      "وقت الحدث",
+      "الحالة التفصيلية",
+      "الموقع",
+      "ملاحظة",
+      "حفظ التحديث"
+    ],
+    "en": [
+      "Shipment details",
+      "Tracking no.",
+      "Shipment information",
+      "Track with carrier",
+      "Customer",
+      "Add update",
+      "Tracking log",
+      "Shipment stages",
+      "Stage",
+      "Event time",
+      "Detailed status",
+      "Location",
+      "Note",
+      "Save update"
+    ]
+  },
+  {
+    "route": "/staff/shipments/new",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "شحنة جديدة",
+      "اختر العميل",
+      "الاسم، رقم الجوال أو رقم العميل",
+      "لا يوجد عميل بهذه البيانات.",
+      "لا يوجد عملاء بعد.",
+      "إضافة عميل جديد",
+      "إغلاق",
+      "الاسم الكامل",
+      "اسم الشركة",
+      "الدولة",
+      "البريد الإلكتروني",
+      "اختيار العميل المسجّل",
+      "التنقل بين الصفحات",
+      "تغيير العميل",
+      "الطلب",
+      "اختر الطلب",
+      "دولة الوصول",
+      "إلغاء",
+      "إنشاء الشحنة",
+      "شهادة ACD",
+      "شهادة سابر (SABER)",
+      "شهادات أخرى (المطابقة…)",
+      "بيانات الشحنة",
+      "الناقل",
+      "رقم الحاوية",
+      "بوليصة الشحن (B/L / AWB)",
+      "رابط تتبّع الناقل",
+      "المرحلة الحالية",
+      "المرحلة",
+      "الموقع الحالي"
+    ],
+    "en": [
+      "New shipment",
+      "Choose the customer",
+      "Name, mobile or customer number",
+      "No customer matches.",
+      "No customers yet.",
+      "Add a new customer",
+      "Close",
+      "Full name",
+      "Company name",
+      "Country",
+      "Email",
+      "Choose the existing customer",
+      "Pages",
+      "Change customer",
+      "Order",
+      "Choose the order",
+      "Destination country",
+      "Cancel",
+      "Create shipment",
+      "ACD certificate",
+      "SABER certificate",
+      "Other certificates (conformity…)",
+      "Shipment information",
+      "Carrier",
+      "Maersk, COSCO, Saudia Cargo",
+      "Container no.",
+      "MSKU1234567",
+      "Bill of lading (B/L / AWB)",
+      "Carrier tracking link",
+      "Current stage",
+      "Stage",
+      "Current location"
+    ]
+  },
+  {
+    "route": "/staff/shipments",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "الشحنات",
+      "إضافة عميل جديد",
+      "شحنة جديدة",
+      "رقم التتبّع، الحاوية، الطلب أو العميل",
+      "المصدر",
+      "لا توجد شحنات.",
+      "رقم التتبّع",
+      "المرحلة",
+      "تفاصيل",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Shipments",
+      "Add a new customer",
+      "New shipment",
+      "Tracking, container, order no. or customer",
+      "Source",
+      "No shipments.",
+      "Tracking no.",
+      "Stage",
+      "Details",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/stages",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "الإعدادات",
+      "حفظ"
+    ],
+    "en": [
+      "Settings",
+      "Save"
+    ]
+  },
+  {
+    "route": "/staff/store/[id]",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "تعديل المنتج",
+      "إخفاء أو حذف",
+      "طلبات عروض الأسعار",
+      "البيانات الأساسية",
+      "العلامة التجارية",
+      "الموديل",
+      "وصف قصير بالعربية",
+      "وصف قصير بالإنجليزية",
+      "المميزات والمواصفات",
+      "المميزات بالعربية",
+      "المميزات بالإنجليزية",
+      "المواصفات بالعربية",
+      "المواصفات بالإنجليزية",
+      "رابط كتالوج المورّد",
+      "ملاحظة داخلية (لا تظهر للعميل)",
+      "إضافة المنتج",
+      "تقديم",
+      "تأخير",
+      "حذف الصورة",
+      "جارٍ الرفع…",
+      "رفع صور",
+      "إظهار المنتج",
+      "إخفاء المنتج"
+    ],
+    "en": [
+      "Edit product",
+      "Hide or delete",
+      "Quote requests",
+      "Basics",
+      "Brand",
+      "Model",
+      "shantui-se220lc",
+      "Short description in Arabic",
+      "Short description in English",
+      "Features and specifications",
+      "Features in Arabic",
+      "Features in English",
+      "Specifications in Arabic",
+      "Specifications in English",
+      "Supplier catalogue link",
+      "Internal note (never shown to customers)",
+      "Add product",
+      "Move earlier",
+      "Move later",
+      "Remove image",
+      "Uploading…",
+      "Upload images",
+      "Show product",
+      "Hide product"
+    ]
+  },
+  {
+    "route": "/staff/store/categories/[id]",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "حذف",
+      "إضافة فئة"
+    ],
+    "en": [
+      "Delete",
+      "heavy-equipment",
+      "Add category"
+    ]
+  },
+  {
+    "route": "/staff/store/categories/new",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "فئة جديدة",
+      "إضافة فئة"
+    ],
+    "en": [
+      "New category",
+      "heavy-equipment",
+      "Add category"
+    ]
+  },
+  {
+    "route": "/staff/store/categories",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "إضافة موظف",
+      "اسم الفئة",
+      "لا توجد نتائج مطابقة",
+      "الظهور",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Add staff member",
+      "Category name",
+      "No matching results",
+      "Visibility",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/store/new",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "منتج جديد",
+      "البيانات الأساسية",
+      "العلامة التجارية",
+      "الموديل",
+      "وصف قصير بالعربية",
+      "وصف قصير بالإنجليزية",
+      "المميزات والمواصفات",
+      "المميزات بالعربية",
+      "المميزات بالإنجليزية",
+      "المواصفات بالعربية",
+      "المواصفات بالإنجليزية",
+      "رابط كتالوج المورّد",
+      "ملاحظة داخلية (لا تظهر للعميل)",
+      "إضافة المنتج",
+      "تقديم",
+      "تأخير",
+      "حذف الصورة",
+      "جارٍ الرفع…",
+      "رفع صور"
+    ],
+    "en": [
+      "New product",
+      "Basics",
+      "Brand",
+      "Model",
+      "shantui-se220lc",
+      "Short description in Arabic",
+      "Short description in English",
+      "Features and specifications",
+      "Features in Arabic",
+      "Features in English",
+      "Specifications in Arabic",
+      "Specifications in English",
+      "Supplier catalogue link",
+      "Internal note (never shown to customers)",
+      "Add product",
+      "Move earlier",
+      "Move later",
+      "Remove image",
+      "Uploading…",
+      "Upload images"
+    ]
+  },
+  {
+    "route": "/staff/store",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "طلبات عروض الأسعار",
+      "الفئات",
+      "إضافة منتج",
+      "اسم المنتج، العلامة أو الموديل",
+      "الفئة",
+      "الظهور",
+      "لا توجد نتائج مطابقة",
+      "بلا صورة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Quote requests",
+      "Categories",
+      "Add product",
+      "Product name, brand or model",
+      "Category",
+      "Visibility",
+      "No matching results",
+      "No image",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/store/requests/new",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "طلب عرض سعر لمنتج",
+      "لا توجد صورة",
+      "تغيير المنتج",
+      "ابحث باسم المنتج أو الماركة أو الموديل",
+      "لا توجد نتائج مطابقة",
+      "لا توجد منتجات.",
+      "اختر العميل",
+      "الاسم، رقم الجوال أو رقم العميل",
+      "لا يوجد عميل بهذه البيانات.",
+      "لا يوجد عملاء بعد.",
+      "إضافة عميل جديد",
+      "إغلاق",
+      "الاسم الكامل",
+      "اسم الشركة",
+      "الدولة",
+      "البريد الإلكتروني",
+      "اختيار العميل المسجّل",
+      "التنقل بين الصفحات",
+      "تغيير العميل",
+      "الكمية",
+      "مثال: ميناء الوصول، المواصفات المطلوبة، موعد الاستلام",
+      "إرسال الطلب"
+    ],
+    "en": [
+      "Product quote request",
+      "No image",
+      "Change product",
+      "Search by product name, brand or model",
+      "No matching results",
+      "No products.",
+      "Choose the customer",
+      "Name, mobile or customer number",
+      "No customer matches.",
+      "No customers yet.",
+      "Add a new customer",
+      "Close",
+      "Full name",
+      "Company name",
+      "Country",
+      "Email",
+      "Choose the existing customer",
+      "Pages",
+      "Change customer",
+      "Quantity",
+      "For example: destination port, required specification, when you need it",
+      "Send request"
+    ]
+  },
+  {
+    "route": "/staff/store/requests",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "طلب عرض سعر لمنتج",
+      "المنتج، اسم العميل أو جواله",
+      "لا توجد نتائج مطابقة",
+      "بلا صورة",
+      "الاسم الكامل",
+      "الحالة",
+      "ملاحظة الموظف",
+      "حفظ",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Product quote request",
+      "Product, customer name or mobile",
+      "No matching results",
+      "No image",
+      "Full name",
+      "Status",
+      "Staff note",
+      "Save",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tasks/[id]/edit",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "تعديل المهمة",
+      "المهمة",
+      "الوصف",
+      "إسناد إلى",
+      "كل الموظفين",
+      "رقم الطلب",
+      "رقم تتبع الشحنة",
+      "حفظ",
+      "إنشاء",
+      "اسم المشروع",
+      "مشروع جديد"
+    ],
+    "en": [
+      "Edit task",
+      "Task",
+      "Description",
+      "Assign to",
+      "All staff",
+      "Order number",
+      "Shipment tracking number",
+      "Save",
+      "Create",
+      "Project name",
+      "New project"
+    ]
+  },
+  {
+    "route": "/staff/tasks/[id]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "حذف",
+      "التفاصيل",
+      "العميل",
+      "قائمة التحقق",
+      "المرفقات",
+      "تحميل",
+      "التعليقات",
+      "حذف التعليق",
+      "سجل النشاط",
+      "بند جديد",
+      "إضافة موظف",
+      "اكتب تعليقاً…",
+      "إرسال",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Delete",
+      "Details",
+      "Customer",
+      "Checklist",
+      "Attachments",
+      "Download",
+      "Comments",
+      "Delete comment",
+      "Activity",
+      "New item",
+      "Add staff member",
+      "Write a comment…",
+      "Send",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tasks/board",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "عروض المهام",
+      "بحث",
+      "عنوان المهمة أو العميل",
+      "الموظف",
+      "التصنيف",
+      "من تاريخ",
+      "إلى تاريخ",
+      "الترتيب"
+    ],
+    "en": [
+      "Task views",
+      "Search",
+      "Task title or customer",
+      "Employee",
+      "Label",
+      "From",
+      "To",
+      "Sort"
+    ]
+  },
+  {
+    "route": "/staff/tasks/calendar",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "الشهر السابق",
+      "هذا الشهر",
+      "الشهر التالي",
+      "عروض المهام",
+      "بحث",
+      "عنوان المهمة أو العميل",
+      "الموظف",
+      "التصنيف",
+      "من تاريخ",
+      "إلى تاريخ",
+      "الترتيب"
+    ],
+    "en": [
+      "Previous month",
+      "This month",
+      "Next month",
+      "Task views",
+      "Search",
+      "Task title or customer",
+      "Employee",
+      "Label",
+      "From",
+      "To",
+      "Sort"
+    ]
+  },
+  {
+    "route": "/staff/tasks/labels",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "إضافة تصنيف",
+      "التصنيفات",
+      "ابحث باسم التصنيف",
+      "لا توجد نتائج مطابقة",
+      "لا توجد تصنيفات",
+      "عروض المهام",
+      "حفظ",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Add label",
+      "Labels",
+      "Search by label name",
+      "No matching results",
+      "No labels",
+      "Task views",
+      "Save",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tasks/list",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "لا توجد نتائج مطابقة",
+      "عروض المهام",
+      "بحث",
+      "عنوان المهمة أو العميل",
+      "الموظف",
+      "الحالة",
+      "التصنيف",
+      "من تاريخ",
+      "إلى تاريخ",
+      "الترتيب",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "No matching results",
+      "Task views",
+      "Search",
+      "Task title or customer",
+      "Employee",
+      "Status",
+      "Label",
+      "From",
+      "To",
+      "Sort",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tasks/new",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "المهمة",
+      "الوصف",
+      "إسناد إلى",
+      "كل الموظفين",
+      "رقم الطلب",
+      "رقم تتبع الشحنة",
+      "حفظ",
+      "إنشاء",
+      "اسم المشروع",
+      "مشروع جديد"
+    ],
+    "en": [
+      "Task",
+      "Description",
+      "Assign to",
+      "All staff",
+      "Order number",
+      "Shipment tracking number",
+      "Save",
+      "Create",
+      "Project name",
+      "New project"
+    ]
+  },
+  {
+    "route": "/staff/tasks",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "ابحث بعنوان المهمة أو العميل",
+      "لا توجد نتائج مطابقة",
+      "عروض المهام",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Search by task title or customer",
+      "No matching results",
+      "Task views",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tasks/projects/[pid]/edit",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "تعديل المشروع",
+      "اسم المشروع",
+      "الوصف",
+      "مالك المشروع",
+      "الحالة",
+      "البداية",
+      "النهاية",
+      "الأعضاء",
+      "حفظ",
+      "إنشاء"
+    ],
+    "en": [
+      "Edit project",
+      "Project name",
+      "Description",
+      "Project owner",
+      "Status",
+      "Start",
+      "End",
+      "Members",
+      "Save",
+      "Create"
+    ]
+  },
+  {
+    "route": "/staff/tasks/projects/[pid]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "لوحة المشروع",
+      "مهمة في المشروع",
+      "التقدم",
+      "الأعضاء",
+      "للتنفيذ",
+      "قيد التنفيذ",
+      "بانتظار",
+      "المهام",
+      "ابحث بعنوان المهمة أو العميل",
+      "لا توجد نتائج مطابقة",
+      "لا توجد مهام في هذا المشروع",
+      "عروض المهام",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Project board",
+      "Task in this project",
+      "Progress",
+      "Members",
+      "To do",
+      "In progress",
+      "Waiting",
+      "Tasks",
+      "Search by task title or customer",
+      "No matching results",
+      "No tasks in this project",
+      "Task views",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tasks/projects/new",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "مشروع جديد",
+      "اسم المشروع",
+      "الوصف",
+      "مالك المشروع",
+      "الحالة",
+      "البداية",
+      "النهاية",
+      "الأعضاء",
+      "حفظ",
+      "إنشاء"
+    ],
+    "en": [
+      "New project",
+      "Project name",
+      "Description",
+      "Project owner",
+      "Status",
+      "Start",
+      "End",
+      "Members",
+      "Save",
+      "Create"
+    ]
+  },
+  {
+    "route": "/staff/tasks/projects",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "مشروع جديد",
+      "المشاريع",
+      "إخفاء المؤرشفة",
+      "عرض المؤرشفة",
+      "ابحث باسم المشروع أو صاحبه",
+      "التقدم",
+      "الحالة",
+      "لا توجد نتائج مطابقة",
+      "لا توجد مشاريع",
+      "عروض المهام",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "New project",
+      "Projects",
+      "Hide archived",
+      "Show archived",
+      "Search by project or owner",
+      "Progress",
+      "Status",
+      "No matching results",
+      "No projects",
+      "Task views",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tasks/reports",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "تصدير CSV",
+      "الموظف",
+      "الفترة",
+      "من تاريخ",
+      "إلى تاريخ",
+      "عروض المهام",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Export CSV",
+      "Employee",
+      "Period",
+      "From",
+      "To",
+      "Task views",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tasks/team",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "حِمل العمل",
+      "ابحث باسم الموظف",
+      "لا توجد نتائج مطابقة",
+      "لا يوجد موظفون",
+      "عروض المهام",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Workload",
+      "Search by employee name",
+      "No matching results",
+      "No employees",
+      "Task views",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/team/[id]",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "بيانات الموظف",
+      "الصلاحية والحالة",
+      "إعدادات المبيعات",
+      "تغيير كلمة المرور",
+      "الاسم",
+      "اسم المستخدم",
+      "بريد العمل",
+      "رقم الجوال (للواتساب)",
+      "حفظ",
+      "الصلاحية",
+      "تغيير",
+      "إيقاف",
+      "تفعيل",
+      "مدير المبيعات",
+      "كلمة مرور جديدة"
+    ],
+    "en": [
+      "Employee details",
+      "Role and status",
+      "Sales settings",
+      "Set password",
+      "Name",
+      "Username",
+      "Work email",
+      "Mobile (for WhatsApp)",
+      "Save",
+      "Role",
+      "Change",
+      "Disable",
+      "Enable",
+      "Sales manager",
+      "New password"
+    ]
+  },
+  {
+    "route": "/staff/team/new",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "إضافة موظف",
+      "الاسم",
+      "بريد العمل",
+      "اسم المستخدم",
+      "كلمة المرور",
+      "رقم الجوال (للواتساب)",
+      "الصلاحية"
+    ],
+    "en": [
+      "Add staff member",
+      "Name",
+      "Work email",
+      "Username",
+      "Password",
+      "Mobile (for WhatsApp)",
+      "Role"
+    ]
+  },
+  {
+    "route": "/staff/team",
+    "access": [
+      "admin"
+    ],
+    "ar": [
+      "فريق العمل",
+      "إضافة موظف",
+      "ابحث بالاسم أو اسم المستخدم أو الدور",
+      "لا توجد نتائج مطابقة",
+      "لا يوجد موظفون بعد",
+      "الحالة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Team",
+      "Add staff member",
+      "Search by name, username or role",
+      "No matching results",
+      "No staff members yet",
+      "Status",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/tickets/[id]",
+    "access": [
+      "admin",
+      "support",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "ملف العميل",
+      "تفاصيل التذكرة",
+      "إسنادها لي",
+      "تغيير الموظف المسؤول",
+      "تطبيق",
+      "تغيير الحالة",
+      "إرسال التذكرة",
+      "الرد على العميل",
+      "اكتب ردّك للعميل…",
+      "حالة التذكرة بعد الرد",
+      "إرسال الرد"
+    ],
+    "en": [
+      "Customer profile",
+      "Ticket details",
+      "Assign to me",
+      "Change the assigned employee",
+      "Apply",
+      "Change status",
+      "Send ticket",
+      "Reply to the customer",
+      "Write your reply to the customer…",
+      "Status after reply",
+      "Send reply"
+    ]
+  },
+  {
+    "route": "/staff/tickets/new",
+    "access": [
+      "admin",
+      "support",
+      "ops"
+    ],
+    "ar": [
+      "تذكرة جديدة",
+      "اختر العميل",
+      "الاسم، رقم الجوال أو رقم العميل",
+      "لا يوجد عميل بهذه البيانات.",
+      "لا يوجد عملاء بعد.",
+      "إضافة عميل جديد",
+      "إغلاق",
+      "الاسم الكامل",
+      "اسم الشركة",
+      "الدولة",
+      "الجوال",
+      "البريد الإلكتروني",
+      "اختيار العميل المسجّل",
+      "التنقل بين الصفحات",
+      "تغيير العميل",
+      "موضوع التذكرة",
+      "التصنيف",
+      "الطلب المرتبط",
+      "رسالتك",
+      "إرسال التذكرة"
+    ],
+    "en": [
+      "New ticket",
+      "Choose the customer",
+      "Name, mobile or customer number",
+      "No customer matches.",
+      "No customers yet.",
+      "Add a new customer",
+      "Close",
+      "Full name",
+      "Company name",
+      "Country",
+      "Mobile",
+      "Email",
+      "Choose the existing customer",
+      "Pages",
+      "Change customer",
+      "Topic",
+      "Category",
+      "Related order",
+      "Your message",
+      "Send ticket"
+    ]
+  },
+  {
+    "route": "/staff/tickets",
+    "access": [
+      "admin",
+      "support",
+      "ops"
+    ],
+    "ar": [
+      "تذكرة جديدة",
+      "بحث برقم التذكرة، الموضوع، العميل أو رقم الطلب",
+      "الحالة",
+      "التصنيف",
+      "بحث",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "New ticket",
+      "Search ticket no, subject, customer or order no",
+      "Status",
+      "Category",
+      "Search",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/warehouse/[id]",
+    "access": [
+      "admin",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "كشف البضائع",
+      "بوليصة الاستلام",
+      "عرض البوليصة",
+      "المطلوب والمستلم",
+      "فحص حجم الطلب (CBM)",
+      "المطابقة والتصاريح",
+      "الأصناف المستلمة",
+      "اسم المنتج",
+      "عدد الكراتين",
+      "الوزن الإجمالي (كجم)",
+      "الحجم الإجمالي (م³)",
+      "حفظ البوليصة",
+      "علامة الشحن",
+      "عدد القطع",
+      "رقم التواصل (المورد)",
+      "مقاسات الكراتين (سم)",
+      "حفظ الصور",
+      "الكاميرا",
+      "من الجهاز",
+      "حذف",
+      "البضاعة تخص الطلب",
+      "حفظ",
+      "تأكيد المطابقة",
+      "تأكيد الفرق وإشعار العميل",
+      "مطابقة البضاعة للطلب",
+      "التصاريح",
+      "سبب عدم المطابقة للعميل",
+      "ملاحظة داخلية (لا تظهر للعميل)",
+      "ملاحظة النقص أو التلف",
+      "الصنف",
+      "المستلم",
+      "ملاحظة",
+      "إضافة صنف",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Goods statement",
+      "Receiving waybill",
+      "View waybill",
+      "Expected vs received",
+      "Order volume check (CBM)",
+      "Match and permits",
+      "Items received",
+      "Product name",
+      "Cartons",
+      "Total weight (kg)",
+      "Total volume (CBM)",
+      "Save waybill",
+      "Shipping mark",
+      "Pieces",
+      "Contact phone (supplier)",
+      "Carton sizes (cm)",
+      "Save photos",
+      "Camera",
+      "From device",
+      "Remove",
+      "Goods belong to order",
+      "Save",
+      "Confirm match",
+      "Confirm difference and notify customer",
+      "Goods match the order",
+      "Permits",
+      "Reason for the customer",
+      "Internal note (not shared)",
+      "Shortage or damage note",
+      "Item",
+      "Received",
+      "Note",
+      "Add item",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/warehouse/new",
+    "access": [
+      "admin",
+      "ops"
+    ],
+    "ar": [
+      "تسجيل بضاعة واصلة",
+      "كشف البضائع",
+      "اختر العميل",
+      "الاسم، رقم الجوال أو رقم العميل",
+      "لا يوجد عميل بهذه البيانات.",
+      "لا يوجد عملاء بعد.",
+      "إضافة عميل جديد",
+      "إغلاق",
+      "الاسم الكامل",
+      "اسم الشركة",
+      "الدولة",
+      "البريد الإلكتروني",
+      "اختيار العميل المسجّل",
+      "التنقل بين الصفحات",
+      "تغيير العميل",
+      "البضاعة تخص الطلب",
+      "اسم المورد",
+      "رقم شحنة الشركة الصينية (المورد ← المستودع)",
+      "الوصف",
+      "الوزن الإجمالي (كجم)",
+      "الحجم (م³)",
+      "بوليصة الاستلام",
+      "حالة البضاعة عند الاستلام",
+      "المطابقة والتصاريح",
+      "حفظ",
+      "علامة الشحن",
+      "عدد القطع",
+      "رقم التواصل (المورد)",
+      "مقاسات الكراتين (سم)",
+      "مطابقة البضاعة للطلب",
+      "التصاريح",
+      "سبب عدم المطابقة للعميل",
+      "ملاحظة داخلية (لا تظهر للعميل)",
+      "الكاميرا",
+      "من الجهاز",
+      "حذف"
+    ],
+    "en": [
+      "Record goods received",
+      "Goods statement",
+      "Choose the customer",
+      "Name, mobile or customer number",
+      "No customer matches.",
+      "No customers yet.",
+      "Add a new customer",
+      "Close",
+      "Full name",
+      "Company name",
+      "Country",
+      "Email",
+      "Choose the existing customer",
+      "Pages",
+      "Change customer",
+      "Goods belong to order",
+      "Supplier name",
+      "Chinese courier tracking no. (supplier to warehouse)",
+      "Description",
+      "Total weight (kg)",
+      "Volume (CBM)",
+      "Receiving waybill",
+      "Condition on arrival",
+      "Match and permits",
+      "Save",
+      "Shipping mark",
+      "Pieces",
+      "Contact phone (supplier)",
+      "Carton sizes (cm)",
+      "Goods match the order",
+      "Permits",
+      "Reason for the customer",
+      "Internal note (not shared)",
+      "Camera",
+      "From device",
+      "Remove"
+    ]
+  },
+  {
+    "route": "/staff/warehouse",
+    "access": [
+      "admin",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "لا توجد نتائج مطابقة",
+      "بوليصة الاستلام",
+      "تسجيل بضاعة واصلة",
+      "لا توجد بضائع ناقصة",
+      "لا توجد تجميعات",
+      "ابحث بالإيصال أو العميل أو المورّد أو الطلب",
+      "مطابقة البضاعة للطلب",
+      "التصاريح",
+      "تجهيز ودمج",
+      "تم الشحن",
+      "إرجاع للمستودع",
+      "لا توجد إيصالات استلام",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "No matching results",
+      "Receiving waybill",
+      "Record goods received",
+      "No incomplete goods",
+      "No consolidations",
+      "Search receipt, customer, supplier or order",
+      "Goods match the order",
+      "Permits",
+      "CBM",
+      "Prepare and merge",
+      "Mark shipped",
+      "Back to stock",
+      "No warehouse receipts",
+      "Pages"
+    ]
+  },
+  {
+    "route": "/staff/warehouse/statement/[customerId]",
+    "access": [
+      "admin",
+      "ops",
+      "finance"
+    ],
+    "ar": [
+      "طباعة",
+      "لا توجد بضاعة لهذا العميل في المستودع",
+      "تجميعات",
+      "فك التجميع",
+      "ابحث برقم الإيصال أو المورّد أو التتبّع",
+      "اختيار الكل",
+      "ملاحظة التجميع",
+      "مستودع الصين",
+      "السابق",
+      "التالي",
+      "ربط بالشحنة",
+      "التنقل بين الصفحات"
+    ],
+    "en": [
+      "Print",
+      "This customer has no goods in the warehouse",
+      "Consolidations",
+      "Undo consolidation",
+      "Search receipt no., supplier or tracking",
+      "Select all",
+      "Consolidation note",
+      "China warehouse",
+      "Previous",
+      "Next",
+      "Link to shipment",
+      "Pages"
+    ]
+  }
+]

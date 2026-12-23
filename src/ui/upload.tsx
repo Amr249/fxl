@@ -37,6 +37,7 @@ export function FileUpload({ name, kind = 'other', orderId, customerId, internal
     let next = multiple ? [...files] : [];
     let added = 0;
     for (const f of chosen) {
+      if (accept === '.xlsx,.xls' && !/\.xlsx?$/i.test(f.name)) { fail(t.type); continue; }
       if (f.size > 15 * 1024 * 1024) { fail(t.size); continue; }
       setBusy((b) => b + 1);
       const fd = new FormData();

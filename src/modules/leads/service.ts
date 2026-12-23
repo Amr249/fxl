@@ -54,7 +54,7 @@ export async function createLeadCustomer(staffId: string, v: NewLead): Promise<L
       if (v.note) await crmRepo.addNote(tx, { customerId: cid, staffId, body: v.note });
       await audit(tx, { actorType: 'staff', actorId: staffId, action: 'customer.create', entity: 'customer', entityId: cid, diff: { accountCode, source: v.source, ownerId: v.ownerId, country: v.country, note: !!v.note } });
       await ringStaff(tx, 'customer.new', { customerId: cid }, { by: staffId });
-      if (v.ownerId) await ringStaff(tx, 'customer.assigned', { staffId: v.ownerId, count: 1, customerId: cid }, { by: staffId });
+      if (v.ownerId) await ringStaff(tx, 'customer.assigned', { staffId: v.ownerId, count: 1, customerId: cid });
       return cid;
     });
     return { ok: true, id };

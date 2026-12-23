@@ -54,7 +54,7 @@ export async function handoffAction(_: HandoffFormState, fd: FormData): Promise<
         actorType: 'staff', actorId: me.id, action: first ? 'order.handoff' : 'order.handoff_change', entity: 'order', entityId: o.id,
         diff: { orderNo: o.orderNo, dept: v.dept, assignedStaffId: v.staffId, note: v.note, from: first ? null : { dept: o.handoffDept, assignedStaffId: o.assignedStaffId } },
       });
-      if (first || v.staffId !== o.assignedStaffId || v.dept !== o.handoffDept) await ringStaff(tx, 'order.handoff', { ...(v.staffId ? { staffId: v.staffId } : {}), orderId: o.id, orderNo: o.orderNo, note: v.note }, { by: me.id });
+      if (first || v.staffId !== o.assignedStaffId || v.dept !== o.handoffDept) await ringStaff(tx, 'order.handoff', { ...(v.staffId ? { staffId: v.staffId } : {}), orderId: o.id, orderNo: o.orderNo, note: v.note }, { by: v.staffId ? undefined : me.id });
     });
   } catch (e) {
     console.error('[handoff]', e);

@@ -326,8 +326,28 @@ export function QuoteEditor({ locale, orderId, initial, initialDiscount = '', de
           <Textarea name="notes" maxLength={3000} />
         </Field>
       </FormSection>
+      <label className="flex items-start gap-3 rounded-xs bg-bg p-4 text-sm leading-relaxed text-ink">
+        <input type="checkbox" name="agreed" value="on" className="mt-1 size-4 shrink-0 accent-primary" />
+        <span className="flex flex-col gap-1">{t.agreed}<span className="text-xs text-muted">{t.agreedHint}</span></span>
+      </label>
       <Feedback state={state} />
       <div><SubmitButton pending={pending} icon="send">{t.sendQuote}</SubmitButton></div>
+    </form>
+  );
+}
+
+/** The orders list's status cell: the badge's text as a menu of the moves staff may make from this status. */
+export function StatusSelect({ locale, orderId, current, targets }: { locale: string; orderId: string; current: string; targets: { value: string; label: string }[] }) {
+  const t = dict(locale).staff;
+  const [, onSubmit, pending] = useFormAction(staffMoveAction, null);
+  return (
+    <form onSubmit={onSubmit} onClick={(e) => e.stopPropagation()}>
+      <Hidden locale={locale} orderId={orderId} />
+      <select name="to" aria-label={t.changeStatus} disabled={pending} defaultValue="" className="max-w-40 cursor-pointer rounded-xs border border-line bg-surface px-2 py-1 text-xs text-ink disabled:opacity-60"
+        onChange={(e) => { if (e.currentTarget.value) e.currentTarget.form?.requestSubmit(); }}>
+        <option value="" disabled>{current}</option>
+        {targets.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+      </select>
     </form>
   );
 }

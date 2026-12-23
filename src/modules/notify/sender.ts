@@ -1,4 +1,6 @@
 import 'server-only';
+import { emailDetails } from './email-details';
+import { previewLink } from '@/modules/billing/preview';
 import { fill } from '@/lib/i18n';
 import type { NotifyCtx } from './custom';
 import { dict } from './i18n';
@@ -78,8 +80,13 @@ async function deliverCustomer(row: OutboxRow, p: Record<string, unknown>, ctx: 
     const first = c.fullName.split(/\s+/)[0];
     const greeting = first ? fill(t.hello, { name: first }) : t.helloNoName;
     const url = `${portalUrl()}/${locale}/${d.path}`;
-    const html = emailHtml({ greeting, title: d.title, parts: d.parts, url, button: t.openPortal, footer: t.footer, locale });
-    return (await sendEmail([c.email], `${d.title} | FXL`, html, `${greeting}\n${d.text}\n${url}`)) ? 'sent' : 'failed';
+    const preview = row.event === 'invoice.issued' && typeof p.invoiceId === 'string'
+      ? { label: locale === 'ar' ? 'معاينة الفاتورة PDF' : 'Preview invoice PDF', url: previewLink(url, p.invoiceId, customerId, c.email) }
+      : undefined;
+    const details = emailDetails(row.event, p, locale);
+    const html = emailHtml({ details, greeting, title: d.title, parts: d.parts, url, button: t.openPortal, footer: t.footer, locale, preview });
+    const plain = [greeting, d.text, ...details.map(([k,v]) => k + ' — ' + v), ...(preview ? [preview.label, preview.url] : []), t.openPortal, url].join('\n');
+    return (await sendEmail([c.email], `${d.title} | FXL`, html, plain)) ? 'sent' : 'failed';
   }
   return 'skipped';
 }

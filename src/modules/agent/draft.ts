@@ -32,7 +32,7 @@ export const draftPatch = z.object({
   cargoDescription: str(2000).nullable(),
   isConsolidation: z.enum(['yes', 'no']).nullable(),
   supplierCount: z.number().int().min(1).max(30).nullable(),
-  packingMethod: z.enum(['files', 'contact']).nullable(),
+  packingMethod: z.enum(['template', 'contact']).nullable(),
   supplierName: str(200).nullable(),
   supplierPhone: str(200).nullable(),
   supplierNotes: str(2000).nullable(),
@@ -79,7 +79,7 @@ function asForm(d: Draft, prohibitedAck: boolean) {
     cnCityId: d.cnCityId, destCountry: d.destCountry, destCityId: d.destCityId, mode: d.mode, seaMethod: d.mode === 'sea' ? d.seaMethod : undefined,
     delivery: d.delivery, portId: d.delivery === 'door' ? undefined : d.portId, containers: d.mode === 'sea' && d.seaMethod === 'fcl' ? (d.containers ?? []) : [],
     isConsolidation: d.isConsolidation ?? 'no', supplierCount: d.supplierCount ?? 1, cargoDescription: d.cargoDescription,
-    docPurchase: first('purchase_invoice'), docInvoice: first('supplier_invoice'), docOrigin: first('origin'), docPacking: first('packing'),
+    docPurchase: first('purchase_invoice'), docInvoice: first('supplier_invoice'), docOrigin: first('origin'), docPacking: files.packing?.find(f=>/\.xlsx?$/i.test(f.name))?.id,
     packingMethod: d.packingMethod, supplierName: d.supplierName, supplierPhone: d.supplierPhone, supplierNotes: d.supplierNotes,
     madeInChinaLabel: d.madeInChinaLabel ? 'on' : undefined, reinforcedPacking: d.reinforcedPacking ? 'on' : undefined,
     paySupplier: d.paySupplier ?? 'no', sp_beneficiary: d.sp_beneficiary, sp_method: d.sp_method, sp_bankName: d.sp_bankName, sp_accountNo: d.sp_accountNo,
@@ -92,10 +92,11 @@ const NEED: Record<string, string> = {
   cnCity: 'cnCityId: the pickup city in China', destCity: 'destCityId: the destination city', mode: 'mode: sea or air',
   seaMethod: 'seaMethod: shared container (lcl) or full container (fcl)', containers: 'containers: container type and count (full container)',
   delivery: 'delivery: door to door, port to port or airport to airport', port: 'portId: the arrival port or airport',
-  packing: 'packingMethod: the customer uploads the packing list (files) or FXL contacts the supplier for it (contact)',
+  packing: 'packingMethod: the customer fills and uploads the FXL Excel template (template) or FXL contacts the supplier for it (contact)',
+  supplierPhone: 'supplierPhone: supplier mobile number, required for supplier contact',
   supplier: 'supplierName: the supplier name (FXL contacts the supplier)',
   docPurchase: 'file: the purchase invoice (ask the customer to upload it)', docInvoice: 'file: the commercial invoice (ask the customer to upload it)',
-  docOrigin: 'file: the certificate of origin (ask the customer to upload it)', docPacking: 'file: the packing list (ask the customer to upload it)',
+  docOrigin: 'optional certificate of origin; never require it for pricing', docPacking: 'file: the packing list (ask the customer to upload it)',
   sp_beneficiary: 'sp_beneficiary: who receives the supplier payment', sp_method: 'sp_method: bank, alipay or wechat',
   sp_bankName: 'sp_bankName', sp_accountNo: 'sp_accountNo', sp_swift: 'sp_swift (8 or 11 characters)', sp_walletId: 'sp_walletId or a payment QR picture (upload kind supplier_qr)',
   sp_amount: 'sp_amount: the amount to pay the supplier', sp_swiftFormat: 'sp_swift is not a valid SWIFT code',
@@ -114,8 +115,8 @@ export function toInput(d: Draft, prohibitedAck: boolean): { ok: true; input: Sh
   const p = shippingSchema.safeParse(asForm(d, prohibitedAck));
   if (!p.success) return { ok: false, code: p.error.issues[0]?.message ?? 'invalid' };
   const files = d.files ?? {};
-  const docs: FileGroup[] = (['purchase_invoice', 'supplier_invoice', 'origin', 'packing'] as const satisfies readonly (keyof typeof DOC_FIELD)[])
-    .map((k) => ({ ids: (files[k] ?? []).map((f) => f.id), kind: k }))
+  const docs: FileGroup[] = (['purchase_invoice', 'supplier_invoice', 'origin', 'packing', 'bl'] as const satisfies readonly (keyof typeof DOC_FIELD)[])
+    .map((k) => ({ ids: k === 'packing' ? (p.data.packingMethod === 'template' && p.data.docPacking ? [p.data.docPacking] : []) : (files[k] ?? []).map((f) => f.id), kind: k }))
     .filter((g) => g.ids.length);
   return { ok: true, input: p.data, docs };
 }
@@ -164,7 +165,7 @@ export async function summary(d: Draft, locale: string): Promise<SummaryRow[]> {
   add(L('التسليم', 'Delivery'), d.delivery === 'door' ? L('من الباب إلى الباب', 'Door to door') : d.delivery === 'port' ? L('من الميناء إلى الميناء', 'Port to port') : d.delivery === 'airport' ? L('من المطار إلى المطار', 'Airport to airport') : null);
   if (d.delivery !== 'door') add(L('ميناء الوصول', 'Arrival port'), name(ps, d.portId));
   add(L('البضاعة', 'Goods'), d.cargoDescription);
-  add(L('قائمة التعبئة', 'Packing list'), d.packingMethod === 'contact' ? L(`فليكس تتواصل مع المورد${d.supplierName ? ` (${d.supplierName})` : ''}`, `FXL contacts the supplier${d.supplierName ? ` (${d.supplierName})` : ''}`) : d.packingMethod === 'files' ? L('مرفوعة من العميل', 'Uploaded by the customer') : null);
+  add(L('قائمة التعبئة', 'Packing list'), d.packingMethod === 'contact' ? L(`فليكس تتواصل مع المورد${d.supplierName ? ` (${d.supplierName})` : ''}`, `FXL contacts the supplier${d.supplierName ? ` (${d.supplierName})` : ''}`) : d.packingMethod === 'template' ? L('مرفوعة من العميل', 'Uploaded by the customer') : null);
   add(L('الدفع للمورد', 'Pay the supplier'), d.paySupplier === 'yes' ? L(`فليكس تدفع للمورد${d.sp_amount ? ` (${d.sp_amount} ${d.sp_currency ?? 'USD'})` : ''}`, `FXL pays the supplier${d.sp_amount ? ` (${d.sp_amount} ${d.sp_currency ?? 'USD'})` : ''}`) : d.paySupplier === 'no' ? L('العميل يدفع بنفسه', 'The customer pays') : null);
   const files = Object.values(d.files ?? {}).flat().map((f) => f.name);
   add(L('الملفات', 'Files'), files.join('، '));

@@ -1,4 +1,5 @@
 import 'server-only';
+import { actionActor } from '@/modules/mcp/actor';
 import { cache } from 'react';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { cookies } from 'next/headers';
@@ -28,6 +29,8 @@ export async function startStaffSession(staffId: string, ctx: { ip: string; user
 
 /** The signed-in staff user for this request, or null. */
 export const currentStaff = cache(async (): Promise<Staff | null> => {
+  const actor = actionActor.getStore();
+  if (actor) return actor;
   const token = (await cookies()).get(STAFF_COOKIE)?.value;
   if (!token) return null;
   const db = await getDb();
@@ -56,7 +59,9 @@ export const consoleStaff = async (): Promise<Staff | null> => {
  * unless it names 'pricing' in `roles` (the desk and the price board's own actions), the answer is a move to the desk.
  */
 export async function requireStaff(locale: string, roles?: StaffRole[]): Promise<Staff> {
-  const st = await currentStaff();
+  const actor = actionActor.getStore();
+  if (actor && actor.role !== 'admin' && (roles ? !roles.includes(actor.role as StaffRole) : actor.role === 'pricing')) throw new Error('Permission denied');
+  const st = actor ?? await currentStaff();
   if (!st) redirect(`/api/auth/expired?as=staff&locale=${locale}`);
   if (st.role === 'pricing' && !roles?.includes('pricing')) redirect(`/${locale}/${PRICING_DESK}`);
   if (roles && st.role !== 'admin' && !roles.includes(st.role as StaffRole)) redirect(`/${locale}/staff`);

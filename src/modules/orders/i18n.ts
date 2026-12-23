@@ -34,7 +34,7 @@ const ar = {
     terms: 'شروط الشحن', termsAir: 'الجوي: الوزن المحتسب هو الأعلى بين الوزن الفعلي والحجمي (1 م³ = 167 كجم)، بحد أدنى 45 كجم، ولا يُقبل أي كرتون يزيد ضلعه عن 120 سم.', termsSea: 'البحري: الحد الأدنى 1 م³ للطلب، وكل البضاعة في المتر الواحد يجب أن تكون من نفس الفئة الجمركية.',
   },
   docs: {
-    title: 'المستندات المطلوبة', requiredHint: 'المعلّم بـ (*) مطلوب لإرسال الطلب.', lclDocsHint: 'حاوية مشتركة (LCL): المطلوب منك قائمة التعبئة فقط. شهادة المنشأ وبوليصة الشحن وشهادة ACD والفاتورة التجارية تجهّزها فليكس بعد الشحن، وفاتورة الشراء غير مطلوبة.', manualHint: 'بعد إرسال الطلب افتح أداة قائمة التعبئة من صفحة الطلب وأدخل الكراتين والأصناف. لا تُنشأ الشحنة قبل إكمالها.', contactHint: 'فريق فليكس يتواصل مع المورد ويضيف قائمة التعبئة قبل إنشاء الشحنة.', packingTemplate: 'قالب قائمة التعبئة (Excel)',
+    title: 'المستندات المطلوبة', requiredHint: 'المعلّم بـ (*) مطلوب لإرسال الطلب.', lclDocsHint: 'حاوية مشتركة (LCL): المطلوب منك قائمة التعبئة فقط. بقية المرفقات اختيارية عند إرسال الطلب.', manualHint: 'بعد إرسال الطلب افتح أداة قائمة التعبئة من صفحة الطلب وأدخل الكراتين والأصناف. لا تُنشأ الشحنة قبل إكمالها.', contactHint: 'فريق فليكس يتواصل مع المورد ويضيف قائمة التعبئة قبل إنشاء الشحنة.', packingTemplate: 'قالب قائمة التعبئة (Excel)',
     missing: 'هذه المستندات مطلوبة ولم تُرفق بعد:', forShipment: 'لا يمكن إنشاء الشحنة قبل إرفاق هذه المستندات:', forAcd: 'لا يمكن تقديم شهادة ACD قبل إرفاق هذه المستندات:', sep: '، ',
   },
   customs: {
@@ -77,7 +77,7 @@ const ar = {
     totals: 'الإجمالي', totalCartons: 'عدد الكراتين', totalCbm: 'الحجم الإجمالي (م³)', totalKg: 'الوزن الإجمالي (كجم)', save: 'حفظ قائمة التعبئة', saved: 'تم حفظ قائمة التعبئة.',
     readOnly: 'لا يمكن تعديل قائمة التعبئة بعد إصدار عرض السعر. تواصل مع الدعم إذا احتجت تغييراً.',
     template: 'رفع قالب قائمة التعبئة', templateSub: 'تفضّل Excel؟ حمّل القالب، عبّئه، وارفعه هنا وفريقنا يدخله عنك.', download: 'تحميل القالب',
-    uploaded: 'ملفات قائمة التعبئة المرفوعة', empty: 'لم تُدخل قائمة التعبئة بعد.', summary: 'ملخص قائمة التعبئة',
+    uploaded: 'ملفات قائمة التعبئة المرفوعة', empty: 'لم تُدخل قائمة التعبئة بعد.', summary: 'ملخص قائمة التعبئة', downloadXlsx: 'تحميل قائمة التعبئة (Excel)',
     chargeableKg: 'الوزن المحتسب جواً (كجم)', chargeableCbm: 'الحجم المحتسب بحراً (م³)',
     mixedHs: 'الأصناف من فئات جمركية مختلفة (رموز HS تبدأ بـ {list}). فليكس تشترط فئة جمركية واحدة في كل متر مكعب، وقد نفصلها أو نراجعها معك.',
     rulesAir: 'شحن جوي: الحد الأدنى 45 كجم محتسبة (الأعلى بين الوزن الفعلي والحجم × 167)، ولا يزيد أي ضلع عن 120 سم.',
@@ -100,7 +100,7 @@ const ar = {
   },
   kinds: { packing: 'قائمة تعبئة', purchase_invoice: 'فاتورة شراء', origin: 'شهادة منشأ', supplier_invoice: 'فاتورة تجارية', supplier_qr: 'رمز دفع المورد', bl: 'بوليصة شحن', certificate: 'شهادة', receipt: 'إيصال', product: 'صورة منتج', ticket: 'تذكرة', invoice_pdf: 'فاتورة', quote: 'عرض سعر', customs: 'مستند جمركي', acd: 'شهادة ACD', other: 'ملف' } as Record<string, string>,
   errors: {
-    docPurchase: 'أرفق فاتورة الشراء.', docInvoice: 'أرفق الفاتورة التجارية.', docOrigin: 'أرفق شهادة المنشأ.', docPacking: 'أرفق قائمة التعبئة.',
+    docPurchase: 'أرفق فاتورة الشراء.', docInvoice: 'أرفق الفاتورة التجارية.', docOrigin: 'أرفق شهادة المنشأ.', docPacking: 'أرفق قالب قائمة التعبئة بصيغة Excel.', supplierPhone: 'أدخل رقم جوال المورد الصحيح.',
     prohibited: 'أكّد أنك راجعت قائمة المواد المحظورة قبل إرسال الطلب.',
     invalid: 'راجع البيانات المظللة ثم حاول مرة أخرى.', address: 'العنوان المختار غير موجود في حسابك.', place: 'المدينة أو المنفذ المختار لا يطابق الدولة.',
     commercialName: 'اكتب الاسم التجاري للمستورد.', crNumber: 'اكتب رقم السجل التجاري.', crFormat: 'السجل التجاري في السعودية 10 أرقام.', vatFormat: 'الرقم الضريبي في السعودية 15 رقماً يبدأ وينتهي بـ 3.',
@@ -150,7 +150,7 @@ const en: typeof ar = {
     terms: 'Shipping terms', termsAir: 'Air: chargeable weight is the higher of actual and volumetric weight (1 CBM = 167 kg), minimum 45 kg; no carton side over 120 cm.', termsSea: 'Sea: minimum 1 CBM per order, and all goods in the same CBM must be in the same customs category.',
   },
   docs: {
-    title: 'Required documents', requiredHint: 'Items marked (*) are required to send the request.', lclDocsHint: 'Shared container (LCL): only the packing list is needed from you. FXL prepares the certificate of origin, bill of lading, ACD certificate and commercial invoice after shipping, and the purchase invoice is not needed.', manualHint: 'After sending, open the packing list tool from the order page and enter the cartons and items. The shipment is not created before it is complete.', contactHint: 'The FXL team contacts the supplier and adds the packing list before the shipment is created.', packingTemplate: 'Packing list template (Excel)',
+    title: 'Required documents', requiredHint: 'Items marked (*) are required to send the request.', lclDocsHint: 'Shared container (LCL): only the packing list is needed from you. Other attachments are optional when submitting this request.', manualHint: 'After sending, open the packing list tool from the order page and enter the cartons and items. The shipment is not created before it is complete.', contactHint: 'The FXL team contacts the supplier and adds the packing list before the shipment is created.', packingTemplate: 'Packing list template (Excel)',
     missing: 'These documents are required and not attached yet:', forShipment: 'The shipment cannot be created before these documents are attached:', forAcd: 'The ACD certificate cannot be submitted before these documents are attached:', sep: ', ',
   },
   customs: {
@@ -193,7 +193,7 @@ const en: typeof ar = {
     totals: 'Totals', totalCartons: 'Cartons', totalCbm: 'Total volume (CBM)', totalKg: 'Total weight (kg)', save: 'Save packing list', saved: 'Packing list saved.',
     readOnly: 'The packing list cannot be changed after the quote is issued. Contact support if you need a change.',
     template: 'Upload the packing list template', templateSub: 'Prefer Excel? Download the template, fill it in and upload it; our team enters it for you.', download: 'Download template',
-    uploaded: 'Uploaded packing list files', empty: 'No packing list entered yet.', summary: 'Packing list summary',
+    uploaded: 'Uploaded packing list files', empty: 'No packing list entered yet.', summary: 'Packing list summary', downloadXlsx: 'Download packing list (Excel)',
     chargeableKg: 'Air chargeable weight (kg)', chargeableCbm: 'Sea chargeable volume (CBM)',
     mixedHs: 'The items are in different customs categories (HS codes starting {list}). FXL requires one customs category per CBM; we may split them or check with you.',
     rulesAir: 'Air freight: minimum 45 kg chargeable (the higher of actual weight and CBM × 167), and no side over 120 cm.',
@@ -216,7 +216,7 @@ const en: typeof ar = {
   },
   kinds: { packing: 'Packing list', purchase_invoice: 'Purchase invoice', origin: 'Certificate of origin', supplier_invoice: 'Commercial invoice', supplier_qr: 'Supplier payment code', bl: 'Bill of lading', certificate: 'Certificate', receipt: 'Receipt', product: 'Product photo', ticket: 'Ticket', invoice_pdf: 'Invoice', quote: 'Quote', customs: 'Customs document', acd: 'ACD certificate', other: 'File' },
   errors: {
-    docPurchase: 'Attach the purchase invoice.', docInvoice: 'Attach the commercial invoice.', docOrigin: 'Attach the certificate of origin.', docPacking: 'Attach the packing list.',
+    docPurchase: 'Attach the purchase invoice.', docInvoice: 'Attach the commercial invoice.', docOrigin: 'Attach the certificate of origin.', docPacking: 'Attach the completed Excel packing list.', supplierPhone: 'Enter a valid supplier mobile number.',
     prohibited: 'Please confirm you checked the prohibited goods list before sending.',
     invalid: 'Check the highlighted fields and try again.', address: 'The chosen address is not in your account.', place: 'The chosen city or port does not match the country.',
     commercialName: 'Enter the importer commercial name.', crNumber: 'Enter the CR number.', crFormat: 'A Saudi CR number has 10 digits.', vatFormat: 'A Saudi VAT number has 15 digits and starts and ends with 3.',
@@ -266,7 +266,7 @@ const zh: typeof en = {
     terms: '运输条款', termsAir: '空运：计费重量取实际重量与体积重量中的较大者（1 CBM = 167 kg），最低 45 kg；任何纸箱单边不得超过 120 cm。', termsSea: '海运：每单最低 1 CBM，且同一立方米内的所有货物必须属于同一海关类别。',
   },
   docs: {
-    title: '所需单据', requiredHint: '标有 (*) 的为提交申请的必填项。', lclDocsHint: '拼柜 (LCL)：您只需提供装箱单。原产地证、提单、ACD 证书和商业发票由 FXL 在发货后办理，无需采购发票。', manualHint: '提交后，请在订单页面打开装箱单工具，录入纸箱和货品。装箱单完成前不会创建货运。', contactHint: 'FXL 团队将联系供应商，并在创建货运前添加装箱单。', packingTemplate: '装箱单模板（Excel）',
+    title: '所需单据', requiredHint: '标有 (*) 的为提交申请的必填项。', lclDocsHint: '拼柜 (LCL)：您只需提供装箱单。提交申请时，其他附件均为选填。', manualHint: '提交后，请在订单页面打开装箱单工具，录入纸箱和货品。装箱单完成前不会创建货运。', contactHint: 'FXL 团队将联系供应商，并在创建货运前添加装箱单。', packingTemplate: '装箱单模板（Excel）',
     missing: '以下单据为必需，但尚未上传：', forShipment: '上传以下单据之前无法创建货运：', forAcd: '上传以下单据之前无法提交 ACD 证书：', sep: '、',
   },
   customs: {
@@ -309,7 +309,7 @@ const zh: typeof en = {
     totals: '合计', totalCartons: '纸箱数', totalCbm: '总体积（CBM）', totalKg: '总重量（kg）', save: '保存装箱单', saved: '装箱单已保存。',
     readOnly: '报价发出后，装箱单不可再修改。如需更改，请联系客服。',
     template: '上传装箱单模板', templateSub: '更习惯用 Excel？下载模板、填写后上传，我们的团队会为您录入。', download: '下载模板',
-    uploaded: '已上传的装箱单文件', empty: '尚未录入装箱单。', summary: '装箱单汇总',
+    uploaded: '已上传的装箱单文件', empty: '尚未录入装箱单。', summary: '装箱单汇总', downloadXlsx: '下载装箱单 (Excel)',
     chargeableKg: '空运计费重量（kg）', chargeableCbm: '海运计费体积（CBM）',
     mixedHs: '货品属于不同的海关类别（HS 编码开头为 {list}）。FXL 要求每立方米内为同一海关类别；我们可能会将其分开或与您核实。',
     rulesAir: '空运：最低计费重量 45 kg（取实际重量与 CBM × 167 中的较大者），且任何一边不得超过 120 cm。',
@@ -332,7 +332,7 @@ const zh: typeof en = {
   },
   kinds: { packing: '装箱单', purchase_invoice: '采购发票', origin: '原产地证书', supplier_invoice: '商业发票', supplier_qr: '供应商付款码', bl: '提单', certificate: '证书', receipt: '收据', product: '产品图片', ticket: '工单', invoice_pdf: '发票', quote: '报价单', customs: '海关单据', acd: 'ACD 证书', other: '文件' },
   errors: {
-    docPurchase: '请上传采购发票。', docInvoice: '请上传商业发票。', docOrigin: '请上传原产地证书。', docPacking: '请上传装箱单。',
+    docPurchase: '请上传采购发票。', docInvoice: '请上传商业发票。', docOrigin: '请上传原产地证书。', docPacking: '请上传填好的 Excel 装箱单。', supplierPhone: '请输入有效的供应商手机号。',
     prohibited: '提交前请确认您已查阅禁运物品清单。',
     invalid: '请检查标出的字段后重试。', address: '所选地址不在您的账户中。', place: '所选城市或口岸与国家不符。',
     commercialName: '请输入进口商商业名称。', crNumber: '请输入商业登记号（CR）。', crFormat: '沙特商业登记号为 10 位数字。', vatFormat: '沙特增值税号为 15 位数字，且首尾均为 3。',

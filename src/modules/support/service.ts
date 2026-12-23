@@ -1,5 +1,6 @@
 import 'server-only';
-import { eq } from 'drizzle-orm';
+import { eligibleStaff } from '@/modules/staff/assignment';
+import { and, eq } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
 import { randomDigits } from '@/lib/crypto';
 import { err, ok, type Result } from '@/lib/result';
@@ -115,11 +116,12 @@ export async function staffReply(staff: { id: string }, v: StaffReplyInput): Pro
   const db = await getDb();
   await db.transaction(async (tx) => {
     await insertMessages(tx, { ticketId: t.id, author: 'staff', authorId: staff.id, body: v.body, files: fileIds, at });
-    await tx.update(tickets).set({ status: v.after, lastMessageAt: at, assignedTo: t.assignedTo ?? staff.id }).where(eq(tickets.id, t.id));
+    const take = !t.assignedTo && (await tx.select({ id: s.staffUsers.id }).from(s.staffUsers).where(and(eligibleStaff(), eq(s.staffUsers.id, staff.id))).limit(1)).length > 0;
+    await tx.update(tickets).set({ status: v.after, lastMessageAt: at, assignedTo: t.assignedTo ?? (take ? staff.id : null) }).where(eq(tickets.id, t.id));
     await autoStage(tx, t.customerId, 'replied', { staffId: staff.id });
     await notify(tx, t.customerId, 'ticket.reply', { ticketId: t.id, ticketNo: t.ticketNo, subject: t.subject, orderId: t.orderId, orderNo: r.orderNo });
     if (t.status !== v.after) await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.status', entity: 'ticket', entityId: t.id, diff: { from: t.status, to: v.after, via: 'reply' } });
-    if (!t.assignedTo) await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.assign', entity: 'ticket', entityId: t.id, diff: { from: null, to: staff.id } });
+    if (take) await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.assign', entity: 'ticket', entityId: t.id, diff: { from: null, to: staff.id } });
   });
   return ok({ id: t.id });
 }
@@ -137,15 +139,7 @@ export async function staffSetStatus(staff: { id: string }, ticketId: string, st
 }
 
 export async function staffAssignToMe(staff: { id: string }, ticketId: string): Promise<Result<null>> {
-  const r = await supportRepo.get(ticketId, null);
-  if (!r) return err('notFound');
-  if (r.ticket.assignedTo === staff.id) return ok(null);
-  const db = await getDb();
-  await db.transaction(async (tx) => {
-    await tx.update(tickets).set({ assignedTo: staff.id }).where(eq(tickets.id, ticketId));
-    await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'ticket.assign', entity: 'ticket', entityId: ticketId, diff: { from: r.ticket.assignedTo, to: staff.id } });
-  });
-  return ok(null);
+  return staffSetAssignee(staff, ticketId, staff.id);
 }
 
 /** Management hands a ticket to another employee (or takes it away: `to` null). The new employee is told on their bell. */
@@ -155,13 +149,13 @@ export async function staffSetAssignee(admin: { id: string }, ticketId: string, 
   if (r.ticket.assignedTo === to) return ok(null);
   const db = await getDb();
   if (to) {
-    const [u] = await db.select({ id: s.staffUsers.id }).from(s.staffUsers).where(eq(s.staffUsers.id, to)).limit(1);
+    const [u] = await db.select({ id: s.staffUsers.id }).from(s.staffUsers).where(and(eq(s.staffUsers.id, to), eligibleStaff())).limit(1);
     if (!u) return err('notFound');
   }
   await db.transaction(async (tx) => {
     await tx.update(tickets).set({ assignedTo: to }).where(eq(tickets.id, ticketId));
     await audit(tx, { actorType: 'staff', actorId: admin.id, action: 'ticket.assign', entity: 'ticket', entityId: ticketId, diff: { from: r.ticket.assignedTo, to } });
-    if (to && to !== admin.id) await ringStaff(tx, 'ticket.assigned', { staffId: to, ticketId, ticketNo: r.ticket.ticketNo, customerId: r.ticket.customerId });
+    if (to) await ringStaff(tx, 'ticket.assigned', { staffId: to, ticketId, ticketNo: r.ticket.ticketNo, customerId: r.ticket.customerId });
   });
   return ok(null);
 }

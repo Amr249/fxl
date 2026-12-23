@@ -23,7 +23,7 @@ const VIEWS = ['due', 'quotes', 'unassigned'] as const;
 export default async function StaffCustomersPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; stage?: string; view?: string; owner?: string; page?: string }> }) {
   const { locale } = await params;
   const sp = await searchParams;
-  const me = await requireStaff(locale, ['support']);
+  const me = await requireStaff(locale, ['support', 'ops', 'finance']);
   const admin = me.role === 'admin';
   const d = dict(locale).staff;
   const c = await crmDictWithStages(locale);
@@ -34,6 +34,16 @@ export default async function StaffCustomersPage({ params, searchParams }: { par
   const view = (VIEWS as readonly string[]).includes(sp.view ?? '') && (assign || sp.view !== 'unassigned') ? (sp.view as CrmView) : undefined;
   const owner = admin && /^[0-9a-f-]{36}$/i.test(sp.owner ?? '') ? sp.owner : undefined;
   const page = Math.min(100_000, Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1));
+  if (me.role === 'ops' || me.role === 'finance') {
+    const { rows, total } = await crmRepo.distribution(me.id, { page, size: SIZE });
+    const base = `/${locale}/staff/customers`;
+    return <Card title={d.title}>
+      {rows.map((r) => <Link key={r.id} className="block py-2 text-primary" href={`${base}/${r.id}`}>
+        {r.fullName} · <bdi>{r.accountCode}</bdi>
+      </Link>)}
+      <Pager d={sd} page={page} total={total} size={SIZE} href={(p) => `${base}?page=${p}`} />
+    </Card>;
+  }
   const scope = admin ? undefined : me.id; // sales staff only ever see their own customers
   const [{ rows, total }, counts, owners] = await Promise.all([
     crmRepo.list({ q: q || undefined, stage, view, ownerId: owner, scope, page, size: SIZE }),

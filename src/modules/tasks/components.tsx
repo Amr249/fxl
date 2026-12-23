@@ -207,9 +207,9 @@ export function TaskForm({ d, locale, me, minDay, task, customer, assignable, ca
       </Field>
       {task ? (
         <Field label={d.assignee}>
-          <Select name="assigneeId" defaultValue={task.assigneeId}>{assignable.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
+          <Select name="assigneeId" required defaultValue={assignable.some((s) => s.id === task.assigneeId) ? task.assigneeId : ""}>{!assignable.some((s) => s.id === task.assigneeId) && <option value="" disabled>—</option>}{assignable.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
         </Field>
-      ) : assignable.length > 1 ? (
+      ) : assignable.length > 1 || (assignable.length === 1 && assignable[0].id !== me) ? (
         <fieldset className="flex flex-col gap-2 sm:col-span-2">
           <legend className="mb-2 text-sm text-ink">{d.assignTo}</legend>
           {canAll && <Checkbox name="allStaff" label={d.assignAll} checked={all} onChange={(e) => setAll(e.target.checked)} />}
@@ -317,7 +317,7 @@ export function ProjectForm({ d, locale, staff, project, me, canPickOwner }: {
       <Field label={d.proj.description} optional={d.optional} className="sm:col-span-2"><Textarea name="description" defaultValue={project?.description ?? ''} maxLength={4000} /></Field>
       {canPickOwner && (
         <Field label={d.proj.owner}>
-          <Select name="ownerId" defaultValue={project?.ownerId ?? me}>{staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
+          <Select name="ownerId" required defaultValue={staff.some((s) => s.id === (project?.ownerId ?? me)) ? project?.ownerId ?? me : ""}><option value="" disabled>—</option>{staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select>
         </Field>
       )}
       <Field label={d.proj.status}>

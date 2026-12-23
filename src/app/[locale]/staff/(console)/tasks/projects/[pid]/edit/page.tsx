@@ -1,3 +1,4 @@
+import { assignmentStaff } from '@/modules/staff/assignment';
 import { notFound } from 'next/navigation';
 import { requireStaff } from '@/modules/staff/session';
 import { canEditProject } from '@/modules/tasks/access';
@@ -15,9 +16,8 @@ export default async function EditProjectPage({ params }: { params: Promise<{ lo
   const p = await tasksRepo.project(pid);
   if (!p || !canEditProject(me, p)) notFound();
   const d = tasksDict(locale);
-  const [active, members] = await Promise.all([tasksRepo.assignees(true), tasksRepo.members(pid)]);
-  // a member whose account was disabled since stays in the list, so saving does not drop them silently
-  const staff = [...active, ...members.filter((m) => !active.some((s) => s.id === m.id))];
+  const [active, members] = await Promise.all([assignmentStaff(), tasksRepo.members(pid)]);
+  const staff = active;
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col">
       <PageHead title={d.proj.edit} back={{ href: `/${locale}/staff/tasks/projects/${p.id}`, label: p.name }} />

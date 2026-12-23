@@ -11,6 +11,11 @@ type Db = Awaited<ReturnType<typeof getDb>> | Tx;
 
 export type StaffNote = { staffId: string; type: 'task.assigned' | 'task.comment'; taskId: string; payload?: Record<string, unknown> };
 
+/** Call with rows returned by INSERT or a change of assignee, inside the same transaction. */
+export async function notifyAssigned(tx: Tx, tasks: { id: string; assigneeId: string }[]) {
+  await pushStaff(tx, tasks.map(({ id, assigneeId }) => ({ staffId: assigneeId, type: 'task.assigned', taskId: id })));
+}
+
 /** Writes bell rows inside the transaction that made the change. */
 export async function pushStaff(db: Db, rows: StaffNote[]) {
   if (rows.length) await db.insert(s.staffNotifications).values(rows.map((r) => ({ ...r, payload: r.payload ?? {} })));

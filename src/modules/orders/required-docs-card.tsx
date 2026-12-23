@@ -19,7 +19,8 @@ export async function orderDocsView(o: { id: string; type: string; status: strin
   if (CLOSED.includes(o.status) || (!needsShipmentDocs(o.type) && !acd)) return { missing: [], bl: false, card: false };
   const lcl = o.type === 'shipping' && (await lclOrder(o.id)); // a shared container: the packing list only
   const all = await missingDocs(o.id, acdDocsFor(lcl));
-  const missing = all.filter((k) => (shipmentDocsFor(lcl) as readonly string[]).includes(k));
+  const pricing = o.type === 'shipping' && !acd && ['draft','awaiting_pricing','under_review','needs_action','quote_ready'].includes(o.status);
+  const missing = all.filter((k) => !(pricing && k === 'origin') && (shipmentDocsFor(lcl) as readonly string[]).includes(k));
   const bl = acd && all.includes('bl');
   return { missing, bl, card: (o.type === 'shipping' || acd) && (missing.length > 0 || bl) };
 }

@@ -11,6 +11,7 @@ export type EventVars = {
   /** Raw outcome code: inspection pass | fail | partial, supplier payment paid | failed. */
   result?: string;
   count?: number; // customer.assigned: customers handed over; credit.decided: days of the credit sale
+  expected?: Part; received?: Part; difference?: Part;
   receipt?: Part; cartons?: Part; supplier?: string; // warehouse.received
   claim?: Part; claimStatus?: string; // claim.status / claim.new (claimStatus = raw code)
   entry?: Part; // expense.approved / expense.rejected: the accountant's entry number
@@ -33,6 +34,11 @@ const zhClaimStatus: Record<string, string> = { submitted: '待审核', under_re
 const zhPurchaseStage: Record<string, string> = { at_factory: '在工厂', preparing: '备货中', ready: '已备妥', sent_to_warehouse: '已发往仓库', received: '已收货' };
 
 const arEvents: Record<string, Sentence> = {
+  'warehouse.mismatch': { title: 'البضاعة المستلمة غير مطابقة للطلب', text: (v) => ['وصلت بضاعتك إلى المستودع', ...opt(v.receipt, ' برقم الإيصال ', v.receipt!), '، وتبيّن أنها غير مطابقة للطلب', ...opt(v.order, ' ', v.order!), '.', ...opt(v.note, ' سبب عدم المطابقة: ', v.note!)] },
+  'warehouse.cbm_difference': { title: 'اختلاف حجم البضاعة المستلمة', text: (v) => [
+    'راجعنا حجم البضاعة المستلمة للطلب ', v.order ?? '—', '. الحجم المتوقع ', v.expected ?? '—', ' م³، والمستلم ',
+    v.received ?? '—', ' م³. ', v.result === 'excess' ? 'الزيادة ' : 'النقص ', v.difference ?? '—', ' م³.',
+  ] },
   'order.submitted': { title: 'استلمنا طلبك', text: (v) => [...(v.order ? ['استلمنا طلبك ', v.order] : ['استلمنا طلبك']), '، وسيرسل لك فريقنا عرض السعر في أقرب وقت.'] },
   'order.needs_action': { title: 'طلبك يحتاج إجراء منك', text: (v) => [...(v.order ? ['طلبك ', v.order] : ['طلبك']), ' يحتاج إجراء منك', ...(v.note ? [': ', v.note] : ['، افتح الطلب لمعرفة المطلوب.'])] },
   'order.status': { title: 'تحديث على حالة الطلب', text: (v) => v.status ? ['تغيّرت حالة طلبك ', ...opt(v.order, v.order!, ' '), 'إلى «', v.status, '».'] : ['تم تحديث حالة طلبك', ...opt(v.order, ' ', v.order!), '.'] },
@@ -59,6 +65,11 @@ const arEvents: Record<string, Sentence> = {
 };
 
 const enEvents: Record<string, Sentence> = {
+  'warehouse.mismatch': { title: 'Received goods do not match the order', text: (v) => ['Your goods arrived at the warehouse', ...opt(v.receipt, ' (receipt ', v.receipt!, ')'), ' but do not match the order', ...opt(v.order, ' ', v.order!), '.', ...opt(v.note, ' Reason: ', v.note!)] },
+  'warehouse.cbm_difference': { title: 'Warehouse volume discrepancy', text: (v) => [
+    'For order ', v.order ?? '—', ', we expected ', v.expected ?? '—', ' m³ and received ', v.received ?? '—',
+    ' m³. The ', v.result === 'excess' ? 'excess' : 'shortfall', ' is ', v.difference ?? '—', ' m³.',
+  ] },
   'order.submitted': { title: 'Order received', text: (v) => ['We received your order', ...opt(v.order, ' ', v.order!), '. Our team will send you a quote shortly.'] },
   'order.needs_action': { title: 'Your order needs action', text: (v) => ['Your order', ...opt(v.order, ' ', v.order!), ' needs action from you', ...(v.note ? [': ', v.note] : ['. Open the order to see what is needed.'])] },
   'order.status': { title: 'Order status update', text: (v) => v.status ? ['Your order', ...opt(v.order, ' ', v.order!), ' is now “', v.status, '”.'] : ['Your order', ...opt(v.order, ' ', v.order!), ' was updated.'] },
@@ -84,6 +95,11 @@ const enEvents: Record<string, Sentence> = {
 };
 
 const zhEvents: Record<string, Sentence> = {
+  'warehouse.mismatch': { title: '入库货物与订单不符', text: (v) => ['货物已到仓', ...opt(v.receipt, '，收货单号 ', v.receipt!), '，与订单', ...opt(v.order, ' ', v.order!), '不符。', ...opt(v.note, '原因：', v.note!)] },
+  'warehouse.cbm_difference': { title: '入库体积差异', text: (v) => [
+    '订单 ', v.order ?? '—', ' 预计体积 ', v.expected ?? '—', ' m³，实收 ', v.received ?? '—',
+    ' m³，', v.result === 'excess' ? '超出 ' : '不足 ', v.difference ?? '—', ' m³。',
+  ] },
   'order.submitted': { title: '已收到您的订单', text: (v) => ['我们已收到您的订单', ...opt(v.order, ' ', v.order!), '，我们的团队将尽快向您发送报价。'] },
   'order.needs_action': { title: '您的订单需要处理', text: (v) => ['您的订单', ...opt(v.order, ' ', v.order!, ' '), '需要您处理', ...(v.note ? ['：', v.note] : ['。请打开订单查看所需内容。'])] },
   'order.status': { title: '订单状态更新', text: (v) => v.status ? ['您的订单', ...opt(v.order, ' ', v.order!, ' '), '当前状态为“', v.status, '”。'] : ['您的订单', ...opt(v.order, ' ', v.order!, ' '), '已更新。'] },

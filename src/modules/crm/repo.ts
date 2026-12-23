@@ -1,4 +1,6 @@
 import 'server-only';
+import { notifyAssigned } from '@/modules/notify/staff-inbox';
+import { assignmentStaff } from '@/modules/staff/assignment';
 import { and, asc, count, desc, eq, ilike, inArray, isNull, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import { getDb, schema } from '@/db';
 import { qWhere } from '@/lib/search-sql';
@@ -87,12 +89,7 @@ export const crmRepo = {
       .from(customerNotes).leftJoin(staffUsers, eq(staffUsers.id, customerNotes.staffId))
       .where(eq(customerNotes.customerId, customerId)).orderBy(desc(customerNotes.createdAt)).limit(100);
   },
-  /** Staff who can own customers: sales and customer service, and management. */
-  async owners() {
-    const db = await getDb();
-    return db.select({ id: staffUsers.id, name: staffUsers.name }).from(staffUsers)
-      .where(and(eq(staffUsers.status, 'active'), inArray(staffUsers.role, ['support', 'admin']))).orderBy(asc(staffUsers.name));
-  },
+  owners: assignmentStaff,
   async ownerOf(id: string) {
     const db = await getDb();
     const [c] = await db.select({ ownerId: customers.ownerId }).from(customers).where(eq(customers.id, id)).limit(1);
@@ -157,7 +154,8 @@ export const crmRepo = {
       const part = ids.slice(i, i + 500);
       await tx.update(customers).set({ ownerId: v.to }).where(inArray(customers.id, part));
       await tx.insert(crmEvents).values(part.map((customerId) => ({ customerId, staffId: v.by, kind: 'assigned', value: v.to })));
-      await tx.update(staffTasks).set({ assigneeId: v.to }).where(and(inArray(staffTasks.customerId, part), eq(staffTasks.kind, 'follow_up'), ne(staffTasks.status, 'done')));
+      const moved = await tx.update(staffTasks).set({ assigneeId: v.to }).where(and(inArray(staffTasks.customerId, part), eq(staffTasks.kind, 'follow_up'), ne(staffTasks.status, 'done'))).returning({ id: staffTasks.id, assigneeId: staffTasks.assigneeId });
+      await notifyAssigned(tx, moved);
       await tx.insert(auditLog).values(part.map((entityId) => ({ actorType: 'staff', actorId: v.by, action: 'customer.crm', entity: 'customer', entityId, diff: { ownerId: v.to, from: v.from, bulk: true } })));
     }
   },

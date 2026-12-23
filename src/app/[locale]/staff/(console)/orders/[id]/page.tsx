@@ -38,6 +38,12 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ loc
   const me = await requireStaff(locale);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const d = await quotesRepo.staffDetail(id, ownerScope(me)); // another sales employee's customer: not found
+  // Only show the hand-off when another salesperson owns the customer.
+  if (!d && me.role === 'support') {
+    const handoff = await handoffRepo.card(id, me, locale);
+    if (handoff.state?.assignedStaffId !== me.id) notFound();
+    return <HandoffCard locale={locale} orderId={id} state={handoff.state} ops={[]} canEdit={false} />;
+  }
   if (!d) notFound();
   const g = getDict(locale);
   const q = dict(locale);
@@ -49,7 +55,7 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ loc
   const [history, quotes, shipments, docs] = await Promise.all([quotesRepo.history(o.id), quotesRepo.versions(o.id), shipmentsRepo.forOrder(o.id), orderDocsView(o)]);
   const st = g.orders.status as Record<string, string>;
   const typeLabel = (g.orders.tabs as Record<string, string>)[o.type] ?? o.type;
-  const targets = staffTargets(status).filter((x) => x !== 'completed').map((x) => ({ value: x, label: st[x] }));
+  const targets = staffTargets(status).map((x) => ({ value: x, label: st[x] }));
   const reasons = q.reasons as Record<string, string>;
   const names = await quotesRepo.staffNames([...quotes.flatMap((x) => [x.sentBy, x.approvedBy]), o.createdByStaffId]);
   const e = entryDict(locale);

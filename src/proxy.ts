@@ -42,10 +42,16 @@ export function proxy(req: NextRequest) {
   if (locale === 'zh' && STAFF.test(pathname)) return NextResponse.redirect(new URL(pathname.replace(/^\/zh/, '/en') + req.nextUrl.search, req.url));
   if (STAFF.test(pathname) && !STAFF_AUTH.test(pathname) && !staffIn) return NextResponse.redirect(new URL(`/${locale}/staff/sign-in`, req.url));
   if (STAFF_AUTH.test(pathname) && staffIn) return NextResponse.redirect(new URL(`/${locale}/staff`, req.url));
-  if (PORTAL.test(pathname) && !signedIn) return NextResponse.redirect(new URL(`/${locale}/sign-in`, req.url));
+  // The shared invoice page checks staff, customer or time-limited email access itself.
+  if (PORTAL.test(pathname) && !SHARED.test(pathname) && !signedIn) return NextResponse.redirect(new URL(`/${locale}/sign-in`, req.url));
   if (AUTH.test(pathname) && signedIn) return NextResponse.redirect(new URL(`/${locale}/dashboard`, req.url));
 
   const res = NextResponse.next();
+  if (SHARED.test(pathname)) {
+    res.headers.set('Cache-Control', 'private, no-store');
+    res.headers.set('Referrer-Policy', 'no-referrer');
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
   res.cookies.set('fxl_locale', locale, { path: '/', maxAge: 31_536_000, sameSite: 'lax' });
   return res;
 }

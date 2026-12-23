@@ -7,7 +7,8 @@ import { getDict } from '@/lib/i18n';
 import { dict } from '@/modules/quotes/i18n';
 import { quotesRepo, STAFF_QUEUES, type StaffQueue } from '@/modules/quotes/repo';
 import { Route } from '@/modules/shipments/components';
-import { ownerScope } from '@/modules/quotes/service';
+import { ownerScope, staffTargets } from '@/modules/quotes/service';
+import { StatusSelect } from '@/modules/quotes/forms';
 import { entryDict } from '@/modules/staff-entry/i18n';
 import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff } from '@/modules/staff/session';
@@ -15,7 +16,7 @@ import { Pager } from '@/modules/staff/ui';
 import { Badge, ButtonLink, Card, EmptyState, LiveFilter, PageHead, SearchInput, Select, StatusBadge, TabLinks } from '@/ui';
 import { Bulk, RowActions, RowCheck, SelectAll } from '@/ui/table-kit';
 import { orderBulkMoveAction } from '@/modules/quotes/actions';
-import { ORDER_STATUSES } from '@/modules/orders/machine';
+import { ORDER_STATUSES, type OrderStatus } from '@/modules/orders/machine';
 import { bulkText } from '@/modules/staff/bulk-i18n';
 
 const TYPES = ['shipping', 'customs', 'purchase', 'transport'] as const;
@@ -100,7 +101,15 @@ export default async function StaffOrdersPage({ params, searchParams }: { params
                         <td className="px-3 py-3.5"><span className="text-ink">{r.customerName}</span><span className="block text-xs text-muted"><bdi dir="ltr">{r.accountCode}</bdi>{r.company ? ` · ${r.company}` : ''}</span></td>
                         <td className="px-3 py-3.5 text-body">{typeLabel(r.type)}{r.byStaff && <> <Badge tone="primary">{e.staffMark}</Badge></>}</td>
                         <td className="px-3 py-3.5 text-sm">{r.destAr || r.destEn ? <Route r={r} locale={locale} /> : '—'}</td>
-                        <td className="px-3 py-3.5"><StatusBadge status={r.status} label={st[r.status] ?? r.status} /></td>
+                        <td className="px-3 py-3.5">
+                          <span className="flex flex-col items-start gap-1.5">
+                            <StatusBadge status={r.status} label={st[r.status] ?? r.status} />
+                            {canMove && staffTargets(r.status as OrderStatus).length > 0 && (
+                              <StatusSelect key={r.status} locale={locale} orderId={r.id} current={t.changeStatus}
+                                targets={staffTargets(r.status as OrderStatus).map((x) => ({ value: x, label: st[x] ?? x }))} />
+                            )}
+                          </span>
+                        </td>
                         <td className="whitespace-nowrap px-3 py-3.5 text-body">{fmtDate(r.updatedAt, locale, true)}</td>
                         <td className="w-12 px-3 py-3.5"><RowActions locale={locale} view={`${base}/${r.id}`} /></td>
                       </tr>

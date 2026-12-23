@@ -15,16 +15,19 @@ export type Photo = { id: string; name: string; size: number; mime: string; refI
 // Volume of the order the goods belong to: expected = its packing list, received = all its receipts. Columns are qualified by hand.
 const receiptOrder = sql.raw('coalesce(warehouse_receipts.for_order_id, warehouse_receipts.order_id)');
 export const expectedCbm = sql<number | null>`(select nullif(pl.total_cbm, 0)::float8 from packing_lists pl where pl.order_id = ${receiptOrder})`;
-export const receivedCbm = sql<number>`(select coalesce(sum(w2.cbm), 0)::float8 from warehouse_receipts w2 where w2.for_order_id = ${receiptOrder} or w2.order_id = ${receiptOrder})`;
-/** 1% tolerance: a volume measured at the warehouse is never exactly the supplier's. */
-export const cbmFull = (received: number, expected: number) => received >= expected * 0.99;
+export const receivedCbm = sql<number | null>`(select case when count(*) = count(w2.cbm) then sum(w2.cbm)::float8 end from warehouse_receipts w2 where w2.for_order_id = ${receiptOrder} or w2.order_id = ${receiptOrder})`;
+// Both volumes are stored to three decimal places. Unmeasured receipts are never shortages.
+export const cbmState = (received: number, expected: number) =>
+  received === expected ? 'full' : received < expected ? 'partial' : 'excess';
 
 /** Conditions of the check filters (match, permits, volume). */
 export function checkWhere(f: CheckFilter): SQL[] {
   const c: SQL[] = [];
   if (f.match) c.push(f.match === UNSET ? isNull(wr.goodsMatch) : eq(wr.goodsMatch, f.match));
   if (f.permits) c.push(f.permits === UNSET ? isNull(wr.permits) : eq(wr.permits, f.permits));
-  if (f.cbm) c.push(f.cbm === 'full' ? sql`${receivedCbm} >= ${expectedCbm} * 0.99` : sql`${receivedCbm} < ${expectedCbm} * 0.99`);
+  if (f.cbm === 'full') c.push(sql`${receivedCbm} = ${expectedCbm}`);
+  if (f.cbm === 'partial') c.push(sql`${receivedCbm} < ${expectedCbm}`);
+  if (f.cbm === 'excess') c.push(sql`${receivedCbm} > ${expectedCbm}`);
   return c;
 }
 

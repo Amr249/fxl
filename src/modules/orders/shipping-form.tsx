@@ -6,7 +6,7 @@ import type { Dict } from '@/lib/i18n';
 import Link from '@/ui/link';
 import { Alert, Card, Checkbox, Field, FormSection, IconButton, Input, Select, Textarea, cx, Icon } from '@/ui';
 import { useFormAction } from '@/ui/client';
-import { FileUpload } from '@/ui/upload';
+import { PackingTemplate } from './order-docs';
 import { createShippingAction, type FormState } from './actions';
 import { OrderDocs } from './order-docs';
 import { FormFooter, Group, PickChoice, type StaffMode } from './form-bits';
@@ -70,7 +70,7 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
   const portKinds = mode === 'air' ? ['air'] : ['sea', 'dry'];
   const arrival = ports.filter((p) => p.country === country && portKinds.includes(p.kind));
   const fcl = mode === 'sea' && seaMethod === 'fcl';
-  const lcl = mode === 'sea' && seaMethod === 'lcl'; // a shared container: the packing list is the only document asked for (required-docs.ts)
+  const lcl = mode === 'sea' && seaMethod === 'lcl'; // a shared container: only the packing list is required (required-docs.ts)
   const containers = CONTAINER_TYPES.filter((k) => boxes[k] > 0).map((k) => ({ type: k, qty: boxes[k] }));
   const myAddresses = addresses.filter((a) => a.country === country);
   const rTot = receipts.reduce((a, r) => ({ cartons: a.cartons + r.cartons, kg: a.kg + Number(r.weightKg ?? 0), cbm: a.cbm + Number(r.cbm ?? 0) }), { cartons: 0, kg: 0, cbm: 0 });
@@ -207,36 +207,21 @@ export function ShippingForm({ t, locale, cities, ports, addresses, receipts = [
 
         <FormSection title={`03 · ${m.customs.docs}`}>
           {lcl ? <Alert tone="info">{m.docs.lclDocsHint}</Alert> : <p className="-mt-2 text-xs text-muted">{m.docs.requiredHint}</p>}
-          {!lcl && <OrderDocs locale={locale} country={country} customerId={staff?.customerId} required skipPacking errors={state?.fields} />}
+          <OrderDocs shipping locale={locale} country={country} customerId={staff?.customerId} required={!lcl} skipPacking errors={state?.fields} />
 
           <Group label={`${s.packing} *`} error={err('packingMethod')}>
             <PickChoice name="packingMethod" value={packing} onPick={setPacking} options={[
-              { value: 'manual', label: s.pmManual, icon: 'document' },
-              { value: 'files', label: s.pmFiles, icon: 'upload' },
               { value: 'template', label: s.pmTemplate, icon: 'download' },
               { value: 'contact', label: s.pmContact, icon: 'chat' },
             ]} />
           </Group>
-          {packing === 'manual' && <Alert tone="info">{m.docs.manualHint}</Alert>}
-          {(packing === 'files' || packing === 'template') && (
-            <div className="flex flex-col gap-3 rounded-xs bg-bg p-4">
-              {packing === 'template' && (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-body">{m.shipping.templateHint}</p>
-                  <a href="/templates/fxl-packing-list-v2.xlsx" download="FXL-packing-list.xlsx" className="inline-flex items-center gap-1.5 border-b border-primary pb-0.5 text-sm text-primary hover:text-accent-text">
-                    <Icon name="download" size={14} />{m.docs.packingTemplate}
-                  </a>
-                </div>
-              )}
-              <Group label={`${m.customs.docPacking} *`} error={err('docPacking')}><FileUpload name="docPacking" kind="packing" locale={locale} customerId={staff?.customerId} /></Group>
-            </div>
-          )}
+          {packing === 'template' && <PackingTemplate locale={locale} customerId={staff?.customerId} error={err('docPacking')} />}
           {packing === 'contact' && (
             <div className="flex flex-col gap-4 rounded-xs bg-bg p-4">
               <Alert tone="info">{m.docs.contactHint}</Alert>
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label={`${s.supplierName} *`} error={err('supplierName')}><Input name="supplierName" className="bg-white" aria-invalid={!!err('supplierName')} /></Field>
-                <Field label={s.supplierPhone} optional={t.common.optional}><Input name="supplierPhone" dir="ltr" className="bg-white text-start" /></Field>
+                <Field label={s.supplierPhone + " *"} error={err("supplierPhone")}><Input name="supplierPhone" type="tel" aria-invalid={!!err("supplierPhone")} dir="ltr" className="bg-white text-start" /></Field>
                 <Field label={s.supplierNotes} optional={t.common.optional} className="md:col-span-2"><Textarea name="supplierNotes" className="bg-white" /></Field>
               </div>
             </div>

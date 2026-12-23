@@ -3,6 +3,8 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import type { PgliteDatabase } from 'drizzle-orm/pglite';
 import { sql } from 'drizzle-orm';
+import { cookies } from 'next/headers';
+import { isTrainingToken, trainingPool } from './training';
 import { cache } from 'react';
 import * as schema from './schema';
 import { CITIES, PORTS } from './seed-data';
@@ -71,20 +73,27 @@ export async function seedReference(db: Db) {
 
 const onWorkers = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
 
-async function openWorkers(): Promise<Db> {
+async function openWorkers(training: boolean): Promise<Db> {
   const spec = 'cloudflare:workers'; // resolved by the Workers runtime; kept out of the Next.js and Node builds
   const { env } = (await import(/* @vite-ignore */ spec)) as { env: { HYPERDRIVE?: { connectionString: string } } };
   const url = env.HYPERDRIVE?.connectionString ?? process.env.DATABASE_URL;
   if (!url) throw new Error('No database: bind HYPERDRIVE or set DATABASE_URL');
   const { Pool } = await import('pg');
   const { drizzle } = await import('drizzle-orm/node-postgres');
-  return drizzle(new Pool({ connectionString: url, max: 5 }), { schema }) as unknown as Db;
+  const pool = new Pool({ connectionString: url, max: 5 });
+  return drizzle(training ? trainingPool(pool) : pool, { schema }) as unknown as Db;
 }
 /** One pool per page render; an action or route handler outside a render gets its own. */
 const workersDb = cache(openWorkers);
 
-export function getDb(): Promise<Db> {
-  if (onWorkers) return workersDb();
+export async function getDb(training?: boolean): Promise<Db> {
+  if (onWorkers) {
+    if (training === undefined) {
+      const jar = await cookies();
+      training = isTrainingToken(jar.get('fxl_session')?.value);
+    }
+    return workersDb(training);
+  }
   g.__fxlDb ??= (process.env.DATABASE_URL ? openNeon(process.env.DATABASE_URL) : openLocal()).catch((e) => {
     g.__fxlDb = undefined; // retry on the next request
     throw e;

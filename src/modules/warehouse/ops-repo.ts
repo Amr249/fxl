@@ -16,7 +16,7 @@ export type OrderMatch = {
   orderId: string; orderNo: string; type: string; status: string; customerId: string;
   expectedCartons: number | null; receivedCartons: number; receipts: number;
   /** Volume (m³): packing list against receipts. Shown only; `complete` follows cartons and items. */
-  expectedCbm: number | null; receivedCbm: number;
+  expectedCbm: number | null; receivedCbm: number | null;
   items: MatchItem[]; complete: boolean | null;
 };
 export type IncompleteRow = {
@@ -114,7 +114,7 @@ export const opsRepo = {
     });
     const hasExpected = expectedCartons != null || matched.length > 0;
     const complete = hasExpected ? (expectedCartons == null || receivedCartons >= expectedCartons) && matched.every((i) => i.received >= i.qty) : null;
-    return { orderId: o.id, orderNo: o.orderNo, type: o.type, status: o.status, customerId: o.customerId, expectedCartons, receivedCartons, receipts: recs.length, expectedCbm: Number(pl?.cbm ?? 0) || null, receivedCbm: Math.round(recs.reduce((a, r) => a + Number(r.cbm ?? 0), 0) * 1000) / 1000, items: matched, complete };
+    return { orderId: o.id, orderNo: o.orderNo, type: o.type, status: o.status, customerId: o.customerId, expectedCartons, receivedCartons, receipts: recs.length, expectedCbm: Number(pl?.cbm ?? 0) || null, receivedCbm: !recs.length || recs.some((r) => r.cbm == null) ? null : Math.round(recs.reduce((a, r) => a + Number(r.cbm ?? 0), 0) * 1000) / 1000, items: matched, complete };
   },
 
   /** Oldest first. `offset` pages the list (the total is `incompleteCount`). */

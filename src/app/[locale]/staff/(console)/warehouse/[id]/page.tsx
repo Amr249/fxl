@@ -9,7 +9,9 @@ import { dict as staffDict } from '@/modules/staff/i18n';
 import { requireStaff, runsOps } from '@/modules/staff/session';
 import { Pager } from '@/modules/staff/ui';
 import { dict } from '@/modules/warehouse/i18n';
-import { AddPhotosForm, CheckForm, ConditionForm, LinesForm, ReceiptOrderForm, WaybillForm, type LineRow } from '@/modules/warehouse/ops-components';
+import { reviewedVolume } from '@/modules/warehouse/cbm-review';
+import { cbmState } from '@/modules/warehouse/repo';
+import { AddPhotosForm, VolumeForm, CheckForm, ConditionForm, LinesForm, ReceiptOrderForm, WaybillForm, type LineRow } from '@/modules/warehouse/ops-components';
 import { opsDict } from '@/modules/warehouse/ops-i18n';
 import { opsRepo } from '@/modules/warehouse/ops-repo';
 import { GoodsMatch, MatchBadge } from '@/modules/warehouse/ops-views';
@@ -35,12 +37,13 @@ export default async function StaffReceiptPage({ params, searchParams }: { param
   const base = `/${locale}/staff/warehouse`;
   const matchOrderId = r.forOrderId ?? r.orderId;
 
-  const [photos, lines, options, match, items] = await Promise.all([
+  const [photos, lines, options, match, items, reviewed] = await Promise.all([
     warehouseRepo.photos([r.id]),
     opsRepo.lines(r.id),
     write ? opsRepo.orderOptions(r.customerId) : [],
     matchOrderId ? opsRepo.orderMatch(matchOrderId) : Promise.resolve(null),
     r.forOrderId ? opsRepo.purchaseItems(r.forOrderId) : Promise.resolve([]),
+    matchOrderId ? reviewedVolume(matchOrderId) : undefined,
   ]);
   // the linked order stays selectable even after it is closed
   const orders = options.map((o) => ({ id: o.id, label: `${o.orderNo} · ${typeLabel[o.type] ?? o.type}` }));
@@ -65,7 +68,7 @@ export default async function StaffReceiptPage({ params, searchParams }: { param
         <Card action={
           <div className="flex flex-wrap gap-1.5">
             <ReceiptStatus status={r.status} locale={locale} />
-            <CheckBadges r={r} expected={match?.expectedCbm ?? null} received={match?.receivedCbm ?? 0} locale={locale} />
+            <CheckBadges r={r} expected={match?.expectedCbm ?? null} received={match?.receivedCbm ?? null} locale={locale} />
             {r.readyAt && r.status !== 'shipped' && <Badge tone="success">{d.ready}</Badge>}
             {x.batchNo && <Badge tone="primary"><bdi dir="ltr">{x.batchNo}</bdi></Badge>}
           </div>
@@ -116,6 +119,26 @@ export default async function StaffReceiptPage({ params, searchParams }: { param
               : <p className="text-sm text-body">{d.forOrder}: {r.forOrderId && x.forOrderNo ? <Link href={`/${locale}/staff/orders/${r.forOrderId}`} className="text-primary hover:text-accent-text"><bdi dir="ltr">{x.forOrderNo}</bdi></Link> : d.noOrder}</p>}
             {match && <GoodsMatch match={match} locale={locale} />}
           </div>
+        </Card>
+
+        <Card title={t.check.volumeTitle}>
+          {match?.expectedCbm != null && match.receivedCbm != null ? (
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone={match.receivedCbm === match.expectedCbm ? 'success' : 'warning'}>
+                  {t.check.cbm[cbmState(match.receivedCbm, match.expectedCbm)]}
+                </Badge>
+                <bdi dir="ltr">{n3(match.receivedCbm)} / {n3(match.expectedCbm)} m³</bdi>
+                {match.receivedCbm !== match.expectedCbm && <bdi dir="ltr">
+                  ({match.receivedCbm > match.expectedCbm ? '+' : '−'}{n3(Math.abs(match.receivedCbm - match.expectedCbm))} m³)
+                </bdi>}
+              </div>
+              {reviewed?.expected === match.expectedCbm && reviewed.received === match.receivedCbm
+                ? <p className="text-sm text-body">{match.expectedCbm === match.receivedCbm ? t.check.volumeChecked : t.check.volumeSent}</p>
+                : write && <VolumeForm key={`${match.orderId}:${match.expectedCbm}:${match.receivedCbm}`} locale={locale}
+                    orderId={match.orderId} receiptId={r.id} expected={match.expectedCbm} received={match.receivedCbm} />}
+            </div>
+          ) : <p className="text-sm text-muted">{t.check.volumeMissing}</p>}
         </Card>
 
         <Card title={t.check.title}>

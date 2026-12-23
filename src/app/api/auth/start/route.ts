@@ -23,6 +23,6 @@ export async function POST(req: Request) {
   if (!p.success) return back(identifier.length < 5 ? 'badId' : 'passwordEmpty');
   const r = await signInPassword(p.data.identifier, p.data.password);
   if (!r.ok) return back(r.code);
-  await startSession(r.value.customerId, await clientInfo());
+  await startSession(r.value.customerId, await clientInfo(), r.value.training);
   return NextResponse.redirect(new URL(`/${locale}/dashboard`, req.url), 303);
 }

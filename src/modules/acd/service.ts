@@ -1,4 +1,6 @@
 import 'server-only';
+import { eligibleStaff } from '@/modules/staff/assignment';
+import { notifyAssigned } from '@/modules/notify/staff-inbox';
 import { and, asc, eq, inArray, isNull, ne } from 'drizzle-orm';
 import { ringStaff } from '@/modules/notify/staff-bell';
 import { getDb, schema } from '@/db';
@@ -35,24 +37,26 @@ export async function syncAcdTask(tx: Tx, certId: string, actor: string | null) 
   if (close.length) await tx.update(staffTasks).set({ status: 'done', doneAt: new Date(), doneBy: actor }).where(inArray(staffTasks.id, close));
   if (!want) return;
   if (keep) {
-    if (c.assigneeId && keep.assigneeId !== c.assigneeId) await tx.update(staffTasks).set({ assigneeId: c.assigneeId }).where(eq(staffTasks.id, keep.id));
+    if (c.assigneeId && keep.assigneeId !== c.assigneeId) {
+      await notifyAssigned(tx, await tx.update(staffTasks).set({ assigneeId: c.assigneeId }).where(eq(staffTasks.id, keep.id)).returning({ id: staffTasks.id, assigneeId: staffTasks.assigneeId }));
+    }
     return;
   }
-  let assigneeId = c.assigneeId ?? (await activeStaff(tx, o.assignedStaffId)) ?? actor ?? (await activeStaff(tx, o.ownerId));
+  let assigneeId = (await activeStaff(tx, c.assigneeId)) ?? (await activeStaff(tx, o.assignedStaffId)) ?? (await activeStaff(tx, actor)) ?? (await activeStaff(tx, o.ownerId));
   if (!assigneeId) {
-    const [a] = await tx.select({ id: staffUsers.id }).from(staffUsers).where(and(eq(staffUsers.role, 'admin'), eq(staffUsers.status, 'active'))).orderBy(asc(staffUsers.createdAt)).limit(1);
+    const [a] = await tx.select({ id: staffUsers.id }).from(staffUsers).where(and(eq(staffUsers.role, 'admin'), eligibleStaff())).orderBy(asc(staffUsers.createdAt)).limit(1);
     assigneeId = a?.id ?? null;
   }
   if (!assigneeId) return;
-  await tx.insert(staffTasks).values({
+  await notifyAssigned(tx, await tx.insert(staffTasks).values({
     title: o.orderNo, kind: 'acd', assigneeId, createdBy: null, customerId: o.customerId, orderId: o.id,
     dueOn: ksaDay(new Date(Date.now() + TASK_DAYS * 86_400_000)),
-  });
+  }).returning({ id: staffTasks.id, assigneeId: staffTasks.assigneeId }));
 }
 
 async function activeStaff(tx: Tx, id: string | null) {
   if (!id) return null;
-  const [s] = await tx.select({ id: staffUsers.id }).from(staffUsers).where(and(eq(staffUsers.id, id), eq(staffUsers.status, 'active'))).limit(1);
+  const [s] = await tx.select({ id: staffUsers.id }).from(staffUsers).where(and(eq(staffUsers.id, id), eligibleStaff())).limit(1);
   return s?.id ?? null;
 }
 

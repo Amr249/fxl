@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { fmtDate } from '@/lib/format';
 import { fill, getDict } from '@/lib/i18n';
 import { currentCustomer } from '@/modules/auth/session';
-import { PrintButton } from '@/modules/billing/forms';
+import { InvoicePdf } from '@/modules/billing/invoice-pdf';
+import { validPreview } from '@/modules/billing/preview';
 import { dict } from '@/modules/billing/i18n';
 import { billingRepo } from '@/modules/billing/repo';
 import { bankDetails, sellerInfo, WALLETS } from '@/modules/billing/settings';
@@ -16,7 +17,8 @@ import { consoleStaff } from '@/modules/staff/session';
 
 // Clean A4 invoice outside the portal shell, in the page language. Layout: header → parties → shipment →
 // lines and total → payment → signatures. Every fact appears once (see dedupeWaybill).
-export const metadata: Metadata = { title: 'Invoice' };
+export const metadata: Metadata = { title: 'Invoice', referrer: 'no-referrer', robots: { index: false, follow: false } };
+export const dynamic = 'force-dynamic';
 
 const num = (v: string | number) => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -31,13 +33,19 @@ function Item({ label, children, wide }: { label: string; children?: ReactNode; 
   );
 }
 
-export default async function InvoicePrintPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
+export default async function InvoicePrintPage({ params, searchParams }: {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ preview?: string; download?: string }>;
+}) {
   const { locale, id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const { preview, download } = await searchParams;
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) notFound();
   const customer = await currentCustomer();
   const staff = customer ? null : await consoleStaff(); // not the price updater
-  if (!customer && !staff) redirect(`/${locale}/sign-in`);
+  if (!customer && !staff && !preview) redirect(`/${locale}/sign-in`);
   const d = await billingRepo.detail(id, customer?.id);
+  if (!customer && !staff && (!d || d.customer.status !== 'active' || d.invoice.status === 'draft' ||
+      !validPreview(preview, id, d.customer.id, d.customer.email))) redirect(`/${locale}/sign-in`);
   if (!d) notFound();
   // not sent yet: staff only (billingRepo.detail already hides it from the customer). A sales employee: their own customers
   const { ownerId } = staff ? invoiceScope(staff) : {};
@@ -64,9 +72,9 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ l
   return (
     <div className="min-h-dvh bg-bg py-8 print:bg-white print:py-0">
       <style>{'@page { size: A4; margin: 12mm; } @media print { html, body { background: #fff !important; } }'}</style>
-      <div className="mx-auto mb-4 flex max-w-[210mm] justify-end px-4 print:hidden"><PrintButton label={p.printBtn} /></div>
+      <InvoicePdf locale={locale} number={inv.invoiceNo} preview={!!preview} download={download === '1'} />
 
-      <article className="mx-auto flex min-h-[273mm] w-full max-w-[210mm] flex-col gap-7 bg-white p-[12mm] text-[12px] text-ink print:min-h-0 print:p-0">
+      <article id="invoice-sheet" dir={en ? 'ltr' : 'rtl'} className="mx-auto flex min-h-[273mm] w-full max-w-[210mm] flex-col gap-7 bg-white p-[12mm] text-[12px] text-ink print:min-h-0 print:p-0">
         {/* 1. header: who issues it, and the invoice identity */}
         <header className="flex items-start justify-between gap-8 border-b-2 border-primary pb-5">
           <div className="flex flex-col gap-1.5">

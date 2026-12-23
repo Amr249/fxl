@@ -35,7 +35,8 @@ function vars(p: Payload, locale: string, ctx?: NotifyCtx): EventVars {
     amount: amount ? { c: amount } : undefined,
     stage: stage ? (custom || ctx?.stageLabels[l][stage] || ((t.shipments.stage as Record<string, string>)[stage] ?? stage)) : undefined,
     status: status ? ((t.orders.status as Record<string, string>)[status] ?? status) : undefined,
-    note: str(p.note)?.slice(0, 300), subject: str(p.subject)?.slice(0, 120), customer: str(p.customerName), result: str(p.result),
+    note: str(p.customerReason ?? p.note)?.slice(0, 300), subject: str(p.subject)?.slice(0, 120), customer: str(p.customerName), result: str(p.result),
+    expected: code(p.expected), received: code(p.received), difference: code(p.difference),
     receipt: code(p.receiptNo), cartons: code(p.cartons), supplier: str(p.supplier)?.slice(0, 120),
     claim: code(p.claimNo), claimStatus: str(p.claimStatus), entry: code(p.entryNo),
     count: typeof p.count === 'number' ? p.count : undefined,
@@ -51,7 +52,7 @@ const ICONS: Record<string, IconName> = {
   'invoice.issued': 'invoice', 'payment.received': 'cash', 'payment.rejected': 'warning',
   'shipment.stage': 'ship', 'ticket.reply': 'chat', 'ticket.message': 'chat', 'ticket.new': 'chat', 'agent.handoff': 'chat', 'agent.gaps': 'document', 'ticket.assigned': 'chat', 'payment.receipt': 'cash',
   'inspection.report': 'inspection', 'supplier_payment.recorded': 'cash',
-  'warehouse.received': 'warehouse', 'warehouse.packed': 'warehouse', 'warehouse.waybill': 'document',
+  'warehouse.mismatch': 'warehouse', 'warehouse.cbm_difference': 'warehouse', 'warehouse.received': 'warehouse', 'warehouse.packed': 'warehouse', 'warehouse.waybill': 'document',
   'claim.status': 'warning', 'claim.new': 'warning',
   'acd.approved': 'document', 'purchase.stage': 'factory',
   'expense.approved': 'check', 'expense.rejected': 'close',
@@ -190,7 +191,8 @@ export function portalUrl() {
  * Notification email in the shared FXL layout: the sentence, then one button to the portal page.
  * The layout itself (header, footer) is Arabic; with locale "en" the text of the message is English, left to right.
  */
-export function emailHtml(o: { greeting: string; title: string; parts: Parts; url: string; button: string; footer: string; locale?: string }) {
+import { detailsHtml } from './email-details';
+export function emailHtml(o: { details?: [string, string][]; greeting: string; title: string; parts: Parts; url: string; button: string; footer: string; locale?: string; preview?: { label: string; url: string } }) {
   const en = o.locale !== 'ar';
   const ltr = (html: string) => (en ? `<span dir="ltr" style="display:block;unicode-bidi:isolate">${html}</span>` : html);
   const body = o.parts.map((x) => (typeof x === 'string' ? esc(x).replace(/\n/g, '<br>') : `<span dir="ltr" style="unicode-bidi:isolate;color:#452874">${esc(x.c)}</span>`)).join('');
@@ -198,7 +200,7 @@ export function emailHtml(o: { greeting: string; title: string; parts: Parts; ur
     label: en ? 'FXL notification' : 'إشعار من فليكس',
     title: o.title,
     intro: ltr(`${o.greeting ? `${esc(o.greeting)}<br>` : ''}${body}`),
-    main: emailButton(o.button, o.url),
+    main: detailsHtml(o.details ?? [], !en) + (o.preview ? emailButton(o.preview.label, o.preview.url) + '<div style="height:12px"></div>' : '') + emailButton(o.button, o.url),
     note: ltr(esc(o.footer)),
   });
 }

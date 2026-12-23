@@ -1,4 +1,7 @@
 import type { NextConfig } from 'next';
+import { generateConsoleIndex } from './scripts/console-index.mjs';
+
+generateConsoleIndex();
 
 const nextConfig: NextConfig = {
   // PGlite (local dev database) ships WASM and must stay a plain Node package.

@@ -10,6 +10,7 @@ import { aiConfigured } from '@/modules/ai-score/client/openrouter';
 import { AiScoreCard } from '@/modules/ai-score/components';
 import { aiScoreDict } from '@/modules/ai-score/i18n';
 import { canAssign, canOpenCustomer } from '@/modules/crm/access';
+import { CustomerEditor } from '@/modules/leads/components';
 import { CrmForm } from '@/modules/crm/components';
 import { dueState, ksaDay } from '@/modules/crm/dates';
 import { crmRepo } from '@/modules/crm/repo';
@@ -57,7 +58,7 @@ export default async function StaffCustomerPage({ params, searchParams }: { para
   const { locale, id } = await params;
   const sp = await searchParams;
   const tab = (TABS as readonly string[]).includes(sp.tab ?? '') ? (sp.tab as (typeof TABS)[number]) : 'file';
-  const me = await requireStaff(locale, ['support']);
+  const me = await requireStaff(locale, ['support', 'ops', 'finance']);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const page = Math.min(100_000, Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1));
   // the customer, the row count behind every tab, and one page (20 rows) of the open tab only
@@ -67,6 +68,15 @@ export default async function StaffCustomerPage({ params, searchParams }: { para
   if (!r) notFound();
   // sales staff open only their own customers; the sales manager also the ones nobody owns
   if (!canOpenCustomer(me, r.customer.ownerId)) notFound();
+  const { id: customerId, fullName, companyName, country, phone, email } = r.customer;
+  const profile = { id:customerId, fullName, companyName, country, phone, email };
+  const editor = <CustomerEditor key={JSON.stringify(profile)} profile={profile} d={leadsDict(locale)} locale={locale} />;
+  if (me.role === 'ops' || me.role === 'finance') {
+    return <Card title={r.customer.fullName} label={r.customer.accountCode}>
+      <bdi dir="ltr">{r.customer.phone}</bdi>
+      <div>{editor}</div>
+    </Card>;
+  }
   const [cd, notes, owners, tasks] = await Promise.all([
     crmDictWithStages(locale),
     tab === 'file' ? crmRepo.notes(id) : [],
@@ -201,6 +211,7 @@ export default async function StaffCustomerPage({ params, searchParams }: { para
               { label: d.preferred, value: c.otpChannel === 'email' ? t.auth.email : t.auth.whatsapp },
               { label: d.joined, value: fmtDate(c.createdAt, locale) },
             ]} />
+            {editor}
           </Card>
         </div>
       </div>

@@ -178,7 +178,9 @@ export async function sendInvoice(staff: { id: string }, invoiceId: string, scop
     const dueDate = new Date(now.getTime() + (inv.dueDays ?? DUE_DAYS) * 86_400_000);
     await tx.update(s.invoices).set({ status: 'unpaid', issuedAt: now, dueDate, sentBy: staff.id }).where(eq(s.invoices.id, inv.id));
     const [o] = await tx.select({ orderNo: s.orders.orderNo }).from(s.orders).where(eq(s.orders.id, inv.orderId)).limit(1);
-    await notify(tx, inv.customerId, 'invoice.issued', { invoiceId: inv.id, invoiceNo: inv.invoiceNo, orderId: inv.orderId, orderNo: o?.orderNo, total: inv.total, currency: inv.currency, dueDate: dueDate.toISOString() });
+    const items = await tx.select({ ar: s.invoiceLines.labelAr, en: s.invoiceLines.labelEn, qty: s.invoiceLines.qty, amount: s.invoiceLines.amount })
+      .from(s.invoiceLines).where(eq(s.invoiceLines.invoiceId, inv.id)).orderBy(s.invoiceLines.id).limit(4);
+    await notify(tx, inv.customerId, 'invoice.issued', { issuedAt: now.toISOString(), items, invoiceId: inv.id, invoiceNo: inv.invoiceNo, orderId: inv.orderId, orderNo: o?.orderNo, total: inv.total, currency: inv.currency, dueDate: dueDate.toISOString() });
     await audit(tx, { actorType: 'staff', actorId: staff.id, action: 'invoice.send', entity: 'invoice', entityId: inv.id, diff: { invoiceNo: inv.invoiceNo, total: inv.total, currency: inv.currency } });
     return ok({ invoiceNo: inv.invoiceNo });
   });

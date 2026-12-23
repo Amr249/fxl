@@ -6,7 +6,7 @@ import { MONEY_FILE_KINDS, seesMoney, staffVisibleFiles } from '@/modules/files/
 import { filesForOrder } from '@/modules/files/service';
 import { STAFF_DOC_KINDS } from '@/modules/documents/repo';
 import { StaffDocumentForm } from '@/modules/documents/staff-form';
-import { ButtonLink, Card, Frame, InfoGrid, Money, Stat, Table } from '@/ui';
+import { ButtonA, ButtonLink, Card, Frame, InfoGrid, Money, Stat, Table } from '@/ui';
 import { FileList } from '@/ui/upload';
 import { dict as payDict } from '@/modules/services/supplier-payment/i18n';
 import { supplierPayOf } from '@/modules/services/supplier-payment/payee';
@@ -177,7 +177,8 @@ export async function OrderTypeDetails({ orderId, type, locale, staff = false, v
 
       {showPacking && (
         <Card label={m.packing.title} title={m.packing.summary}
-          action={!staff ? <ButtonLink href={packingHref} variant={editable ? 'primary' : 'outline'} size="sm" icon={editable ? 'document' : 'eye'}>{editable ? m.packing.edit : m.packing.open}</ButtonLink> : null}>
+          action={!staff ? <ButtonLink href={packingHref} variant={editable ? 'primary' : 'outline'} size="sm" icon={editable ? 'document' : 'eye'}>{editable ? m.packing.edit : m.packing.open}</ButtonLink>
+            : packing ? <ButtonA href={`/api/orders/${orderId}/packing-xlsx`} download variant="outline" size="sm" icon="download">{m.packing.downloadXlsx}</ButtonA> : null}>
           {packing ? (
             <div className="flex flex-col gap-5">
               <Frame cols={3}>

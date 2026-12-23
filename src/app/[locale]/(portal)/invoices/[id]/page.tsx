@@ -41,7 +41,9 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
             {inv.status === 'paid' && inv.paidAt && <span className="text-sm text-muted">{fill(t.paidOn, { d: fmtDate(inv.paidAt, locale) })}</span>}
           </span>
         }
-        action={<ButtonLink href={`/${locale}/invoices/${inv.id}/print`} target="_blank" variant="white" size="sm" icon="download">{t.print}</ButtonLink>}
+        action={<ButtonLink href={`/${locale}/invoices/${inv.id}/print?download=1`} target="_blank" variant="primary" size="sm" icon="download">
+            {locale === 'ar' ? 'تحميل PDF' : locale === 'zh' ? '下载 PDF' : 'Download PDF'}
+          </ButtonLink>}
       />
 
       {sent && <div className="mb-6"><Alert tone="success">{t.receiptSent}</Alert></div>}

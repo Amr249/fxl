@@ -17,7 +17,7 @@ const ar = {
   f: {
     notes: 'ملاحظات', cnCityId: 'المدينة في الصين', destCountry: 'دولة الوصول', destCityId: 'مدينة الوصول', mode: 'طريقة الشحن', seaMethod: 'نوع الشحن البحري',
     containers: 'الحاويات', delivery: 'نقطة الاستلام', portId: 'ميناء أو مطار الوصول', addressId: 'عنوان التسليم', isConsolidation: 'تجميع من عدة موردين',
-    supplierCount: 'عدد الموردين', cargoDescription: 'وصف البضاعة', packingMethod: 'قائمة التعبئة', supplierName: 'اسم المورد', supplierPhone: 'جوال المورد / WeChat',
+    supplierCount: 'عدد الموردين', cargoDescription: 'وصف البضاعة', packingMethod: 'قائمة التعبئة', supplierName: 'اسم المورد', supplierPhone: 'رقم جوال المورد',
     supplierNotes: 'ملاحظات للمورد', madeInChinaLabel: 'ملصق «صُنع في الصين»', reinforcedPacking: 'تغليف مقوّى',
     commercialName: 'الاسم التجاري للمستورد', crNumber: 'رقم السجل التجاري', taxNumber: 'الرقم الضريبي', exportCountry: 'بلد التصدير', importCountry: 'بلد الاستيراد',
     blNo: 'رقم البوليصة (B/L أو AWB)', arrivalDate: 'تاريخ الوصول المتوقع', goodsDescription: 'وصف البضاعة', goodsValue: 'قيمة البضاعة', currency: 'العملة',
@@ -42,7 +42,7 @@ const ar = {
   o: {
     yes: 'نعم', no: 'لا', sea: 'بحري', air: 'جوي', land: 'بري', lcl: 'جزئي (LCL)', fcl: 'حاوية كاملة (FCL)',
     door: 'من الباب إلى الباب', port: 'من الميناء إلى الميناء', airport: 'من المطار إلى المطار',
-    manual: 'إدخال يدوي في الأداة', files: 'ملفات المورد', template: 'قالب Excel', contact: 'التواصل مع المورد',
+    manual: 'إدخال يدوي في الأداة', files: 'ملفات المورد', template: 'تعبئة قالب Excel المعتمد ورفعه', contact: 'التواصل مع المورد لجلب البيانات',
     van: 'فان', pickup: 'بيك أب', truck: 'شاحنة', trailer: 'تريلا',
     piece: 'قطعة', set: 'طقم', carton: 'كرتون', kg: 'كيلوغرام', ton: 'طن', meter: 'متر', sqm: 'متر مربع', container: 'حاوية',
     ready: 'منتج جاهز', custom: 'تصنيع حسب الطلب (OEM)', factories: 'زيارة مصانع', fair: 'معرض تجاري', both: 'مصانع ومعرض',
@@ -72,7 +72,7 @@ const en: typeof ar = {
   f: {
     notes: 'Notes', cnCityId: 'City in China', destCountry: 'Destination country', destCityId: 'Destination city', mode: 'Shipping mode', seaMethod: 'Sea freight type',
     containers: 'Containers', delivery: 'Delivery point', portId: 'Arrival port or airport', addressId: 'Delivery address', isConsolidation: 'Consolidation from several suppliers',
-    supplierCount: 'Number of suppliers', cargoDescription: 'Cargo description', packingMethod: 'Packing list', supplierName: 'Supplier name', supplierPhone: 'Supplier mobile / WeChat',
+    supplierCount: 'Number of suppliers', cargoDescription: 'Cargo description', packingMethod: 'Packing list', supplierName: 'Supplier name', supplierPhone: 'Supplier mobile number',
     supplierNotes: 'Notes for the supplier', madeInChinaLabel: '"Made in China" label', reinforcedPacking: 'Reinforced packing',
     commercialName: 'Importer commercial name', crNumber: 'Commercial registration no.', taxNumber: 'VAT number', exportCountry: 'Export country', importCountry: 'Import country',
     blNo: 'B/L or AWB number', arrivalDate: 'Expected arrival date', goodsDescription: 'Goods description', goodsValue: 'Goods value', currency: 'Currency',

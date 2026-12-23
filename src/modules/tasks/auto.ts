@@ -1,4 +1,5 @@
 import 'server-only';
+import { notifyAssigned } from '@/modules/notify/staff-inbox';
 import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 import { getDb, schema } from '@/db';
 import { logCrm } from '@/modules/crm/auto';
@@ -23,8 +24,13 @@ export async function syncFollowUpTask(tx: Tx, customerId: string, by: string | 
   const close = open.filter((t) => t !== keep).map((t) => t.id);
   if (close.length) await tx.update(staffTasks).set({ status: 'done', doneAt: new Date(), doneBy: by }).where(inArray(staffTasks.id, close));
   if (!want) return;
-  if (!keep) await tx.insert(staffTasks).values({ title: '', kind: 'follow_up', customerId, ...want });
-  else if (keep.assigneeId !== want.assigneeId || keep.dueOn !== want.dueOn) await tx.update(staffTasks).set(want).where(eq(staffTasks.id, keep.id));
+  if (!keep) {
+    const tasks = await tx.insert(staffTasks).values({ title: '', kind: 'follow_up', customerId, ...want }).returning({ id: staffTasks.id, assigneeId: staffTasks.assigneeId });
+    await notifyAssigned(tx, tasks);
+  } else if (keep.assigneeId !== want.assigneeId || keep.dueOn !== want.dueOn) {
+    await tx.update(staffTasks).set(want).where(eq(staffTasks.id, keep.id));
+    if (keep.assigneeId !== want.assigneeId) await notifyAssigned(tx, [{ id: keep.id, assigneeId: want.assigneeId }]);
+  }
 }
 
 /**

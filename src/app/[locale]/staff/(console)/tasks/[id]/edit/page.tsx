@@ -16,8 +16,7 @@ export default async function EditTaskPage({ params }: { params: Promise<{ local
   if (!t || !canSeeTask(me, t, false) || !canEditTask(me, t)) notFound();
   const d = tasksDict(locale);
   const [list, options, labels] = await Promise.all([tasksRepo.assignable(me, t.projectId), tasksRepo.projectOptions(me), tasksRepo.labels()]);
-  // an assignee or a project no longer in the lists (disabled, archived, not mine) stays selectable, so a save does not move the task
-  const assignable = list.some((s) => s.id === t.assigneeId) ? list : [{ id: t.assigneeId, name: t.assignee, role: '' }, ...list];
+  const assignable = list;
   const projects = !t.projectId || !t.project || options.some((p) => p.id === t.projectId) ? options : [{ id: t.projectId, name: t.project }, ...options];
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col">

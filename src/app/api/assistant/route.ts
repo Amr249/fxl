@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { answer, assistantConfigured, type ChatMessage } from '@/modules/assistant/client';
 import { articleTitles } from '@/modules/assistant/articles';
 import { MODE_RULES, isMode } from '@/modules/assistant/modes';
+import { featureTool, missingFeature } from '@/modules/assistant/capabilities';
+import { profileHelp } from '@/modules/assistant/profile-guide';
 import { systemPrompt } from '@/modules/assistant/prompt';
 import { DAILY_LIMIT, assistantRepo } from '@/modules/assistant/repo';
 import { toolsFor } from '@/modules/assistant/tools';
@@ -25,9 +27,10 @@ export async function POST(req: Request) {
   if (!tools.length) return fail('auth', 401); // a role the assistant does not serve yet
   if (!assistantConfigured()) return fail('config', 503);
 
-  const body = (await req.json().catch(() => null)) as { chatId?: unknown; message?: unknown; locale?: unknown; page?: unknown; steps?: unknown; mode?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { chatId?: unknown; message?: unknown; locale?: unknown; page?: unknown; controls?: unknown; steps?: unknown; mode?: unknown } | null;
   const message = typeof body?.message === 'string' ? body.message.trim().slice(0, 4000) : '';
   const locale = asLocale(body?.locale);
+  tools.push(featureTool(twoLang(locale)));
   // the page they are on, as a path of this console only
   const page = typeof body?.page === 'string' && /^\/staff(\/[\w-]+)*$/.test(body.page) && body.page.length < 120 ? body.page : null;
   // the tool switched on under the message box: its lookups are offered to the model first
@@ -45,9 +48,14 @@ export async function POST(req: Request) {
 
   chatId ??= await assistantRepo.createChat(me.id, message.replace(/\s+/g, ' ').slice(0, 60));
   await assistantRepo.add(chatId, me.id, 'user', message);
+  const guidance = missingFeature(message) ?? profileHelp(message, user.role, twoLang(locale), page);
+  if (guidance) {
+    await assistantRepo.add(chatId, me.id, 'assistant', guidance);
+    return new Response(guidance, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-chat-id': chatId, 'x-content-type-options': 'nosniff' } });
+  }
   const [history, articles] = await Promise.all([assistantRepo.messages(chatId, HISTORY), articleTitles()]);
   const messages: ChatMessage[] = [
-    { role: 'system', content: systemPrompt(user, twoLang(locale), { articles, page, mode }) },
+    { role: 'system', content: systemPrompt(user, twoLang(locale), { articles, page, mode, question: message, controls: body?.controls }) },
     ...history.map((m) => ({ role: m.role === 'assistant' ? 'assistant' as const : 'user' as const, content: m.content.slice(0, 6000) })),
   ];
 

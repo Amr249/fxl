@@ -1,4 +1,5 @@
 import 'server-only';
+import { assignmentStaff } from '@/modules/staff/assignment';
 import { and, asc, count, desc, eq, inArray, isNull, notInArray, sql, type SQL } from 'drizzle-orm';
 import type { PgSelect } from 'drizzle-orm/pg-core';
 import { getDb, schema } from '@/db';
@@ -68,11 +69,7 @@ export const acdRepo = {
         opts.customerView ? and(eq(files.refType, ACD_FILE_CERTIFICATE), eq(files.visibleToCustomer, 1)) : inArray(files.refType, [ACD_FILE_CERTIFICATE, ACD_FILE_SUPPORT])))
       .orderBy(asc(files.createdAt));
   },
-  /** Active operations staff, for the assignee list. */
-  async opsStaff() {
-    const db = await getDb();
-    return db.select({ id: staffUsers.id, name: staffUsers.name }).from(staffUsers).where(and(eq(staffUsers.status, 'active'), eq(staffUsers.role, 'ops'))).orderBy(asc(staffUsers.name));
-  },
+  opsStaff: assignmentStaff,
   /**
    * The list: the undecided orders first (they wait for an answer), then the certificates, newest change first.
    * "open" = undecided + certificates not approved or rejected; a status filter shows certificates only.

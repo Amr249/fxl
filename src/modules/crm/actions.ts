@@ -67,7 +67,7 @@ export async function crmSaveAction(_: CrmState, fd: FormData): Promise<CrmState
     if (set.seriousness === 'serious' && cur.seriousness !== 'serious') await ev('serious');
     if (v.note || followChanged) await ev('follow_up');
     if (set.ownerId) await ev('assigned', set.ownerId);
-    if (set.ownerId && set.ownerId !== me.id) await notifyStaff(tx, 'customer.assigned', { staffId: set.ownerId, count: 1, customerId: v.id });
+    if (set.ownerId) await notifyStaff(tx, 'customer.assigned', { staffId: set.ownerId, count: 1, customerId: v.id });
     // the follow-up task follows the date and the owner as they now stand (every save, so older follow-ups get theirs too)
     await syncFollowUpTask(tx, v.id, me.id);
     await audit(tx, { actorType: 'staff', actorId: me.id, action: 'customer.crm', entity: 'customer', entityId: v.id, diff: { ...set, note: !!v.note } });
@@ -148,7 +148,7 @@ export async function bulkAssignAction(_: CrmState, fd: FormData): Promise<CrmSt
     await crmRepo.bulkAssign(tx, ids, { to: toId, from, by: me.id });
     for (const id of await crmRepo.missingFollowUpTask(tx, ids)) await syncFollowUpTask(tx, id, me.id);
     await audit(tx, { actorType: 'staff', actorId: me.id, action: 'customer.bulk_assign', entity: 'staff', entityId: toId, diff: { from, all, count: ids.length } });
-    if (toId !== me.id) await notifyStaff(tx, 'customer.assigned', { staffId: toId, count: ids.length });
+    await notifyStaff(tx, 'customer.assigned', { staffId: toId, count: ids.length });
     return ids.length;
   });
   if (!n) return { error: d.dist.none };
@@ -171,7 +171,6 @@ export async function customerStageAction(fd: FormData): Promise<ActionResult> {
     .safeParse({ stage: fd.get('stage'), ids: fd.getAll('ids').map(String) });
   if (!p.success) return { error: d.error };
   const db = await getDb();
-  let n = 0;
   for (const id of p.data.ids) {
     const cur = await crmRepo.current(id);
     if (!cur || !canOpenCustomer(me, cur.ownerId) || cur.stage === p.data.stage) continue;
@@ -181,7 +180,6 @@ export async function customerStageAction(fd: FormData): Promise<ActionResult> {
       await audit(tx, { actorType: 'staff', actorId: me.id, action: 'customer.crm', entity: 'customer', entityId: id, diff: { stage: p.data.stage, from: 'list' } });
     });
     revalidatePath(`/${locale}/staff/customers/${id}`);
-    n++;
   }
   revalidatePath(`/${locale}/staff/customers`);
   revalidatePath(`/${locale}/staff`, 'layout');

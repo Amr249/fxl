@@ -68,7 +68,7 @@ const zh: Dict = {
     cargo: '货物描述', cargoHint: '产品类型、大致数量，如已知请填写重量或体积。',
     packing: '装箱单', pmManual: '我将在装箱单工具中录入数据', pmFiles: '我将上传供应商文件（PDF、图片、Excel）',
     pmTemplate: '我将填写官方 Excel 模板', pmContact: '请联系供应商帮我获取数据',
-    supplierName: '供应商名称', supplierPhone: '供应商手机 / 微信', supplierNotes: '给供应商的备注', notes: '其他备注',
+    supplierName: '供应商名称', supplierPhone: '供应商手机号', supplierNotes: '给供应商的备注', notes: '其他备注',
     filesLater: '订单保存后，下一步即可上传文件。', next: '下一步', prev: '上一步', saveDraft: '保存为草稿', send: '提交报价',
     review: '提交前请核对您的申请', sent: '您的申请已提交', sentSub: 'FXL 团队将进行审核，并通过 {c} 向您发送报价。',
     errors: { cnCity: '请选择中国提货城市。', destCity: '请选择目的城市。', mode: '请选择运输方式。', seaMethod: '请选择海运类型。', containers: '请至少添加一个货柜。', port: '请选择到达港口或机场。', supplier: '请输入供应商名称。', delivery: '请选择交付方式。', packing: '请选择装箱单选项。' },
