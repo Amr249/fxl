@@ -1,3 +1,4 @@
+import { requestTraining, streamDb } from '@/db';
 import { NextResponse } from 'next/server';
 import { asLocale } from '@/lib/i18n';
 import { answer, SORRY } from '@/modules/agent/loop';
@@ -36,8 +37,9 @@ export async function POST(req: Request) {
   chat ??= await agentRepo.create(me.id, message.replace(/\s+/g, ' ').slice(0, 60));
   const ctx = { customer: { id: me.id, fullName: me.fullName, accountCode: me.accountCode }, chat, locale, staffLink: staffLink(req, chat.id) };
   const enc = new TextEncoder();
+  const training = await requestTraining(); // the stream runs after the request has ended: no cookies() there
   const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
+    start: (controller) => streamDb(training, async () => {
       try {
         await answer(ctx, message, (t) => controller.enqueue(enc.encode(t)), req.signal);
       } catch (e) {
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
         if (!req.signal.aborted) controller.enqueue(enc.encode(SORRY[locale as keyof typeof SORRY] ?? SORRY.ar));
       }
       try { controller.close(); } catch { /* the customer left */ }
-    },
+    }),
   });
   return new Response(stream, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-chat-id': chat.id, 'x-content-type-options': 'nosniff' } });
 }

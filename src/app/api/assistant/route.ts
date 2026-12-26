@@ -1,3 +1,4 @@
+import { requestTraining, streamDb } from '@/db';
 import { NextResponse } from 'next/server';
 import { answer, assistantConfigured, type ChatMessage } from '@/modules/assistant/client';
 import { articleTitles } from '@/modules/assistant/articles';
@@ -8,14 +9,11 @@ import { systemPrompt } from '@/modules/assistant/prompt';
 import { DAILY_LIMIT, assistantRepo } from '@/modules/assistant/repo';
 import { toolsFor } from '@/modules/assistant/tools';
 import { stepFrame } from '@/modules/assistant/steps';
-import { allowance } from '@/modules/assistant/usage';
 import { consoleStaff } from '@/modules/staff/session';
 import { asLocale, twoLang } from '@/lib/i18n';
 
 const HISTORY = 12; // messages of the conversation the model is given
 const BUSY = { ar: 'المساعد مشغول الآن، حاول بعد قليل.', en: 'The assistant is busy right now, try again shortly.' };
-/** The free models stop for the whole company once the account's daily allowance is used; it starts again at 00:00 UTC. */
-const USED_UP = { ar: 'انتهى رصيد المساعد المجاني لهذا اليوم. يعود الساعة 3 فجراً بتوقيت السعودية، 8 صباحاً بتوقيت الصين.', en: 'The assistant\'s free daily allowance is used up. It is back at 3 AM Saudi time, 8 AM China time.' };
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 // Ask the staff assistant. The answer is streamed as plain text; the chat id comes back in x-chat-id.
@@ -44,7 +42,6 @@ export async function POST(req: Request) {
   if (!message) return fail('invalid', 400);
   if (chatId && !(await assistantRepo.chat(me.id, chatId))) return fail('invalid', 400);
   if ((await assistantRepo.askedToday(me.id)) >= DAILY_LIMIT) return fail('limit', 429);
-  if ((await allowance())?.remaining === 0) return fail('quota', 429); // the company's free allowance for today is used up
 
   chatId ??= await assistantRepo.createChat(me.id, message.replace(/\s+/g, ' ').slice(0, 60));
   await assistantRepo.add(chatId, me.id, 'user', message);
@@ -62,8 +59,9 @@ export async function POST(req: Request) {
   const showSteps = body?.steps === true; // a page opened before steps existed would print them as text
   const enc = new TextEncoder();
   const id = chatId;
+  const training = await requestTraining(); // the stream runs after the request has ended: no cookies() there
   const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
+    start: (controller) => streamDb(training, async () => {
       let sent = false;
       try {
         const r = await answer({ me: user, messages, tools, signal: req.signal, emit: (t) => { sent = true; controller.enqueue(enc.encode(t)); }, onStep: showSteps ? (s) => controller.enqueue(enc.encode(stepFrame(s))) : undefined });
@@ -72,11 +70,11 @@ export async function POST(req: Request) {
       } catch (e) {
         if (!req.signal.aborted) {
           console.error('[assistant]', e instanceof Error ? `${e.name}: ${e.message}` : 'failed');
-          controller.enqueue(enc.encode(`${sent ? '\n\n' : ''}${/free-models-per-day/.test(String(e)) ? USED_UP[twoLang(locale)] : BUSY[twoLang(locale)]}`));
+          controller.enqueue(enc.encode(`${sent ? '\n\n' : ''}${BUSY[twoLang(locale)]}`));
         }
       }
       try { controller.close(); } catch { /* the employee stopped the answer */ }
-    },
+    }),
   });
   return new Response(stream, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-chat-id': id, 'x-content-type-options': 'nosniff' } });
 }

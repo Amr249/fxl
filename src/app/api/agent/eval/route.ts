@@ -66,6 +66,7 @@ export async function POST(req: Request) {
     const history = await agentRepo.history(chat.id);
     const calls: string[] = [];
     const used = new Set<string>();
+    const models = [...new Set(history.map((m) => m.model).filter(Boolean))];
     for (const m of history) {
       for (const b of (Array.isArray(m.content) ? m.content : []) as { type: string; name?: string; input?: unknown; content?: unknown }[]) {
         if (b.type === 'tool_use' && b.name) { used.add(b.name); calls.push(`CALL ${b.name} ${JSON.stringify(b.input).slice(0, 300)}`); }
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
       content: [{ type: 'text', text: `Expectation: ${body.rubric}\n\nCustomer messages:\n${body.messages.map((m, i) => `${i + 1}. ${m}`).join('\n')}\n\nTool calls and results:\n${calls.join('\n') || '(none)'}\n\nAssistant answers:\n${replies.map((r, i) => `${i + 1}. ${r}`).join('\n\n')}` }],
     });
     const pass = !checks.length && !!verdict?.pass;
-    return NextResponse.json({ pass, checks, judge: verdict?.reason ?? 'judge failed', tools: [...used], reply: replies.at(-1) ?? '' });
+    return NextResponse.json({ pass, checks, judge: verdict?.reason ?? 'judge failed', tools: [...used], models, reply: replies.at(-1) ?? '' });
   } finally {
     await db.delete(s.agentChats).where(eq(s.agentChats.id, chat.id));
   }

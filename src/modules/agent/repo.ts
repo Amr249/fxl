@@ -2,7 +2,7 @@ import 'server-only';
 import { and, asc, count, desc, eq, gte, sql } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
 import type { Draft } from './draft';
-import { costUsd } from './model';
+import { costSql } from './model';
 
 const { agentChats: chats, agentMessages: msgs } = s;
 
@@ -63,7 +63,7 @@ export const agentRepo = {
   /** The whole conversation as the model saw it (oldest first). */
   async history(chatId: string) {
     const db = await getDb();
-    return db.select({ id: msgs.id, role: msgs.role, content: msgs.content, text: msgs.text, createdAt: msgs.createdAt }).from(msgs)
+    return db.select({ id: msgs.id, role: msgs.role, content: msgs.content, text: msgs.text, model: msgs.model, createdAt: msgs.createdAt }).from(msgs)
       .where(eq(msgs.chatId, chatId)).orderBy(asc(msgs.id)).limit(400);
   },
   /** blocked = a customer message stopped by the check, guard = the assistant's fixed reply to it; neither reaches the model. */
@@ -81,11 +81,8 @@ export const agentRepo = {
   /** What the agent has cost this calendar month (UTC), in USD. */
   async spentThisMonth() {
     const db = await getDb();
-    const [r] = await db.select({
-      inputTokens: sql<number>`coalesce(sum(${msgs.inputTokens}), 0)::int`, outputTokens: sql<number>`coalesce(sum(${msgs.outputTokens}), 0)::int`,
-      cacheReadTokens: sql<number>`coalesce(sum(${msgs.cacheReadTokens}), 0)::int`, cacheWriteTokens: sql<number>`coalesce(sum(${msgs.cacheWriteTokens}), 0)::int`,
-    }).from(msgs).where(gte(msgs.createdAt, monthStart()));
-    return costUsd(r);
+    const [r] = await db.select({ cost: costSql(msgs) }).from(msgs).where(gte(msgs.createdAt, monthStart()));
+    return Number(r.cost);
   },
   async addGap(chatId: string, question: string) {
     const db = await getDb();

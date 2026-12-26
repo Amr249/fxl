@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, count, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { getDb, schema as s } from '@/db';
-import { costUsd, sideCostUsd } from './model';
+import { costSql, sideCostUsd } from './model';
 import { MONTHLY_BUDGET } from './repo';
 
 // The figures of the management dashboard (staff/agent-chats/quality): cost and use of the customer assistant, the
@@ -9,10 +9,9 @@ import { MONTHLY_BUDGET } from './repo';
 
 const ksaDay = (d = new Date()) => { const k = new Date(d.getTime() + 3 * 3_600_000); return new Date(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) - 3 * 3_600_000); };
 const monthStart = () => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)); };
-const tok = (m: typeof s.agentMessages) => ({
-  inputTokens: sql<number>`coalesce(sum(${m.inputTokens}), 0)::int`, outputTokens: sql<number>`coalesce(sum(${m.outputTokens}), 0)::int`,
-  cacheReadTokens: sql<number>`coalesce(sum(${m.cacheReadTokens}), 0)::int`, cacheWriteTokens: sql<number>`coalesce(sum(${m.cacheWriteTokens}), 0)::int`,
-});
+/** Cost of the rows, each priced by the model that wrote it (Sonnet answers, Opus actions). */
+const tok = (m: typeof s.agentMessages) => ({ cost: costSql(m) });
+const costUsd = (r: { cost: number | string }) => Number(r.cost);
 
 export async function agentQuality() {
   const db = await getDb();

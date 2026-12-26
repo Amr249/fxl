@@ -3,7 +3,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { BetaContentBlockParam, BetaMessageParam, BetaToolResultBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { logEvent } from './events';
 import { BLOCKED_REPLY, checkMessage } from './guard';
-import { claudeRound, AGENT_MODEL } from './model';
+import { claudeRound, ACTION_MODEL, AGENT_MODEL } from './model';
+import type { Draft } from './draft';
 import { agentPrompt } from './prompt';
 import { agentRepo } from './repo';
 import { agentTools, runTool, type ToolCtx } from './tools';
@@ -12,6 +13,15 @@ import { agentTools, runTool, type ToolCtx } from './tools';
 // Every turn is saved as the model saw it and the history is only ever appended to (earlier thinking stays valid).
 
 const MAX_ROUNDS = 10;
+
+/** Tools that change something for the customer: when Sonnet reaches for one, the rest of the answer is written by Opus. */
+const ACTION_TOOLS = new Set(['update_shipping_draft', 'start_request', 'update_request', 'quote_decision', 'prepare_confirmation', 'upload_to_order', 'continue_earlier_request', 'request_upload', 'read_upload', 'read_attached']);
+/** A request is being prepared in this chat and not sent yet: short replies ("yes", "air") belong to it. */
+const requestInProgress = (chat: ToolCtx['chat']) => {
+  if (chat.orderId) return false;
+  const d = (chat.draft ?? {}) as Draft;
+  return Object.keys(d).some((k) => k !== 'key') || !!(chat.ui as { upload?: string[] } | null)?.upload?.length;
+};
 
 /** Text the customer sees from a model message. */
 const visibleText = (content: unknown) =>
@@ -49,12 +59,15 @@ export async function answer(ctx: ToolCtx, userText: string, emit: (t: string) =
     .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content as BetaContentBlockParam[] }));
   const system = agentPrompt({ ...ctx.customer, locale: ctx.locale });
   const tools = agentTools();
+  // Opus 5.6 for actions (a request to prepare, change or send), Sonnet 5.6 for questions and answers. Switching between
+  // them inside a chat is safe: the history is only appended to, and thinking the other model cannot read is dropped by the API.
+  let model = check.action || requestInProgress(ctx.chat) ? ACTION_MODEL() : AGENT_MODEL();
 
   let wrote = false;
   for (let i = 0; i < MAX_ROUNDS; i++) {
     let round;
     try {
-      round = await claudeRound({ system, messages, tools, signal, onText: (t) => { wrote = true; emit(t); } });
+      round = await claudeRound({ model, system, messages, tools, signal, onText: (t) => { wrote = true; emit(t); } });
     } catch (e) {
       if (signal.aborted) return;
       const why = e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e instanceof Error ? `${e.name}: ${e.message}` : 'failed';
@@ -77,6 +90,7 @@ export async function answer(ctx: ToolCtx, userText: string, emit: (t: string) =
       return;
     }
     if (wrote) emit('\n\n');
+    if (calls.some((c) => c.type === 'tool_use' && ACTION_TOOLS.has(c.name))) model = ACTION_MODEL();
     // all results of one model message go back together, in one message
     const results: BetaToolResultBlockParam[] = [];
     for (const c of calls) {

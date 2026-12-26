@@ -107,7 +107,8 @@ function Note({ children }: { children: ReactNode }) {
 }
 
 const DAY_MS = 86_400_000;
-/** "Renews in 5 hours 20 minutes · 3 AM Saudi time, 8 AM China time". The allowance starts again at 00:00 UTC. */
+/** "Renews in 5 hours 20 minutes · midnight Saudi time, 5 AM China time". The daily limit starts again at 00:00 Saudi time (21:00 UTC). */
+const KSA_MS = 3 * 3_600_000;
 function Renewal({ locale, onRenew, line }: { locale: string; onRenew: () => void; line?: boolean }) {
   const t = dict(locale);
   const [now, setNow] = useState(() => Date.now());
@@ -115,14 +116,14 @@ function Renewal({ locale, onRenew, line }: { locale: string; onRenew: () => voi
     const id = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(id);
   }, []);
-  const day = Math.floor(now / DAY_MS);
+  const day = Math.floor((now + KSA_MS) / DAY_MS);
   const firstDay = useRef(day);
   useEffect(() => {
     if (firstDay.current === day) return;
     firstDay.current = day;
     onRenew();
   }, [day, onRenew]);
-  const mins = Math.max(1, Math.ceil(((day + 1) * DAY_MS - now) / 60_000));
+  const mins = Math.max(1, Math.ceil(((day + 1) * DAY_MS - KSA_MS - now) / 60_000));
   const en = locale !== 'ar';
   const unit = (n: number, u: 'hour' | 'minute') => new Intl.NumberFormat(en ? 'en' : 'ar-u-nu-latn', { style: 'unit', unit: u, unitDisplay: 'long' }).format(n);
   const parts = [mins >= 60 ? unit(Math.floor(mins / 60), 'hour') : '', mins % 60 ? unit(mins % 60, 'minute') : ''].filter(Boolean);
@@ -257,7 +258,7 @@ export function AssistantWidget({ locale, suggestions }: { locale: string; sugge
   useEffect(() => {
     if (!open) return;
     const now = setTimeout(() => void loadUsage(false), 0);
-    const tick = setInterval(() => void loadUsage(false), 5 * 60_000); // colleagues use the same allowance; it also renews at night
+    const tick = setInterval(() => void loadUsage(false), 5 * 60_000); // it renews at midnight Saudi time
     return () => { clearTimeout(now); clearInterval(tick); };
   }, [open, loadUsage]);
 

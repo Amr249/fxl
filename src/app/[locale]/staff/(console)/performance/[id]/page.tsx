@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { fmtDate } from '@/lib/format';
 import { PAGE_SIZE, pageHref, pageNo, pageSlice } from '@/lib/paging';
 import { searchQ, searchRows } from '@/lib/search';
-import { aiConfigured } from '@/modules/ai-score/client/openrouter';
+import { aiConfigured } from '@/modules/ai-score/client/claude';
 import { AiReviewForm } from '@/modules/performance/forms';
 import { perfDict } from '@/modules/performance/i18n';
 import { lastMonths, monthLabel } from '@/modules/performance/period';

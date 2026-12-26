@@ -6,7 +6,7 @@ import { getDb } from '@/db';
 import { canOpenCustomer } from '@/modules/crm/access';
 import { audit } from '@/modules/notify';
 import { requireStaff } from '@/modules/staff/session';
-import { askScore } from './client/openrouter';
+import { askScore } from './client/claude';
 import { aiScoreDict } from './i18n';
 import { aiScoreRepo } from './repo';
 import { asLocale, twoLang } from '@/lib/i18n';

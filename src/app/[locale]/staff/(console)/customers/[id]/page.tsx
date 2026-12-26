@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { cityName, fmtDate } from '@/lib/format';
 import { getDict } from '@/lib/i18n';
 import { searchQ } from '@/lib/search';
-import { aiConfigured } from '@/modules/ai-score/client/openrouter';
+import { aiConfigured } from '@/modules/ai-score/client/claude';
 import { AiScoreCard } from '@/modules/ai-score/components';
 import { aiScoreDict } from '@/modules/ai-score/i18n';
 import { canAssign, canOpenCustomer } from '@/modules/crm/access';

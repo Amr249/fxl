@@ -50,8 +50,9 @@ export default defineConfig(({ mode }) => {
       ),
       AUTH_SECRET: bindings.secret(),
       CRON_SECRET: bindings.secret(),
-      // AI seriousness score in the sales panel (OpenRouter). Optional OPENROUTER_MODELS (comma-separated) replaces the default model list.
-      OPENROUTER_API_KEY: bindings.secret(),
+      // Every AI feature (customer agent, staff assistant, customer score, performance review) uses the Claude API.
+      // Optional AGENT_MODEL / ASSISTANT_MODEL / AGENT_HELPER_MODEL replace the default models.
+      ANTHROPIC_API_KEY: bindings.secret(),
     },
     observability: { enabled: true },
   }),

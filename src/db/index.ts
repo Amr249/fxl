@@ -1,4 +1,5 @@
 import 'server-only';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import type { PgliteDatabase } from 'drizzle-orm/pglite';
@@ -86,8 +87,24 @@ async function openWorkers(training: boolean): Promise<Db> {
 /** One pool per page render; an action or route handler outside a render gets its own. */
 const workersDb = cache(openWorkers);
 
+/**
+ * Work that goes on after a route has returned its Response (a streamed answer) has no request any more, so cookies()
+ * throws there. The route reads the training flag while the request is alive and runs the stream inside `streamDb`:
+ * getDb() then takes the flag from here, and the stream shares one pool.
+ */
+const scope = new AsyncLocalStorage<{ training: boolean; db?: Promise<Db> }>();
+/** The training flag of the current request (call it in the route handler, before the stream starts). */
+export async function requestTraining() {
+  return isTrainingToken((await cookies()).get('fxl_session')?.value);
+}
+export function streamDb<T>(training: boolean, run: () => Promise<T>): Promise<T> {
+  return scope.run({ training }, run);
+}
+
 export async function getDb(training?: boolean): Promise<Db> {
   if (onWorkers) {
+    const s = scope.getStore();
+    if (s && (training === undefined || training === s.training)) return (s.db ??= openWorkers(s.training));
     if (training === undefined) {
       const jar = await cookies();
       training = isTrainingToken(jar.get('fxl_session')?.value);

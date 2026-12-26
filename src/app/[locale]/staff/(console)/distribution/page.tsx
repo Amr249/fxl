@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { lastPage, PAGE_SIZE, pageHref, pageNo, pageSlice } from '@/lib/paging';
 import { searchQ } from '@/lib/search';
 import { adminDict } from '@/modules/admin/i18n';
-import { aiConfigured } from '@/modules/ai-score/client/openrouter';
+import { aiConfigured } from '@/modules/ai-score/client/claude';
 import { DistributionTable } from '@/modules/crm/components';
 import { ksaDay } from '@/modules/crm/dates';
 import { crmRepo } from '@/modules/crm/repo';

@@ -23,7 +23,7 @@ export const agentStaff = {
       .where(eq(c.id, id)).limit(1);
     if (!r) return null;
     const rows = await db.select().from(m).where(eq(m.chatId, id)).orderBy(m.id).limit(400);
-    const cost = costUsd(rows.reduce((a, x) => ({ inputTokens: a.inputTokens + x.inputTokens, outputTokens: a.outputTokens + x.outputTokens, cacheReadTokens: a.cacheReadTokens + x.cacheReadTokens, cacheWriteTokens: a.cacheWriteTokens + x.cacheWriteTokens }), { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 }));
+    const cost = rows.reduce((a, x) => a + costUsd(x, x.model), 0); // each message priced by its own model
     // what the assistant looked up, in order: shows staff why it answered as it did
     const steps = rows.map((x) => {
       const blocks = Array.isArray(x.content) ? (x.content as { type?: string; name?: string; input?: unknown }[]) : [];
